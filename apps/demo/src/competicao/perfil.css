@@ -1,0 +1,286 @@
+/**
+ * Perfil público, medalhas e selo de administração.
+ *
+ * As medalhas seguem a mesma regra de cor do resto do produto: cada uma carrega
+ * um papel semântico, e a **raridade** muda o peso da borda, não o brilho. Nada
+ * de dourado cintilante — a raridade é dita pelo número ("3 de 25"), que é
+ * informação, e não pelo efeito, que é enfeite.
+ */
+
+/* ── medalhas ─────────────────────────────────────────────────────────────── */
+
+.medalhas {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.medalha {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.medalha[data-raridade='lendaria'] { border-width: 2px; }
+.medalha[data-raridade='rara'] { border-width: 2px; border-style: solid; }
+.medalha[data-raridade='incomum'] { border-style: dashed; }
+.medalha[data-raridade='comum'] { opacity: 0.75; }
+
+.medalha[data-cor='compare'] { color: #ffd60a; }
+.medalha[data-cor='swap'] { color: #ff4d6d; }
+.medalha[data-cor='read'] { color: #4cc9f0; }
+.medalha[data-cor='sorted'] { color: #06d6a0; }
+.medalha[data-cor='visited'] { color: #7b6cf6; }
+.medalha[data-cor='write'] { color: #ff8c42; }
+.medalha[data-cor='graphite'] { color: #9a9aab; }
+
+.medalha-resto {
+  inline-size: auto;
+  padding-inline: 4px;
+  border-style: none;
+  color: #6b6b7b;
+}
+
+/* ── selo de administração ────────────────────────────────────────────────── */
+
+.selo-admin {
+  padding: 1px 6px;
+  border: 1px solid #ffd60a;
+  border-radius: 3px;
+  color: #ffd60a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.avatar[data-admin='sim'] { border-color: #ffd60a; color: #ffd60a; }
+
+.ranking-lista li[data-admin='sim'] { background: #1c1c26; }
+
+/* Nome vira botão: o perfil é a porta para o desafio direto. */
+.ranking-nome-botao,
+.fila-nome-botao {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ranking-nome-botao:hover,
+.fila-nome-botao:hover {
+  border-color: #4cc9f0;
+  color: #4cc9f0;
+}
+
+/* ── página de perfil ─────────────────────────────────────────────────────── */
+
+.perfil-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.perfil-capa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 20px;
+  border: 2px solid #6b6b7b;
+  border-radius: 4px;
+  background: #1f1f2a;
+  box-shadow: 6px 6px 0 rgb(0 0 0 / 45%);
+}
+
+.perfil-capa[data-admin='sim'] { border-color: #ffd60a; }
+.perfil-capa .avatar { inline-size: 64px; block-size: 64px; font-size: 22px; }
+
+.perfil-capa-identidade { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+.perfil-capa-nome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+
+.perfil-capa-titulo {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 16px;
+  color: #9a9aab;
+}
+
+.perfil-capa-rank { display: flex; flex-direction: column; align-items: flex-end; }
+
+.perfil-capa-posicao {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 34px;
+  font-weight: 600;
+  color: #ffd60a;
+}
+
+.perfil-capa-rotulo,
+.perfil-secao-rotulo {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b6b7b;
+}
+
+.perfil-secao-rotulo { display: flex; gap: 10px; align-items: baseline; margin: 0 0 8px; }
+.perfil-secao-conta { color: #9a9aab; }
+
+.perfil-bio {
+  margin: 0;
+  max-inline-size: 70ch;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.perfil-numeros-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1px;
+  inline-size: 100%;
+  margin: 0;
+  border: 2px solid #262633;
+  border-radius: 4px;
+  background: #262633;
+  overflow: hidden;
+}
+
+.perfil-numeros-grade div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  background: #1f1f2a;
+}
+
+.perfil-numeros-grade dt { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6b7b; }
+
+.perfil-numeros-grade dd {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+
+.perfil-linguagens { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
+
+.perfil-lingua {
+  padding: 3px 10px;
+  border: 1px solid #6b6b7b;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #9a9aab;
+}
+
+.perfil-conquistas { inline-size: 100%; }
+
+.conquistas-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquista {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid #262633;
+  border-radius: 4px;
+  background: #1f1f2a;
+}
+
+.conquista[data-raridade='lendaria'] { border-color: currentcolor; box-shadow: 4px 4px 0 rgb(0 0 0 / 45%); }
+.conquista[data-raridade='rara'] { border-color: #4a4a5c; }
+
+.conquista[data-cor='compare'] { color: #ffd60a; }
+.conquista[data-cor='swap'] { color: #ff4d6d; }
+.conquista[data-cor='read'] { color: #4cc9f0; }
+.conquista[data-cor='sorted'] { color: #06d6a0; }
+.conquista[data-cor='visited'] { color: #7b6cf6; }
+.conquista[data-cor='write'] { color: #ff8c42; }
+.conquista[data-cor='graphite'] { color: #9a9aab; }
+
+.conquista-glifo {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+}
+
+.conquista-texto { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.conquista-texto strong { font-size: 15px; }
+.conquista-texto span { font-family: 'Instrument Serif', Georgia, serif; font-size: 14px; color: #9a9aab; }
+
+.conquista-raridade {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.conquista-quantos { color: #6b6b7b; text-transform: none; letter-spacing: 0; }
+
+/* ── desafio direto ───────────────────────────────────────────────────────── */
+
+.perfil-desafio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding: 16px;
+  border: 2px solid #ff4d6d;
+  border-radius: 4px;
+  background: #1f1f2a;
+  box-shadow: 6px 6px 0 rgb(0 0 0 / 45%);
+}
+
+.perfil-desafio-chance {
+  margin: 0;
+  max-inline-size: 60ch;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 15px;
+  color: #9a9aab;
+}
+
+.perfil-desafio-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.perfil-desafio-botoes .botao-grande { inline-size: auto; border-color: #ff4d6d; color: #ff4d6d; }

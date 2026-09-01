@@ -11,5 +11,6 @@ export * from './glicko.js';
 export * from './problemas.js';
 export * from './desafios.js';
 export * from './jogadores.js';
+export * from './conquistas.js';
 export * from './eventos.js';
 export * from './partida.js';

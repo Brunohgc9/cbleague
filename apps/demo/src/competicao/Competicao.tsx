@@ -26,7 +26,8 @@ import {
   type ResultadoFinal,
 } from '@trilho/compete';
 
-import { Avatar, RankBadge } from './pecas.js';
+import { Avatar, Medalhas, RankBadge } from './pecas.js';
+import { TelaDePerfil } from './TelaDePerfil.js';
 import { TelaDePartida } from './TelaDePartida.js';
 
 type Area = 'lobby' | 'ranking';
@@ -44,6 +45,7 @@ export function Competicao(): JSX.Element {
   const [busca, setBusca] = useState<Busca | null>(null);
   const [partida, setPartida] = useState<Partida | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [perfilAberto, setPerfilAberto] = useState<PerfilDeJogador | null>(null);
   const resultadoTratado = useRef<Partida | null>(null);
 
   /** A fila: a janela de pareamento abre a cada segundo, e isso fica visível. */
@@ -87,6 +89,24 @@ export function Competicao(): JSX.Element {
     const semente = (Date.now() ^ (oponentes.length * 2654435761)) >>> 0;
     setPartida(criarPartida(modo, perfil, oponentes, semente));
     setBusca(null);
+    setPerfilAberto(null);
+  };
+
+  /**
+   * Desafio direto: sem fila e sem pareamento.
+   *
+   * O desafiado entra garantido; as vagas restantes de maratona e Trick Towers
+   * são preenchidas por rating, porque uma maratona de oito com sete cadeiras
+   * vazias não é modalidade nenhuma.
+   */
+  const desafiar = (modo: Modo, oponente: PerfilDeJogador): void => {
+    const vagas = MODOS[modo].jogadores - 2;
+    const sorte = criarSorte(Date.now() >>> 0);
+    const acompanhantes =
+      vagas > 0
+        ? procurarOponentes(perfil, vagas, 4, sorte).filter((outro) => outro.id !== oponente.id)
+        : [];
+    começar(modo, [oponente, ...acompanhantes].slice(0, MODOS[modo].jogadores - 1));
   };
 
   if (partida !== null) {
@@ -105,10 +125,23 @@ export function Competicao(): JSX.Element {
     );
   }
 
+  if (perfilAberto !== null) {
+    return (
+      <div className="competicao">
+        <TelaDePerfil
+          perfil={perfilAberto}
+          voce={perfil}
+          onDesafiar={desafiar}
+          onVoltar={() => setPerfilAberto(null)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="competicao">
       <header className="competicao-topo">
-        <PerfilDoJogador perfil={perfil} aviso={aviso} />
+        <PerfilDoJogador perfil={perfil} aviso={aviso} onAbrir={() => setPerfilAberto(perfil)} />
         <nav className="competicao-abas" aria-label="áreas da competição">
           {(['lobby', 'ranking'] as const).map((qual) => (
             <button
@@ -128,6 +161,7 @@ export function Competicao(): JSX.Element {
         <Lobby
           perfil={perfil}
           busca={busca}
+          onAbrirPerfil={setPerfilAberto}
           onProcurar={(modo) => {
             const sorte = criarSorte(Date.now() >>> 0);
             setBusca({
@@ -141,7 +175,7 @@ export function Competicao(): JSX.Element {
           onAceitar={(modo, oponentes) => começar(modo, oponentes)}
         />
       ) : (
-        <Ranking perfil={perfil} />
+        <Ranking perfil={perfil} onAbrirPerfil={setPerfilAberto} />
       )}
     </div>
   );
@@ -150,9 +184,11 @@ export function Competicao(): JSX.Element {
 function PerfilDoJogador({
   perfil,
   aviso,
+  onAbrir,
 }: {
   readonly perfil: PerfilDeJogador;
   readonly aviso: string | null;
+  readonly onAbrir: () => void;
 }): JSX.Element {
   const rank = rankDoRating(perfil.rating.rating);
   const total = perfil.vitorias + perfil.derrotas;
@@ -170,6 +206,10 @@ function PerfilDoJogador({
           {perfil.vitorias}V · {perfil.derrotas}D ·{' '}
           {total > 0 ? Math.round((perfil.vitorias / total) * 100) : 0}% de vitória
         </span>
+        <Medalhas perfil={perfil} />
+        <button type="button" className="botao botao-discreto" onClick={onAbrir}>
+          ver meu perfil
+        </button>
       </div>
       {aviso !== null && <span className="perfil-aviso">{aviso}</span>}
     </div>
@@ -182,12 +222,14 @@ function Lobby({
   onProcurar,
   onCancelar,
   onAceitar,
+  onAbrirPerfil,
 }: {
   readonly perfil: PerfilDeJogador;
   readonly busca: Busca | null;
   readonly onProcurar: (modo: Modo) => void;
   readonly onCancelar: () => void;
   readonly onAceitar: (modo: Modo, oponentes: readonly PerfilDeJogador[]) => void;
+  readonly onAbrirPerfil: (perfil: PerfilDeJogador) => void;
 }): JSX.Element {
   const modos: readonly Modo[] = ['rapida', 'maratona', 'torres'];
 
@@ -244,9 +286,16 @@ function Lobby({
             {busca.oponentes.map((oponente) => (
               <li key={oponente.id}>
                 <Avatar perfil={oponente} />
-                <span className="fila-nome">
+                <button
+                  type="button"
+                  className="fila-nome fila-nome-botao"
+                  onClick={() => onAbrirPerfil(oponente)}
+                  title="ver perfil"
+                >
                   {oponente.nome} <span className="fila-bandeira">{oponente.bandeira}</span>
-                </span>
+                  {oponente.admin === true && <span className="selo-admin">admin</span>}
+                  <Medalhas perfil={oponente} limite={2} />
+                </button>
                 <RankBadge rating={oponente.rating.rating} compacto />
                 <span className="fila-chance">
                   {Math.round(chanceDeVitoria(perfil.rating, oponente.rating) * 100)}% para você
@@ -270,7 +319,13 @@ function Lobby({
   );
 }
 
-function Ranking({ perfil }: { readonly perfil: PerfilDeJogador }): JSX.Element {
+function Ranking({
+  perfil,
+  onAbrirPerfil,
+}: {
+  readonly perfil: PerfilDeJogador;
+  readonly onAbrirPerfil: (perfil: PerfilDeJogador) => void;
+}): JSX.Element {
   const tabela = useMemo(
     () =>
       [...JOGADORES, perfil]
@@ -292,13 +347,26 @@ function Ranking({ perfil }: { readonly perfil: PerfilDeJogador }): JSX.Element 
 
       <ol className="ranking-lista">
         {tabela.map(({ jogador, posicao }) => (
-          <li key={jogador.id} data-voce={jogador.ehBot ? 'nao' : 'sim'}>
+          <li
+            key={jogador.id}
+            data-voce={jogador.ehBot ? 'nao' : 'sim'}
+            data-admin={jogador.admin === true ? 'sim' : 'nao'}
+          >
             <span className="ranking-posicao">{posicao}</span>
             <Avatar perfil={jogador} />
-            <span className="ranking-nome">
+            <button
+              type="button"
+              className="ranking-nome ranking-nome-botao"
+              onClick={() => onAbrirPerfil(jogador)}
+              title={'ver o perfil de ' + jogador.nome}
+            >
               {jogador.nome} <span className="fila-bandeira">{jogador.bandeira}</span>
-              {jogador.ehBot && <span className="competidor-bot">bot</span>}
-            </span>
+              {jogador.admin === true && <span className="selo-admin">admin</span>}
+              {jogador.ehBot && jogador.admin !== true && (
+                <span className="competidor-bot">bot</span>
+              )}
+              <Medalhas perfil={jogador} limite={3} />
+            </button>
             <RankBadge rating={jogador.rating.rating} />
             <span className="ranking-vitorias">
               {jogador.vitorias}V/{jogador.derrotas}D

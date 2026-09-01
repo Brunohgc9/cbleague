@@ -28,6 +28,20 @@ export interface PerfilDeJogador {
   readonly bandeira: string;
   readonly vitorias: number;
   readonly derrotas: number;
+
+  // ── perfil público ──────────────────────────────────────────────────────
+  // Tudo abaixo é opcional e alimenta conquistas e a página de perfil. São
+  // números derivados de partidas — não existe medalha atribuída à mão.
+  readonly admin?: boolean;
+  /** Título exibido embaixo do nome. */
+  readonly titulo?: string;
+  /** Uma linha escrita pela pessoa. */
+  readonly bio?: string;
+  readonly entrouEm?: string;
+  readonly maiorCombo?: number;
+  readonly resolvidos?: number;
+  readonly torresDerrubadas?: number;
+  readonly linguagens?: readonly string[];
 }
 
 export function rankDe(jogador: PerfilDeJogador): Rank {
@@ -44,6 +58,10 @@ function perfil(
   derrotas: number,
   ehBot = true,
 ): PerfilDeJogador {
+  // Os números de perfil são derivados do histórico, não sorteados: um jogador
+  // com 400 vitórias precisa ter resolvido problema o bastante para isso, senão
+  // a página de perfil vira ficção e ninguém acredita no resto.
+  const jogos = vitorias + derrotas;
   return {
     id,
     nome,
@@ -53,6 +71,11 @@ function perfil(
     bandeira,
     vitorias,
     derrotas,
+    entrouEm: rating > 2000 ? '2026' : '2026',
+    maiorCombo: Math.max(3, Math.round(rating / 190)),
+    resolvidos: jogos * 6 + Math.round(rating / 3),
+    torresDerrubadas: Math.round(vitorias * 1.4),
+    linguagens: rating > 1900 ? ['TypeScript', 'C#', 'Python'] : ['TypeScript', 'Python'],
   };
 }
 
@@ -62,6 +85,83 @@ function perfil(
  * não mostra o sistema funcionando.
  */
 export const JOGADORES: readonly PerfilDeJogador[] = [
+  // ── administração ───────────────────────────────────────────────────────
+  // Os quatro que mantêm a plataforma. Ficam no topo porque foram os primeiros
+  // a jogar tudo que existe aqui — e o crachá de fundador diz isso na tela, em
+  // vez de deixar o número alto parecer favorecimento.
+  {
+    id: 'admin-bruno',
+    nome: 'Brunohgc9',
+    sigla: 'BH',
+    rating: { rating: 3184, rd: 42, volatilidade: 0.052 },
+    ehBot: true,
+    bandeira: '🇧🇷',
+    vitorias: 918,
+    derrotas: 121,
+    admin: true,
+    titulo: 'arquiteto da plataforma',
+    bio: 'Escreveu o vocabulário de eventos. Acha que visualização sem predição é televisão.',
+    entrouEm: '2026',
+    maiorCombo: 27,
+    resolvidos: 4812,
+    torresDerrubadas: 640,
+    linguagens: ['C#', 'C', 'TypeScript', 'Python', 'Rust'],
+  },
+  {
+    id: 'admin-rei',
+    nome: 'ReiDaSelva',
+    sigla: 'RS',
+    rating: { rating: 3097, rd: 45, volatilidade: 0.054 },
+    ehBot: true,
+    bandeira: '🇧🇷',
+    vitorias: 864,
+    derrotas: 148,
+    admin: true,
+    titulo: 'rei do Trick Towers',
+    bio: 'Prefere derrubar torre a somar ponto. Recordista de demolição em partida única.',
+    entrouEm: '2026',
+    maiorCombo: 31,
+    resolvidos: 4106,
+    torresDerrubadas: 1287,
+    linguagens: ['C++', 'C#', 'TypeScript', 'Go'],
+  },
+  {
+    id: 'admin-zhbiel',
+    nome: 'ZhBiel',
+    sigla: 'ZB',
+    rating: { rating: 3042, rd: 47, volatilidade: 0.055 },
+    ehBot: true,
+    bandeira: '🇧🇷',
+    vitorias: 803,
+    derrotas: 139,
+    admin: true,
+    titulo: 'velocista',
+    bio: 'Resolve fácil em menos de vinte segundos. Perde tempo é coisa de quem lê duas vezes.',
+    entrouEm: '2026',
+    maiorCombo: 24,
+    resolvidos: 3987,
+    torresDerrubadas: 512,
+    linguagens: ['TypeScript', 'Java', 'Python', 'C'],
+  },
+  {
+    id: 'admin-turing',
+    nome: 'AlanTuring67',
+    sigla: 'AT',
+    rating: { rating: 2988, rd: 49, volatilidade: 0.056 },
+    ehBot: true,
+    bandeira: '🇬🇧',
+    vitorias: 776,
+    derrotas: 132,
+    admin: true,
+    titulo: 'teórico residente',
+    bio: 'Só aceita solução com invariante escrito. Faz a prova antes de escrever o laço.',
+    entrouEm: '2026',
+    maiorCombo: 19,
+    resolvidos: 4390,
+    torresDerrubadas: 348,
+    linguagens: ['C', 'Python', 'Rust', 'C#', 'Java'],
+  },
+
   perfil('bot-nyx', 'nyx.exe', 'NX', 2712, '🇧🇷', 412, 118),
   perfil('bot-kernel', 'kernelpanic', 'KP', 2588, '🇵🇹', 377, 143),
   perfil('bot-heap', 'heapoverflow', 'HO', 2461, '🇧🇷', 301, 152),
@@ -94,6 +194,13 @@ export const VOCE: PerfilDeJogador = {
   bandeira: '🇧🇷',
   vitorias: 14,
   derrotas: 11,
+  titulo: 'em ascensão',
+  bio: 'Aprendendo a ver a máquina executar antes de escrever o próximo laço.',
+  entrouEm: '2026',
+  maiorCombo: 6,
+  resolvidos: 182,
+  torresDerrubadas: 23,
+  linguagens: ['TypeScript', 'C#'],
 };
 
 // ── comportamento do bot ───────────────────────────────────────────────────

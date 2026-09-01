@@ -7,6 +7,7 @@
  */
 import type { JSX } from 'react';
 import {
+  conquistasDe,
   rankDoRating,
   type Competidor,
   type EventoAtivo,
@@ -40,8 +41,53 @@ export function RankBadge({
 
 export function Avatar({ perfil }: { readonly perfil: PerfilDeJogador }): JSX.Element {
   return (
-    <span className="avatar" data-bot={perfil.ehBot ? 'sim' : 'nao'} aria-hidden="true">
+    <span
+      className="avatar"
+      data-bot={perfil.ehBot ? 'sim' : 'nao'}
+      data-admin={perfil.admin === true ? 'sim' : 'nao'}
+      aria-hidden="true"
+    >
       {perfil.sigla}
+    </span>
+  );
+}
+
+/**
+ * Fileira compacta de medalhas — as mais raras primeiro.
+ *
+ * Aparece do lado do nome em lista, onde não cabe explicação. O nome completo
+ * vai no `title` e no rótulo acessível: um glifo sem nome não informa nada a
+ * quem usa leitor de tela, e pouco a quem enxerga.
+ */
+export function Medalhas({
+  perfil,
+  limite = 3,
+}: {
+  readonly perfil: PerfilDeJogador;
+  readonly limite?: number;
+}): JSX.Element | null {
+  const todas = conquistasDe(perfil);
+  if (todas.length === 0) return null;
+
+  const mostradas = limite > 0 ? todas.slice(0, limite) : todas;
+
+  return (
+    <span className="medalhas">
+      {mostradas.map((conquista) => (
+        <span
+          key={conquista.id}
+          className="medalha"
+          data-raridade={conquista.raridade}
+          data-cor={conquista.cor}
+          title={`${conquista.nome} — ${conquista.descricao}`}
+          aria-label={conquista.nome}
+        >
+          {conquista.glifo}
+        </span>
+      ))}
+      {limite > 0 && todas.length > limite && (
+        <span className="medalha medalha-resto">+{todas.length - limite}</span>
+      )}
     </span>
   );
 }
