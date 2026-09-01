@@ -1,0 +1,152 @@
+{"v":1,"algo":"lc78-subsets-csharp","title":"78. Subsets (C#)","lang":"csharp","source":"IList<IList<int>> Subsets(int[] nums) {\n    var resultado = new List<IList<int>>();\n    Backtrack(nums, 0, new List<int>(), resultado);\n    return resultado;\n}\n\nvoid Backtrack(int[] nums, int inicio, List<int> atual, IList<IList<int>> saida) {\n    saida.Add(new List<int>(atual));\n    for (int i = inicio; i < nums.Length; i++) {\n        atual.Add(nums[i]);              // escolhe\n        Backtrack(nums, i + 1, atual, saida);  // explora\n        atual.RemoveAt(atual.Count - 1); // desfaz\n    }\n}"}
+{"e":"group","id":"nums","kind":"array","label":"nums"}
+{"e":"node","id":"nums/0","group":"nums","slot":"0","value":1}
+{"e":"node","id":"nums/1","group":"nums","slot":"1","value":2}
+{"e":"node","id":"nums/2","group":"nums","slot":"2","value":3}
+{"e":"group","id":"atual","kind":"stack","label":"atual (o caminho)"}
+{"e":"group","id":"saida","kind":"array","label":"resultado"}
+{"e":"say","text":"Cada chamada escolhe um número, desce, e depois desfaz a escolha.","level":2}
+{"e":"say","text":"Escolhe · explora · desfaz.","level":1}
+{"e":"inv","text":"`atual` contém as escolhas do caminho até aqui","holds":true}
+{"e":"push","frame":"f0","fn":"Backtrack","args":[0,"[]"]}
+{"e":"line","n":8}
+{"e":"node","id":"saida/0","group":"saida","slot":"0","value":"[]"}
+{"e":"mark","ids":["saida/0"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/0"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/0"}
+{"e":"mark","ids":["nums/0"],"role":"path"}
+{"e":"node","id":"atual/0","group":"atual","slot":"0","value":1}
+{"e":"say","text":"escolhe 1: o caminho vira [1]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f1","fn":"Backtrack","args":[1,"[1]"],"parent":"f0"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/1","group":"saida","slot":"1","value":"[1]"}
+{"e":"mark","ids":["saida/1"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"predict","q":"esta chamada ainda vai gerar quantos subconjuntos abaixo dela?","options":["1","2","4"],"answer":1,"whyWrong":["ela já registrou o próprio caminho; ainda faltam os ramos que descem dela","","cada elemento restante dobra, mas só restam os elementos depois de `inicio`"]}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/1"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/1"}
+{"e":"mark","ids":["nums/1"],"role":"path"}
+{"e":"node","id":"atual/1","group":"atual","slot":"1","value":2}
+{"e":"say","text":"escolhe 2: o caminho vira [1,2]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f2","fn":"Backtrack","args":[2,"[1,2]"],"parent":"f1"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/2","group":"saida","slot":"2","value":"[1,2]"}
+{"e":"mark","ids":["saida/2"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/2"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/2"}
+{"e":"mark","ids":["nums/2"],"role":"path"}
+{"e":"node","id":"atual/2","group":"atual","slot":"2","value":3}
+{"e":"say","text":"escolhe 3: o caminho vira [1,2,3]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f3","fn":"Backtrack","args":[3,"[1,2,3]"],"parent":"f2"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/3","group":"saida","slot":"3","value":"[1,2,3]"}
+{"e":"mark","ids":["saida/3"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"pop","frame":"f3","value":4}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/2"}
+{"e":"unmark","ids":["nums/2"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 3: volta para [1,2]","level":2}
+{"e":"pop","frame":"f2","value":4}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/1"}
+{"e":"unmark","ids":["nums/1"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 2: volta para [1]","level":2}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/2"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/2"}
+{"e":"mark","ids":["nums/2"],"role":"path"}
+{"e":"node","id":"atual/1","group":"atual","slot":"1","value":3}
+{"e":"say","text":"escolhe 3: o caminho vira [1,3]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f4","fn":"Backtrack","args":[3,"[1,3]"],"parent":"f1"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/4","group":"saida","slot":"4","value":"[1,3]"}
+{"e":"mark","ids":["saida/4"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"pop","frame":"f4","value":5}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/1"}
+{"e":"unmark","ids":["nums/2"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 3: volta para [1]","level":2}
+{"e":"pop","frame":"f1","value":5}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/0"}
+{"e":"unmark","ids":["nums/0"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 1: volta para []","level":2}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/1"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/1"}
+{"e":"mark","ids":["nums/1"],"role":"path"}
+{"e":"node","id":"atual/0","group":"atual","slot":"0","value":2}
+{"e":"say","text":"escolhe 2: o caminho vira [2]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f5","fn":"Backtrack","args":[2,"[2]"],"parent":"f0"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/5","group":"saida","slot":"5","value":"[2]"}
+{"e":"mark","ids":["saida/5"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/2"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/2"}
+{"e":"mark","ids":["nums/2"],"role":"path"}
+{"e":"node","id":"atual/1","group":"atual","slot":"1","value":3}
+{"e":"say","text":"escolhe 3: o caminho vira [2,3]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f6","fn":"Backtrack","args":[3,"[2,3]"],"parent":"f5"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/6","group":"saida","slot":"6","value":"[2,3]"}
+{"e":"mark","ids":["saida/6"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"pop","frame":"f6","value":7}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/1"}
+{"e":"unmark","ids":["nums/2"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 3: volta para [2]","level":2}
+{"e":"pop","frame":"f5","value":7}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/0"}
+{"e":"unmark","ids":["nums/1"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 2: volta para []","level":2}
+{"e":"line","n":9}
+{"e":"point","name":"i","to":"nums/2"}
+{"e":"line","n":10}
+{"e":"read","id":"nums/2"}
+{"e":"mark","ids":["nums/2"],"role":"path"}
+{"e":"node","id":"atual/0","group":"atual","slot":"0","value":3}
+{"e":"say","text":"escolhe 3: o caminho vira [3]","level":2}
+{"e":"line","n":11}
+{"e":"push","frame":"f7","fn":"Backtrack","args":[3,"[3]"],"parent":"f0"}
+{"e":"line","n":8}
+{"e":"node","id":"saida/7","group":"saida","slot":"7","value":"[3]"}
+{"e":"mark","ids":["saida/7"],"role":"sorted"}
+{"e":"cost","label":"subconjuntos","n":1}
+{"e":"pop","frame":"f7","value":8}
+{"e":"line","n":12}
+{"e":"drop","id":"atual/0"}
+{"e":"unmark","ids":["nums/2"],"role":"path"}
+{"e":"cost","label":"desfazer","n":1}
+{"e":"say","text":"desfaz 3: volta para []","level":2}
+{"e":"pop","frame":"f0","value":8}
+{"e":"point","name":"i","to":null}
+{"e":"inv","text":"8 subconjuntos — 2^3","holds":true}

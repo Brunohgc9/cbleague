@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.vercel/
+*.log
+
+# .NET
+bin/
+obj/
+
+# binário do exemplo em C
+emitters/c/exemplo
+emitters/c/exemplo.exe

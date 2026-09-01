@@ -1,0 +1,311 @@
+/**
+ * A área de competição: lobby, fila, partida e ranking.
+ *
+ * O rating do jogador vive **aqui**, e não dentro da partida: cada resultado
+ * atualiza o perfil, o rank muda no crachá e o próximo pareamento já usa o
+ * número novo. É o loop inteiro em miniatura — jogar, subir, encontrar gente
+ * mais forte — que é o que faz alguém voltar amanhã.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { JSX } from 'react';
+import {
+  JOGADORES,
+  MODOS,
+  Partida,
+  VOCE,
+  chanceDeVitoria,
+  compararRanks,
+  criarPartida,
+  criarSorte,
+  janelaDeBusca,
+  procurarOponentes,
+  rankDoRating,
+  sementeLegivel,
+  type Modo,
+  type PerfilDeJogador,
+  type ResultadoFinal,
+} from '@trilho/compete';
+
+import { Avatar, RankBadge } from './pecas.js';
+import { TelaDePartida } from './TelaDePartida.js';
+
+type Area = 'lobby' | 'ranking';
+
+interface Busca {
+  readonly modo: Modo;
+  readonly segundos: number;
+  readonly oponentes: readonly PerfilDeJogador[];
+  readonly pronta: boolean;
+}
+
+export function Competicao(): JSX.Element {
+  const [perfil, setPerfil] = useState<PerfilDeJogador>(VOCE);
+  const [area, setArea] = useState<Area>('lobby');
+  const [busca, setBusca] = useState<Busca | null>(null);
+  const [partida, setPartida] = useState<Partida | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const resultadoTratado = useRef<Partida | null>(null);
+
+  /** A fila: a janela de pareamento abre a cada segundo, e isso fica visível. */
+  useEffect(() => {
+    if (busca === null || busca.pronta) return;
+
+    const relogio = setInterval(() => {
+      setBusca((atual) => {
+        if (atual === null) return atual;
+        const segundos = atual.segundos + 1;
+        const sorte = criarSorte(Math.floor(Date.now() / 1000) + segundos);
+        const quantos = MODOS[atual.modo].jogadores - 1;
+        const oponentes = procurarOponentes(perfil, quantos, segundos, sorte);
+        return { ...atual, segundos, oponentes, pronta: segundos >= 3 };
+      });
+    }, 700);
+
+    return () => clearInterval(relogio);
+  }, [busca, perfil]);
+
+  /** Quando a partida termina, o rating do perfil acompanha. */
+  const registrarResultado = (resultado: ResultadoFinal): void => {
+    if (resultadoTratado.current === partida) return;
+    resultadoTratado.current = partida;
+
+    const mudanca = compararRanks(perfil.rating.rating, resultado.rating.depois.rating);
+
+    setPerfil((atual) => ({
+      ...atual,
+      rating: resultado.rating.depois,
+      vitorias: atual.vitorias + (resultado.voceVenceu ? 1 : 0),
+      derrotas: atual.derrotas + (resultado.voceVenceu ? 0 : 1),
+    }));
+
+    if (mudanca.subiu) setAviso(`promoção: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
+    else if (mudanca.desceu) setAviso(`rebaixamento: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
+    else setAviso(`+${resultado.rating.delta} de rating`);
+  };
+
+  const começar = (modo: Modo, oponentes: readonly PerfilDeJogador[]): void => {
+    const semente = (Date.now() ^ (oponentes.length * 2654435761)) >>> 0;
+    setPartida(criarPartida(modo, perfil, oponentes, semente));
+    setBusca(null);
+  };
+
+  if (partida !== null) {
+    return (
+      <TelaDePartida
+        partida={partida}
+        onFim={registrarResultado}
+        onSair={() => setPartida(null)}
+        onRevanche={() =>
+          começar(
+            partida.config.modo,
+            partida.config.oponentes,
+          )
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="competicao">
+      <header className="competicao-topo">
+        <PerfilDoJogador perfil={perfil} aviso={aviso} />
+        <nav className="competicao-abas" aria-label="áreas da competição">
+          {(['lobby', 'ranking'] as const).map((qual) => (
+            <button
+              key={qual}
+              type="button"
+              className="aba"
+              data-ativa={area === qual ? 'sim' : 'nao'}
+              onClick={() => setArea(qual)}
+            >
+              {qual === 'lobby' ? 'jogar' : 'ranking'}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {area === 'lobby' ? (
+        <Lobby
+          perfil={perfil}
+          busca={busca}
+          onProcurar={(modo) => {
+            const sorte = criarSorte(Date.now() >>> 0);
+            setBusca({
+              modo,
+              segundos: 0,
+              oponentes: procurarOponentes(perfil, MODOS[modo].jogadores - 1, 0, sorte),
+              pronta: false,
+            });
+          }}
+          onCancelar={() => setBusca(null)}
+          onAceitar={(modo, oponentes) => começar(modo, oponentes)}
+        />
+      ) : (
+        <Ranking perfil={perfil} />
+      )}
+    </div>
+  );
+}
+
+function PerfilDoJogador({
+  perfil,
+  aviso,
+}: {
+  readonly perfil: PerfilDeJogador;
+  readonly aviso: string | null;
+}): JSX.Element {
+  const rank = rankDoRating(perfil.rating.rating);
+  const total = perfil.vitorias + perfil.derrotas;
+
+  return (
+    <div className="perfil">
+      <Avatar perfil={perfil} />
+      <div className="perfil-dados">
+        <span className="perfil-nome">{perfil.nome}</span>
+        <RankBadge rating={perfil.rating.rating} />
+        <div className="perfil-barra" aria-label={`${rank.pontos} pontos de liga`}>
+          <span style={{ inlineSize: `${rank.pontos}%` }} />
+        </div>
+        <span className="perfil-numeros">
+          {perfil.vitorias}V · {perfil.derrotas}D ·{' '}
+          {total > 0 ? Math.round((perfil.vitorias / total) * 100) : 0}% de vitória
+        </span>
+      </div>
+      {aviso !== null && <span className="perfil-aviso">{aviso}</span>}
+    </div>
+  );
+}
+
+function Lobby({
+  perfil,
+  busca,
+  onProcurar,
+  onCancelar,
+  onAceitar,
+}: {
+  readonly perfil: PerfilDeJogador;
+  readonly busca: Busca | null;
+  readonly onProcurar: (modo: Modo) => void;
+  readonly onCancelar: () => void;
+  readonly onAceitar: (modo: Modo, oponentes: readonly PerfilDeJogador[]) => void;
+}): JSX.Element {
+  const modos: readonly Modo[] = ['rapida', 'maratona', 'torres'];
+
+  return (
+    <>
+      <section className="modos">
+        {modos.map((modo) => (
+          <article key={modo} className="modo" data-modo={modo}>
+            <h3 className="modo-nome">{MODOS[modo].nome}</h3>
+            <p className="modo-resumo">{MODOS[modo].resumo}</p>
+            <dl className="modo-numeros">
+              <div>
+                <dt>duração</dt>
+                <dd>{Math.round(MODOS[modo].duracao / 60)} min</dd>
+              </div>
+              <div>
+                <dt>jogadores</dt>
+                <dd>{MODOS[modo].jogadores}</dd>
+              </div>
+              <div>
+                <dt>torre</dt>
+                <dd>{MODOS[modo].torre > 0 ? `${MODOS[modo].torre} blocos` : '—'}</dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              className="botao botao-grande"
+              onClick={() => onProcurar(modo)}
+              disabled={busca !== null}
+            >
+              procurar partida
+            </button>
+          </article>
+        ))}
+      </section>
+
+      {busca !== null && (
+        <section className="fila" role="status">
+          <div className="fila-cabecalho">
+            <span className="fila-girando" aria-hidden="true" />
+            <div>
+              <strong>{busca.pronta ? 'partida encontrada' : 'procurando oponentes…'}</strong>
+              <span className="fila-detalhe">
+                {MODOS[busca.modo].nome} · {busca.segundos}s na fila · janela de pareamento ±
+                {janelaDeBusca(busca.segundos)} de rating
+              </span>
+            </div>
+            <button type="button" className="botao botao-discreto" onClick={onCancelar}>
+              cancelar
+            </button>
+          </div>
+
+          <ul className="fila-oponentes">
+            {busca.oponentes.map((oponente) => (
+              <li key={oponente.id}>
+                <Avatar perfil={oponente} />
+                <span className="fila-nome">
+                  {oponente.nome} <span className="fila-bandeira">{oponente.bandeira}</span>
+                </span>
+                <RankBadge rating={oponente.rating.rating} compacto />
+                <span className="fila-chance">
+                  {Math.round(chanceDeVitoria(perfil.rating, oponente.rating) * 100)}% para você
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {busca.pronta && (
+            <button
+              type="button"
+              className="botao botao-grande botao-aceitar"
+              onClick={() => onAceitar(busca.modo, busca.oponentes)}
+            >
+              aceitar e entrar
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+function Ranking({ perfil }: { readonly perfil: PerfilDeJogador }): JSX.Element {
+  const tabela = useMemo(
+    () =>
+      [...JOGADORES, perfil]
+        .sort((a, b) => b.rating.rating - a.rating.rating)
+        .map((jogador, i) => ({ jogador, posicao: i + 1 })),
+    [perfil],
+  );
+
+  return (
+    <section className="ranking">
+      <h3 className="ranking-titulo">
+        classificação da temporada
+        <span className="ranking-nota">
+          rating Glicko-2 · o rank é só a tradução do número, e a semente de cada partida fica
+          guardada ({sementeLegivel(20260819)} é um exemplo) para qualquer resultado poder ser
+          reproduzido
+        </span>
+      </h3>
+
+      <ol className="ranking-lista">
+        {tabela.map(({ jogador, posicao }) => (
+          <li key={jogador.id} data-voce={jogador.ehBot ? 'nao' : 'sim'}>
+            <span className="ranking-posicao">{posicao}</span>
+            <Avatar perfil={jogador} />
+            <span className="ranking-nome">
+              {jogador.nome} <span className="fila-bandeira">{jogador.bandeira}</span>
+              {jogador.ehBot && <span className="competidor-bot">bot</span>}
+            </span>
+            <RankBadge rating={jogador.rating.rating} />
+            <span className="ranking-vitorias">
+              {jogador.vitorias}V/{jogador.derrotas}D
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

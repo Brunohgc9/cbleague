@@ -1,0 +1,252 @@
+# Trilho
+
+**Uma biblioteca React que desenha a execução de um algoritmo.**
+O código pode estar em C#, C, C++, Java, Go, Rust, Python ou JavaScript — o
+desenho é o mesmo, porque o que a biblioteca consome não é código: é um
+**trace**.
+
+```tsx
+import { TrilhoPlayer } from '@trilho/react';
+import '@trilho/react/trilho.css';
+
+<TrilhoPlayer trace={ndjsonQueVeioDoSeuBackend} />
+```
+
+---
+
+## 1. A decisão que sustenta tudo
+
+> A biblioteca **não executa código**. Ela reproduz um trace.
+
+Parece uma limitação e é exatamente o contrário. Um visualizador que executa
+precisa de um interpretador **por linguagem** — é o motivo de todo visualizador
+de algoritmo do mercado suportar uma ou duas linguagens e parar por aí.
+
+Trilho inverte: quem executa é a linguagem, na máquina onde ela já roda. O
+programa emite eventos semânticos (`comparou`, `trocou`, `chamou`, `retornou`) e
+a biblioteca desenha. Um emissor novo cabe em ~200 linhas — e é a mesma API em
+todas elas.
+
+```
+   seu programa (C# · C · Java · Python…)
+            │  emite NDJSON
+            ▼
+     ┌─────────────┐   eventos semânticos, determinístico, rebobinável
+     │    TRACE    │
+     └──────┬──────┘
+            ▼
+     ┌─────────────┐   array · lista · pilha · fila · árvore · grafo ·
+     │   LAYOUT    │   matriz · hash map · recursão
+     └──────┬──────┘
+            ▼
+     ┌─────────────┐   SVG imperativo, springs, fora do ciclo do React
+     │   RENDER    │
+     └─────────────┘
+```
+
+## 2. Como rodar agora
+
+Requer **Node 22+**.
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+A demo abre em `http://localhost:5183` com duas áreas:
+
+- **aprender** — nove algoritmos e quatro traces gerados fora do browser, três por
+  um programa **C#** e um por um binário **C**;
+- **competir** — duelo rápido, maratona e Trick Towers contra bots, com rank,
+  pareamento e eventos aleatórios (§5).
+
+Para regerar os traces de outras linguagens:
+
+```bash
+dotnet run --project emitters/dotnet/Trilho.Sample
+```
+
+```bash
+cd emitters/c && gcc -std=c99 -o exemplo exemplo.c && ./exemplo
+```
+
+## 3. O que já funciona
+
+| Estrutura | Layout | Metáfora visual |
+|---|---|---|
+| Array, fila | grade em trilha | fileira de blocos; **índice fora, valor dentro** |
+| Lista ligada | linear + arestas | blocos com cabos que esticam |
+| Pilha | cartas empilhadas | o topo é o que acabou de chegar |
+| Árvore / BST | Reingold–Tilford (`d3-hierarchy`) | móbile pendurado; filho único fica do lado certo |
+| Grafo | força determinística (`d3-force`) | constelação; visitado escurece, fronteira pulsa |
+| Matriz / DP | grade | a grade que se preenche |
+| Hash map | escaninhos por balde | colisão é visível: dois na mesma gaveta |
+| **Recursão** | árvore + pilha + retorno | ver §4 |
+
+Além do desenho:
+
+- **timeline** com rebobinar, arrastar e `seek` — medido em ≤16 ms num trace de
+  10 mil eventos;
+- **predição obrigatória** (`predict`): a reprodução trava até a pessoa apostar,
+  e a trava é do motor, não da UI;
+- **invariante** em prosa, **contadores de custo** em barra, **narração em três
+  níveis**;
+- **código sincronizado**, com um traço desenhado ligando a linha ativa ao
+  elemento que ela está tocando;
+- **acessibilidade** de primeira classe: descrição por passo em `aria-live`,
+  travessia por teclado, foco visível, `prefers-reduced-motion` respeitado, e
+  nenhum estado codificado só por cor;
+- **tema** por CSS custom properties — nenhum valor visual escrito em componente.
+
+## 4. Recursão — o motivo de a biblioteca existir
+
+A pesquisa de ensino de programação é consistente num ponto: as ferramentas
+existentes mostram a **ida** da recursão (a pilha crescendo) e escondem a
+**volta** (o valor subindo). É na volta que a pessoa se perde.
+
+Dos mesmos dois eventos — `push` e `pop` — Trilho desenha **três vistas ao mesmo
+tempo**:
+
+1. a **pilha viva**, só com os frames abertos;
+2. a **árvore inteira**, com os ramos já fechados ainda na tela;
+3. o **retorno** (`↩ valor`) em cada frame que terminou.
+
+E a árvore cresce para a direita sem se reacomodar: um nó já desenhado nunca
+muda de lugar, porque perder a permanência de objeto é perder o fio da meada.
+
+Funciona igual para LeetCode 78 (backtracking), Fibonacci com memo, DFS e
+quicksort — inclusive quando o algoritmo está escrito em C#:
+
+```csharp
+using var frame = t.Call("Backtrack", inicio, caminho);
+// ...
+frame.Returns(saida.Count);   // é este valor que sobe pela árvore
+```
+
+## 5. O módulo de competição
+
+A biblioteca tem duas áreas: **aprender** e **competir**. A segunda usa o mesmo
+motor determinístico e a mesma gramática visual, com três modalidades:
+
+| Modalidade | Formato | O que decide |
+|---|---|---|
+| **Duelo rápido** | 1×1, 5 min | placar |
+| **Maratona** | 8 pessoas, 20 min | placar, com dificuldade subindo ao longo da prova |
+| **Trick Towers** | 4 pessoas, torres de 14 blocos | cada acerto derruba blocos do adversário; a última torre de pé vence |
+
+O que está construído e testado:
+
+- **Rating Glicko-2** — implementação completa, verificada contra o exemplo
+  canônico de Glickman (1464,06 / 151,52). Escolhido no lugar de Elo porque
+  carrega a incerteza junto do número: quem tem poucas partidas se move rápido,
+  quem já está estabelecido se move pouco.
+- **Ranks** de Ferro a Desafiante, com divisões e pontos de liga. O rank é só a
+  **tradução** do rating — nunca o contrário.
+- **Bots como jogadores** — 20 perfis espalhados por todas as faixas. Eles gastam
+  tempo para resolver, erram quando a dificuldade passa da habilidade, e sofrem os
+  mesmos eventos aleatórios. É o que mantém a fila viva numa base pequena, que é o
+  problema real de todo produto competitivo no primeiro ano.
+- **Pareamento por rating** com janela que abre com o tempo de espera, e a janela
+  fica **visível** na tela junto da probabilidade de vitória.
+- **Eventos aleatórios** com três travas: orçamento de impacto por partida, aviso
+  antes de valer, e registro auditável. Nenhum evento dispara nos 20s finais.
+- **Problemas sorteados** — 18 problemas de LeetCode mockados. Cada um cobra a
+  decisão de estrutura ("o que tira isto de O(n²)?"), que é o que a competição
+  deveria premiar. Errar zera o combo e **abre a explicação**; não tira ponto.
+- **Determinismo** — nenhuma partida usa `Math.random()`. Semente, gatilho e efeito
+  vão para o log, e a partida inteira é reproduzível. Um sistema competitivo que
+  não consegue se explicar perde a confiança do jogador na primeira derrota estranha.
+
+O motor (`packages/compete`) é TypeScript puro: a mesma partida roda no browser
+hoje e num servidor autoritativo amanhã, sem reescrever regra nenhuma.
+
+## 6. Emitir um trace da sua linguagem
+
+### C# — `Trilho.Tracing` (netstandard2.0, zero dependências)
+
+```csharp
+using var t = TrilhoTrace.ToFile("bubble.ndjson", "bubble-sort", "Bubble sort", FONTE);
+var a = t.Array("a", valores, "a");
+
+for (var j = 0; j < a.Length - 1; j++)
+{
+    t.Line(4);
+    a.Point("j", j);
+    if (t.Branch("a[j] > a[j+1]", a.Compare(j, j + 1) > 0))
+        a.Swap(j, j + 1);
+    t.Cost("comparações");
+}
+```
+
+### C e C++ — `trilho.h` (cabeçalho único)
+
+```c
+#define TRILHO_IMPL
+#include "trilho.h"
+
+trilho_abrir_arquivo("qs.ndjson", "quicksort", "Quicksort", "c", FONTE);
+trilho_array("a", a, n, "a");
+int frame = trilho_chamar("quicksort", "[0,6]");
+int c = trilho_comparar("a", j, hi, a[j], pivo);
+trilho_retornar(frame, p);
+```
+
+### TypeScript — direto no browser
+
+```ts
+const t = new Tracer({ algo: 'bubble-sort', source: FONTE });
+const a = t.array('a', [5, 2, 9, 1]);
+if (a.cmp(j, j + 1) > 0) a.swap(j, j + 1);
+```
+
+O protocolo inteiro cabe em [`PROTOCOL.md`](./PROTOCOL.md) — 21 verbos, e a
+restrição é a feature: um renderer que entende 21 verbos desenha qualquer
+algoritmo; um que entende "bubble sort" desenha um.
+
+## 7. Integração com .NET
+
+Três caminhos, do mais simples ao mais integrado:
+
+| Caminho | Como | Quando |
+|---|---|---|
+| **Arquivo** | o programa grava `.ndjson`, o front lê | aula, exercício, material didático |
+| **Endpoint** | a API roda o código do aluno e devolve o trace no corpo da resposta | juiz online, correção automática |
+| **Streaming** | `TrilhoTrace.ToWriter(Response.BodyWriter…)` sobre SSE ou SignalR | execução longa, acompanhamento ao vivo |
+
+O trace é NDJSON: o emissor escreve **em fluxo**, sem guardar nada em memória, e
+um processo morto no meio deixa um trace parcial que continua desenhável. Trace
+parcial é caso de uso, não erro.
+
+## 8. Estrutura do repositório
+
+```
+packages/core/         @trilho/core — protocolo, timeline, layouts, springs (TS puro)
+packages/react/        @trilho/react — player, palco SVG, painéis, acessibilidade
+packages/tokens/       @trilho/tokens — a única fonte de cor, forma, grade e movimento
+packages/algorithms/   catálogo instrumentado: 9 algoritmos, 0 linhas de render
+packages/compete/      @trilho/compete — ranks, Glicko-2, bots, eventos, modalidades
+emitters/dotnet/       Trilho.Tracing (biblioteca) + Trilho.Sample (exemplos)
+emitters/c/            trilho.h + exemplo.c
+apps/demo/             a vitrine
+PROTOCOL.md            o contrato de eventos
+```
+
+## 9. O que ainda não existe
+
+Escrito aqui de propósito, para não parecer que existe:
+
+- **ponte DAP** — ler um debugger (netcoredbg, lldb-dap) e gerar o trace sem
+  instrumentar o fonte. É o caminho projetado para visualizar código que ninguém
+  quer editar; o protocolo já foi desenhado pensando nisso, mas não está feito.
+- **execução no browser** para Python (Pyodide) e JS (Worker isolado).
+- **editor de código embutido** — hoje o código é exibido, não editado.
+- **diff de dois traces** lado a lado. O formato já permite; a UI não existe.
+- emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
+  contrato dos dois que existem.
+
+## 10. Licença
+
+MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
+só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no
+de C, nenhuma.

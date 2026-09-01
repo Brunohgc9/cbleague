@@ -1,0 +1,153 @@
+{"v":1,"algo":"bst-insert-csharp","title":"Inserção em BST (C#)","lang":"csharp","source":"No Inserir(No? raiz, int valor) {\n    if (raiz == null) return new No(valor);\n    if (valor < raiz.Valor) raiz.Esq = Inserir(raiz.Esq, valor);\n    else                    raiz.Dir = Inserir(raiz.Dir, valor);\n    return raiz;\n}"}
+{"e":"group","id":"arvore","kind":"tree","label":"árvore"}
+{"e":"say","text":"Cada valor desce comparando: menor à esquerda, maior à direita.","level":2}
+{"e":"say","text":"menor à esquerda, maior à direita","level":1}
+{"e":"inv","text":"todo nó à esquerda é menor que o pai; à direita, maior","holds":true}
+{"e":"node","id":"no0","group":"arvore","value":50}
+{"e":"mark","ids":["no0"],"role":"candidate"}
+{"e":"push","frame":"f0","fn":"Inserir","args":[50]}
+{"e":"line","n":2}
+{"e":"pop","frame":"f0","value":50}
+{"e":"unmark","ids":["no0"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no1","group":"arvore","value":30}
+{"e":"mark","ids":["no1"],"role":"candidate"}
+{"e":"push","frame":"f1","fn":"Inserir","args":[30]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"30 < 50","taken":true}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"link","from":"no0","to":"no1","slot":"left"}
+{"e":"pop","frame":"f1","value":30}
+{"e":"unmark","ids":["no1"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no2","group":"arvore","value":70}
+{"e":"mark","ids":["no2"],"role":"candidate"}
+{"e":"push","frame":"f2","fn":"Inserir","args":[70]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"70 < 50","taken":false}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":4}
+{"e":"link","from":"no0","to":"no2","slot":"right"}
+{"e":"pop","frame":"f2","value":70}
+{"e":"unmark","ids":["no2"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no3","group":"arvore","value":20}
+{"e":"mark","ids":["no3"],"role":"candidate"}
+{"e":"push","frame":"f3","fn":"Inserir","args":[20]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"20 < 50","taken":true}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no1"}
+{"e":"mark","ids":["no1"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"20 < 30","taken":true}
+{"e":"unmark","ids":["no1"],"role":"active"}
+{"e":"link","from":"no1","to":"no3","slot":"left"}
+{"e":"pop","frame":"f3","value":20}
+{"e":"unmark","ids":["no3"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no4","group":"arvore","value":40}
+{"e":"mark","ids":["no4"],"role":"candidate"}
+{"e":"push","frame":"f4","fn":"Inserir","args":[40]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"40 < 50","taken":true}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no1"}
+{"e":"mark","ids":["no1"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"40 < 30","taken":false}
+{"e":"unmark","ids":["no1"],"role":"active"}
+{"e":"line","n":4}
+{"e":"link","from":"no1","to":"no4","slot":"right"}
+{"e":"pop","frame":"f4","value":40}
+{"e":"unmark","ids":["no4"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no5","group":"arvore","value":60}
+{"e":"mark","ids":["no5"],"role":"candidate"}
+{"e":"push","frame":"f5","fn":"Inserir","args":[60]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"60 < 50","taken":false}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":4}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no2"}
+{"e":"mark","ids":["no2"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"60 < 70","taken":true}
+{"e":"unmark","ids":["no2"],"role":"active"}
+{"e":"link","from":"no2","to":"no5","slot":"left"}
+{"e":"pop","frame":"f5","value":60}
+{"e":"unmark","ids":["no5"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no6","group":"arvore","value":80}
+{"e":"mark","ids":["no6"],"role":"candidate"}
+{"e":"push","frame":"f6","fn":"Inserir","args":[80]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"80 < 50","taken":false}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":4}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no2"}
+{"e":"mark","ids":["no2"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"80 < 70","taken":false}
+{"e":"unmark","ids":["no2"],"role":"active"}
+{"e":"line","n":4}
+{"e":"link","from":"no2","to":"no6","slot":"right"}
+{"e":"pop","frame":"f6","value":80}
+{"e":"unmark","ids":["no6"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}
+{"e":"node","id":"no7","group":"arvore","value":35}
+{"e":"mark","ids":["no7"],"role":"candidate"}
+{"e":"push","frame":"f7","fn":"Inserir","args":[35]}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no0"}
+{"e":"mark","ids":["no0"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"35 < 50","taken":true}
+{"e":"unmark","ids":["no0"],"role":"active"}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no1"}
+{"e":"mark","ids":["no1"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"35 < 30","taken":false}
+{"e":"unmark","ids":["no1"],"role":"active"}
+{"e":"line","n":4}
+{"e":"line","n":3}
+{"e":"point","name":"atual","to":"no4"}
+{"e":"mark","ids":["no4"],"role":"active"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"branch","label":"35 < 40","taken":true}
+{"e":"unmark","ids":["no4"],"role":"active"}
+{"e":"link","from":"no4","to":"no7","slot":"left"}
+{"e":"pop","frame":"f7","value":35}
+{"e":"unmark","ids":["no7"],"role":"candidate"}
+{"e":"point","name":"atual","to":null}
+{"e":"cost","label":"inserções","n":1}

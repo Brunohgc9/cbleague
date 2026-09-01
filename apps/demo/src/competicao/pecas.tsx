@@ -1,0 +1,201 @@
+/**
+ * Peças pequenas da competição: crachá de rank, barra de torre, cartão de
+ * competidor, faixa de evento e o registro da partida.
+ *
+ * Regra que vale para todas: **número é monoespaçado**. Placar que dança de
+ * largura a cada ponto é ruído no meio de uma disputa por meio segundo.
+ */
+import type { JSX } from 'react';
+import {
+  rankDoRating,
+  type Competidor,
+  type EventoAtivo,
+  type LinhaDoLog,
+  type PerfilDeJogador,
+} from '@trilho/compete';
+
+export function RankBadge({
+  rating,
+  compacto = false,
+}: {
+  readonly rating: number;
+  readonly compacto?: boolean;
+}): JSX.Element {
+  const rank = rankDoRating(rating);
+
+  return (
+    <span className="rank" data-faixa={rank.faixa.id} data-compacto={compacto ? 'sim' : 'nao'}>
+      <span className="rank-escudo" aria-hidden="true" />
+      <span className="rank-texto">
+        <span className="rank-rotulo">{rank.rotulo}</span>
+        {!compacto && (
+          <span className="rank-pontos">
+            {rank.pontos} <abbr title="pontos de liga">PL</abbr> · {Math.round(rating)}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+export function Avatar({ perfil }: { readonly perfil: PerfilDeJogador }): JSX.Element {
+  return (
+    <span className="avatar" data-bot={perfil.ehBot ? 'sim' : 'nao'} aria-hidden="true">
+      {perfil.sigla}
+    </span>
+  );
+}
+
+/**
+ * A torre.
+ *
+ * Cada bloco é um elemento próprio para que a queda seja visível: quando o
+ * adversário acerta, os blocos de cima **caem** em vez de a barra simplesmente
+ * encolher. É a diferença entre sentir o golpe e ler um número menor.
+ */
+export function Torre({
+  competidor,
+  altura,
+  destaque,
+}: {
+  readonly competidor: Competidor;
+  readonly altura: number;
+  readonly destaque?: boolean;
+}): JSX.Element {
+  const blocos = Array.from({ length: altura }, (_, i) => i);
+  const perigo = competidor.blocos <= 3 && competidor.vivo;
+
+  return (
+    <div
+      className="torre"
+      data-viva={competidor.vivo ? 'sim' : 'nao'}
+      data-perigo={perigo ? 'sim' : 'nao'}
+      data-voce={destaque ? 'sim' : 'nao'}
+    >
+      <div className="torre-pilha">
+        {blocos
+          .slice()
+          .reverse()
+          .map((indice) => {
+            const dePe = indice < competidor.blocos;
+            return (
+              <span
+                key={indice}
+                className="torre-bloco"
+                data-de-pe={dePe ? 'sim' : 'nao'}
+                data-topo={indice === competidor.blocos - 1 ? 'sim' : 'nao'}
+                style={{ ['--indice' as string]: String(indice) }}
+              />
+            );
+          })}
+      </div>
+
+      <div className="torre-base">
+        <Avatar perfil={competidor.perfil} />
+        <span className="torre-nome">{competidor.perfil.nome}</span>
+        <span className="torre-blocos">
+          {competidor.vivo ? `${competidor.blocos}/${altura}` : 'caiu'}
+        </span>
+      </div>
+      {competidor.escudo && <span className="torre-escudo">escudo ◫</span>}
+    </div>
+  );
+}
+
+export function CartaoDeCompetidor({
+  competidor,
+  lider,
+  escondido,
+  posicao,
+}: {
+  readonly competidor: Competidor;
+  readonly lider: boolean;
+  readonly escondido: boolean;
+  readonly posicao: number;
+}): JSX.Element {
+  return (
+    <div
+      className="competidor"
+      data-voce={competidor.perfil.ehBot ? 'nao' : 'sim'}
+      data-lider={lider ? 'sim' : 'nao'}
+      data-vivo={competidor.vivo ? 'sim' : 'nao'}
+    >
+      <span className="competidor-posicao">{posicao}º</span>
+      <Avatar perfil={competidor.perfil} />
+      <span className="competidor-identidade">
+        <span className="competidor-nome">
+          {competidor.perfil.nome}
+          {competidor.perfil.ehBot && <span className="competidor-bot">bot</span>}
+        </span>
+        <RankBadge rating={competidor.perfil.rating.rating} compacto />
+      </span>
+
+      <span className="competidor-numeros">
+        <span className="competidor-pontos">
+          {escondido && competidor.perfil.ehBot ? '???' : competidor.pontos.toLocaleString('pt-BR')}
+        </span>
+        <span className="competidor-detalhe">
+          {escondido && competidor.perfil.ehBot
+            ? 'nevoeiro'
+            : `${competidor.resolvidos} ok · ${competidor.erros} erro`}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+export function FaixaDeEvento({ ativo }: { readonly ativo: EventoAtivo | null }): JSX.Element | null {
+  if (ativo === null) return null;
+
+  return (
+    <div className="evento" data-cor={ativo.evento.cor} role="status">
+      <span className="evento-glifo" aria-hidden="true">
+        {ativo.evento.glifo}
+      </span>
+      <span className="evento-texto">
+        <strong>{ativo.evento.nome}</strong>
+        <span>{ativo.evento.descricao}</span>
+      </span>
+      <span className="evento-impacto" title="impacto no orçamento da partida">
+        {'▮'.repeat(ativo.evento.impacto)}
+      </span>
+    </div>
+  );
+}
+
+const ICONE_DO_LOG: Record<LinhaDoLog['tipo'], string> = {
+  acerto: '✓',
+  erro: '×',
+  evento: '◆',
+  ataque: '↯',
+  eliminado: '☠',
+  fim: '■',
+  inicio: '▸',
+};
+
+export function Registro({ linhas }: { readonly linhas: readonly LinhaDoLog[] }): JSX.Element {
+  const ultimas = linhas.slice(-9).reverse();
+
+  return (
+    <ol className="registro" aria-label="registro da partida">
+      {ultimas.map((linha, i) => (
+        <li key={`${linha.em}-${i}-${linha.texto}`} className="registro-linha" data-tipo={linha.tipo}>
+          <span className="registro-tempo">{formatarTempo(linha.em)}</span>
+          <span className="registro-icone" aria-hidden="true">
+            {ICONE_DO_LOG[linha.tipo]}
+          </span>
+          <span className="registro-texto">
+            {linha.autor !== undefined && <strong>{linha.autor} </strong>}
+            {linha.texto}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function formatarTempo(segundos: number): string {
+  const minutos = Math.floor(Math.max(0, segundos) / 60);
+  const resto = Math.floor(Math.max(0, segundos) % 60);
+  return `${String(minutos).padStart(2, '0')}:${String(resto).padStart(2, '0')}`;
+}

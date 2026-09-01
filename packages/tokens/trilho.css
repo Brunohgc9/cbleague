@@ -1,0 +1,135 @@
+/**
+ * Trilho — tokens.
+ *
+ * Tudo aqui é `--tr-*` de propósito: a biblioteca entra numa aplicação que já
+ * tem CSS (ASP.NET, Next, Vue, um MVC de 2014) e não pode brigar por nome de
+ * variável nem vazar estilo para fora do seu container.
+ *
+ * Trocar o tema é redefinir estes valores no seu próprio CSS. Nenhum componente
+ * escreve cor, raio, sombra ou duração fora daqui.
+ *
+ * ── A regra que amarra a paleta ────────────────────────────────────────────
+ * Se uma cor aparece na tela, ela está **dizendo alguma coisa**. Âmbar é
+ * comparação — sempre, em todos os algoritmos, para sempre. É por isso que não
+ * existe gradiente de marca aqui: um gradiente entre âmbar e magenta
+ * significaria o quê?
+ *
+ * ── E a redundância ────────────────────────────────────────────────────────
+ * Nenhum estado se distingue só por cor: cada papel tem cor **e** forma, traço
+ * ou rótulo. Daltonismo não é caso de borda em software educacional.
+ */
+
+.trilho {
+  /* Base — a mesa de trabalho. Nunca preto puro, nunca cinza de SaaS. */
+  --tr-ink: #16161d;
+  --tr-panel: #1f1f2a;
+  --tr-panel-2: #262633;
+  --tr-chalk: #f4f1ea;
+  --tr-graphite: #6b6b7b;
+  --tr-graphite-light: #9a9aab;
+
+  /* Papéis semânticos. Um significado fixo cada um. */
+  --tr-idle: #4a4a5c;
+  --tr-read: #4cc9f0;
+  --tr-compare: #ffd60a;
+  --tr-swap: #ff4d6d;
+  --tr-write: #ff8c42;
+  --tr-sorted: #06d6a0;
+  --tr-active: #ff8c42;
+  --tr-visited: #7b6cf6;
+  --tr-frontier: #4cc9f0;
+  --tr-candidate: #ffd60a;
+  --tr-pivot: #ff4d6d;
+  --tr-window: #4cc9f0;
+  --tr-path: #06d6a0;
+  --tr-ghost: #2a2a38;
+  --tr-error: #ff4d6d;
+
+  /* Forma — física de objeto sólido. Sombra com blur é proibida. */
+  --tr-radius: 4px;
+  --tr-border: 2px;
+  --tr-shadow: 4px 4px 0 rgb(0 0 0 / 45%);
+  --tr-shadow-press: 2px 2px 0 rgb(0 0 0 / 45%);
+
+  /* Grade rígida de 8px. */
+  --tr-s1: 4px;
+  --tr-s2: 8px;
+  --tr-s3: 16px;
+  --tr-s4: 24px;
+  --tr-s5: 32px;
+  --tr-s6: 48px;
+
+  /* Três vozes: display com caráter, mono para valor, serifada para prosa. */
+  --tr-font-display: 'Space Grotesk', 'Archivo', 'Helvetica Neue', system-ui, sans-serif;
+  --tr-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --tr-font-prose: 'Instrument Serif', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+  --tr-t-xs: 12px;
+  --tr-t-sm: 14px;
+  --tr-t-md: 16px;
+  --tr-t-lg: 20px;
+  --tr-t-xl: 26px;
+
+  /* Movimento: spring com peso, não fade de 200ms. */
+  --tr-step: 280ms;
+  --tr-quick: 120ms;
+
+  color-scheme: dark;
+}
+
+/* Tema claro: papel técnico, não "modo claro genérico". */
+.trilho[data-trilho-theme='light'] {
+  --tr-ink: #f2efe6;
+  --tr-panel: #e6e2d6;
+  --tr-panel-2: #dcd7c8;
+  --tr-chalk: #16161d;
+  --tr-graphite: #6b6b7b;
+  --tr-graphite-light: #4a4a54;
+
+  --tr-idle: #b8b3a4;
+  --tr-compare: #b88600;
+  --tr-sorted: #007a5e;
+  --tr-read: #0a6f92;
+  --tr-visited: #4b3fbd;
+  --tr-frontier: #0a6f92;
+  --tr-candidate: #b88600;
+  --tr-window: #0a6f92;
+  --tr-path: #007a5e;
+  --tr-ghost: #cfc9ba;
+
+  --tr-shadow: 4px 4px 0 rgb(22 22 29 / 22%);
+  --tr-shadow-press: 2px 2px 0 rgb(22 22 29 / 22%);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  .trilho:not([data-trilho-theme='dark']) {
+    --tr-ink: #f2efe6;
+    --tr-panel: #e6e2d6;
+    --tr-panel-2: #dcd7c8;
+    --tr-chalk: #16161d;
+    --tr-graphite-light: #4a4a54;
+    --tr-idle: #b8b3a4;
+    --tr-compare: #b88600;
+    --tr-sorted: #007a5e;
+    --tr-read: #0a6f92;
+    --tr-visited: #4b3fbd;
+    --tr-frontier: #0a6f92;
+    --tr-candidate: #b88600;
+    --tr-window: #0a6f92;
+    --tr-path: #007a5e;
+    --tr-ghost: #cfc9ba;
+    --tr-shadow: 4px 4px 0 rgb(22 22 29 / 22%);
+    --tr-shadow-press: 2px 2px 0 rgb(22 22 29 / 22%);
+    color-scheme: light;
+  }
+}
+
+/* Quem pede menos movimento recebe menos movimento — e a mesma informação. */
+@media (prefers-reduced-motion: reduce) {
+  .trilho {
+    --tr-step: 100ms;
+    --tr-quick: 60ms;
+  }
+}

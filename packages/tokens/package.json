@@ -1,0 +1,9 @@
+{
+  "name": "@trilho/tokens",
+  "version": "0.1.0",
+  "description": "Tokens visuais do Trilho — a única fonte de cor, forma, grade e movimento.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { "./trilho.css": "./trilho.css", ".": "./trilho.css" },
+  "files": ["trilho.css"]
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    netstandard2.0: entra em .NET Framework 4.6.1+, .NET Core, .NET 5-10, Unity
+    e Xamarin. Uma biblioteca de instrumentação que exige runtime novo não é
+    usada justamente onde mais precisa — no projeto legado da faculdade.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>false</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>Trilho.Tracing</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Emite traces do Trilho a partir de código C#. Zero dependências.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+</Project>

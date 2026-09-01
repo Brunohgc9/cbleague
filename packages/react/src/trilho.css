@@ -1,0 +1,505 @@
+/**
+ * Estilo do Trilho.
+ *
+ * Tudo aqui está escopado em `.trilho` e usa **só** custom properties de
+ * `@trilho/tokens`. Nenhum hex, nenhum px de cor, nenhuma duração solta: quem
+ * quiser outro tema redefine as variáveis e não toca em uma linha disto.
+ *
+ * O que este arquivo deliberadamente NÃO tem: gradiente, blur, sombra difusa,
+ * canto arredondado grande, ícone de brilho. Não é birra estética — é que essas
+ * quatro coisas são o uniforme visual de 2023-2026 e fazem qualquer produto
+ * parecer o mesmo produto. Aqui a superfície é chapada, a borda é sólida de
+ * 2px e a sombra é offset sem desfoque, como um objeto físico em cima da mesa.
+ */
+
+.trilho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s3);
+  padding: var(--tr-s3);
+  background: var(--tr-ink);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-display);
+  container-type: inline-size;
+}
+
+.trilho *,
+.trilho *::before,
+.trilho *::after {
+  box-sizing: border-box;
+}
+
+/* ── cabeçalho ───────────────────────────────────────────────────────────── */
+
+.trilho-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tr-s3);
+  padding-block-end: var(--tr-s2);
+  border-block-end: var(--tr-border) solid var(--tr-graphite);
+}
+
+.trilho-titulo {
+  margin: 0;
+  font-size: var(--tr-t-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.trilho-etiquetas {
+  display: flex;
+  gap: var(--tr-s2);
+}
+
+.trilho-etiqueta {
+  padding: 2px var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  text-transform: uppercase;
+}
+
+/* ── corpo: palco + código, com o conector por cima ──────────────────────── */
+
+.trilho-corpo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--tr-s3);
+  align-items: start;
+}
+
+@container (max-width: 900px) {
+  .trilho-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.trilho-palco {
+  min-width: 0;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  box-shadow: var(--tr-shadow);
+  overflow-x: auto;
+}
+
+.trilho-svg {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 160px;
+}
+
+/* O traço que liga a linha de código ao elemento tocado. */
+.trilho-conector {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.trilho-conector-linha {
+  fill: none;
+  stroke: var(--tr-compare);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  opacity: 0.85;
+}
+
+/* ── código ──────────────────────────────────────────────────────────────── */
+
+.trilho-codigo {
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  box-shadow: var(--tr-shadow);
+  overflow: hidden;
+}
+
+.trilho-codigo-lista {
+  margin: 0;
+  padding: var(--tr-s2) 0;
+  list-style: none;
+}
+
+.trilho-codigo-linha {
+  display: flex;
+  gap: var(--tr-s2);
+  padding: 2px var(--tr-s2);
+  border-inline-start: 3px solid transparent;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.trilho-codigo-linha[data-ativa='sim'] {
+  border-inline-start-color: var(--tr-compare);
+  background: var(--tr-panel-2);
+  color: var(--tr-compare);
+}
+
+.trilho-codigo-numero {
+  min-inline-size: 2ch;
+  color: var(--tr-graphite);
+  text-align: end;
+  user-select: none;
+}
+
+.trilho-codigo-texto {
+  font: inherit;
+}
+
+/* ── SVG: nós, arestas, marcas ───────────────────────────────────────────── */
+
+.trilho-no-corpo {
+  fill: var(--tr-panel-2);
+  stroke: var(--tr-idle);
+  stroke-width: 2;
+}
+
+.trilho-no-valor {
+  fill: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-weight: 600;
+}
+
+/* O índice mora na trilha, fora do bloco. */
+.trilho-no-slot {
+  fill: var(--tr-graphite-light);
+  font-family: var(--tr-font-mono);
+  font-size: 11px;
+}
+
+.trilho-no-selo {
+  fill: none;
+  stroke: var(--tr-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: opacity var(--tr-quick) linear;
+}
+
+.trilho-no[data-papel='read'] .trilho-no-corpo { stroke: var(--tr-read); }
+.trilho-no[data-papel='compare'] .trilho-no-corpo { stroke: var(--tr-compare); fill: color-mix(in srgb, var(--tr-compare) 18%, var(--tr-panel-2)); }
+.trilho-no[data-papel='swap'] .trilho-no-corpo { stroke: var(--tr-swap); fill: color-mix(in srgb, var(--tr-swap) 22%, var(--tr-panel-2)); }
+.trilho-no[data-papel='write'] .trilho-no-corpo { stroke: var(--tr-write); }
+.trilho-no[data-papel='sorted'] .trilho-no-corpo { stroke: var(--tr-sorted); fill: color-mix(in srgb, var(--tr-sorted) 26%, var(--tr-panel-2)); }
+.trilho-no[data-papel='active'] .trilho-no-corpo { stroke: var(--tr-active); stroke-width: 3; }
+.trilho-no[data-papel='visited'] .trilho-no-corpo { stroke: var(--tr-visited); fill: color-mix(in srgb, var(--tr-visited) 32%, var(--tr-panel-2)); }
+.trilho-no[data-papel='frontier'] .trilho-no-corpo { stroke: var(--tr-frontier); }
+.trilho-no[data-papel='candidate'] .trilho-no-corpo { stroke: var(--tr-candidate); }
+.trilho-no[data-papel='pivot'] .trilho-no-corpo { stroke: var(--tr-pivot); stroke-width: 3; }
+.trilho-no[data-papel='window'] .trilho-no-corpo { stroke: var(--tr-window); }
+.trilho-no[data-papel='path'] .trilho-no-corpo { stroke: var(--tr-path); }
+.trilho-no[data-papel='ghost'] .trilho-no-corpo { stroke: var(--tr-ghost); fill: var(--tr-ghost); }
+.trilho-no[data-papel='ghost'] .trilho-no-valor { fill: var(--tr-graphite); }
+.trilho-no[data-papel='error'] .trilho-no-corpo { stroke: var(--tr-error); fill: url(#trilho-hachura); }
+
+/* Frame de recursão já retornado: continua na tela, com menos peso. */
+.trilho-no[data-fechado='sim'] { opacity: 0.72; }
+.trilho-no[data-fechado='sim'] .trilho-no-corpo { stroke-width: 1.5; }
+
+.trilho-svg[data-focado] .trilho-no[data-id] { outline: none; }
+.trilho-aresta-linha {
+  fill: none;
+  stroke: var(--tr-graphite);
+  stroke-width: 2;
+  color: var(--tr-graphite);
+}
+
+.trilho-aresta[data-papel='active'] .trilho-aresta-linha { stroke: var(--tr-active); color: var(--tr-active); }
+.trilho-aresta[data-papel='visited'] .trilho-aresta-linha { stroke: var(--tr-visited); color: var(--tr-visited); }
+.trilho-aresta[data-tipo='call'] .trilho-aresta-linha { stroke-dasharray: 5 3; }
+
+.trilho-aresta-rotulo {
+  fill: var(--tr-graphite-light);
+  font-family: var(--tr-font-mono);
+  font-size: 10px;
+}
+
+.trilho-marca-texto {
+  fill: var(--tr-active);
+  font-family: var(--tr-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.trilho-marca-seta { fill: var(--tr-active); }
+.trilho-marca[data-tipo='return'] .trilho-marca-texto { fill: var(--tr-sorted); }
+.trilho-marca[data-tipo='note'] .trilho-marca-texto { fill: var(--tr-graphite-light); }
+
+.trilho-banda-rotulo {
+  fill: var(--tr-graphite-light);
+  font-family: var(--tr-font-display);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.trilho-banda-regua {
+  stroke: var(--tr-graphite);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.5;
+}
+
+/* ── rodapé: prosa, custo, falha ─────────────────────────────────────────── */
+
+.trilho-rodape {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  gap: var(--tr-s3);
+  align-items: start;
+}
+
+@container (max-width: 700px) {
+  .trilho-rodape { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Prosa é serifada. Invariante é a frase que a pessoa vai repetir na prova. */
+.trilho-invariante,
+.trilho-narracao {
+  margin: 0 0 var(--tr-s2);
+  max-inline-size: 68ch;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.6;
+}
+
+.trilho-invariante { color: var(--tr-chalk); }
+.trilho-narracao { color: var(--tr-graphite-light); }
+
+.trilho-invariante-etiqueta {
+  display: inline-block;
+  margin-inline-end: var(--tr-s2);
+  padding: 0 var(--tr-s1);
+  border: 1px solid var(--tr-sorted);
+  border-radius: var(--tr-radius);
+  color: var(--tr-sorted);
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.trilho-invariante[data-vale='nao'] .trilho-invariante-etiqueta {
+  border-color: var(--tr-error);
+  color: var(--tr-error);
+}
+
+.trilho-falha {
+  margin: 0;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-error);
+  border-radius: var(--tr-radius);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-prose);
+}
+
+.trilho-falha-etiqueta {
+  margin-inline-end: var(--tr-s2);
+  color: var(--tr-error);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  text-transform: uppercase;
+}
+
+.trilho-custos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+}
+
+.trilho-custo {
+  display: grid;
+  grid-template-columns: 12ch 1fr 4ch;
+  gap: var(--tr-s2);
+  align-items: center;
+  font-size: var(--tr-t-xs);
+}
+
+.trilho-custo-rotulo { color: var(--tr-graphite-light); }
+
+.trilho-custo-barra {
+  block-size: 10px;
+  border: 1px solid var(--tr-graphite);
+  background: var(--tr-panel);
+}
+
+.trilho-custo-preenchimento {
+  display: block;
+  block-size: 100%;
+  background: var(--tr-compare);
+  transition: inline-size var(--tr-step) cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.trilho-custo-valor {
+  font-family: var(--tr-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* ── predição: o rodapé que toma a tela ──────────────────────────────────── */
+
+.trilho-predicao {
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-compare);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  box-shadow: var(--tr-shadow);
+}
+
+.trilho-predicao-pergunta {
+  margin: 0 0 var(--tr-s2);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
+}
+
+.trilho-predicao-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2);
+}
+
+.trilho-predicao-retorno {
+  margin: var(--tr-s3) 0 0;
+  max-inline-size: 68ch;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.6;
+}
+
+.trilho-predicao-retorno[data-correta='sim'] { color: var(--tr-sorted); }
+.trilho-predicao-retorno[data-correta='nao'] { color: var(--tr-chalk); }
+
+/* ── controles ───────────────────────────────────────────────────────────── */
+
+.trilho-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2);
+  align-items: center;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+}
+
+.trilho-controles-botoes { display: flex; gap: var(--tr-s1); }
+.trilho-controles-barra { flex: 1 1 200px; display: flex; }
+.trilho-controles-barra input { inline-size: 100%; accent-color: var(--tr-compare); }
+
+.trilho-controles-posicao,
+.trilho-controles-velocidade select {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--tr-graphite-light);
+}
+
+.trilho-controles-velocidade select {
+  padding: var(--tr-s1);
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+}
+
+.trilho-botao {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: var(--tr-s1) var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-chalk);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+  box-shadow: var(--tr-shadow-press);
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-md);
+  cursor: pointer;
+  /* Sem ease-in-out de 200ms: a resposta é imediata e o peso vem do offset. */
+  transition: transform var(--tr-quick) linear, box-shadow var(--tr-quick) linear;
+}
+
+.trilho-botao:hover { background: var(--tr-panel); }
+
+.trilho-botao:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.trilho-botao[aria-disabled='true'] {
+  border-color: var(--tr-graphite);
+  color: var(--tr-graphite);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.trilho-botao-principal { border-color: var(--tr-compare); color: var(--tr-compare); }
+.trilho-botao-aposta { min-inline-size: 120px; font-size: var(--tr-t-lg); }
+
+/* Foco visível e distinto de hover — não negociável. */
+.trilho :is(button, select, input, summary, a):focus-visible {
+  outline: var(--tr-border) solid var(--tr-read);
+  outline-offset: 2px;
+}
+
+/* ── travessia por teclado ───────────────────────────────────────────────── */
+
+.trilho-detalhes {
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: var(--tr-radius);
+  padding: var(--tr-s2);
+  font-size: var(--tr-t-sm);
+}
+
+.trilho-detalhes summary { cursor: pointer; color: var(--tr-graphite-light); }
+
+.trilho-travessia {
+  margin: var(--tr-s2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 240px;
+  overflow-y: auto;
+}
+
+.trilho-travessia-item {
+  inline-size: 100%;
+  padding: var(--tr-s1) var(--tr-s2);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  text-align: start;
+  cursor: pointer;
+}
+
+.trilho-travessia-item[data-focado='sim'] {
+  border-color: var(--tr-read);
+  background: var(--tr-panel-2);
+}
+
+.trilho-visualmente-oculto:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trilho * {
+    transition-duration: var(--tr-quick) !important;
+  }
+}

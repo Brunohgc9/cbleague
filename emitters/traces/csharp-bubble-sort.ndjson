@@ -1,0 +1,141 @@
+{"v":1,"algo":"bubble-sort-csharp","title":"Bubble sort (C#)","lang":"csharp","source":"void BubbleSort(int[] a) {\n    for (int i = 0; i < a.Length - 1; i++) {\n        bool trocou = false;\n        for (int j = 0; j < a.Length - 1 - i; j++) {\n            if (a[j] > a[j + 1]) {\n                (a[j], a[j + 1]) = (a[j + 1], a[j]);\n                trocou = true;\n            }\n        }\n        if (!trocou) break;\n    }\n}"}
+{"e":"group","id":"a","kind":"array","label":"a"}
+{"e":"node","id":"a/0","group":"a","slot":"0","value":5}
+{"e":"node","id":"a/1","group":"a","slot":"1","value":2}
+{"e":"node","id":"a/2","group":"a","slot":"2","value":9}
+{"e":"node","id":"a/3","group":"a","slot":"3","value":1}
+{"e":"node","id":"a/4","group":"a","slot":"4","value":7}
+{"e":"node","id":"a/5","group":"a","slot":"5","value":3}
+{"e":"say","text":"Cada passada empurra o maior valor restante para o fim.","level":2}
+{"e":"say","text":"O maior sobe para o fim a cada passada.","level":1}
+{"e":"line","n":2}
+{"e":"inv","text":"ainda não há nada garantido no fim","holds":true}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cmp","a":"a/0","b":"a/1","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/0","b":"a/1"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/1"}
+{"e":"cmp","a":"a/1","b":"a/2","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"predict","q":"5 e 9 vão trocar?","options":["sim","não"],"answer":1,"whyWrong":["bubble só troca quando o da esquerda é MAIOR que o da direita",""]}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/2"}
+{"e":"cmp","a":"a/2","b":"a/3","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/2","b":"a/3"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cmp","a":"a/3","b":"a/4","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/3","b":"a/4"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/4"}
+{"e":"cmp","a":"a/4","b":"a/5","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/4","b":"a/5"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"mark","ids":["a/5"],"role":"sorted"}
+{"e":"line","n":2}
+{"e":"inv","text":"os 1 maiores já estão no fim","holds":true}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cmp","a":"a/0","b":"a/1","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/1"}
+{"e":"cmp","a":"a/1","b":"a/2","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/1","b":"a/2"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/2"}
+{"e":"cmp","a":"a/2","b":"a/3","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cmp","a":"a/3","b":"a/4","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/3","b":"a/4"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"mark","ids":["a/4"],"role":"sorted"}
+{"e":"line","n":2}
+{"e":"inv","text":"os 2 maiores já estão no fim","holds":true}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cmp","a":"a/0","b":"a/1","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/0","b":"a/1"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/1"}
+{"e":"cmp","a":"a/1","b":"a/2","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/2"}
+{"e":"cmp","a":"a/2","b":"a/3","r":1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":true}
+{"e":"line","n":6}
+{"e":"swap","a":"a/2","b":"a/3"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"mark","ids":["a/3"],"role":"sorted"}
+{"e":"line","n":2}
+{"e":"inv","text":"os 3 maiores já estão no fim","holds":true}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cmp","a":"a/0","b":"a/1","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"line","n":4}
+{"e":"point","name":"j","to":"a/1"}
+{"e":"cmp","a":"a/1","b":"a/2","r":-1}
+{"e":"cost","label":"comparações","n":1}
+{"e":"line","n":5}
+{"e":"branch","label":"a[j] > a[j+1]","taken":false}
+{"e":"mark","ids":["a/2"],"role":"sorted"}
+{"e":"line","n":10}
+{"e":"say","text":"Uma passada sem nenhuma troca: já está ordenado.","level":2}
+{"e":"point","name":"j","to":null}
+{"e":"mark","ids":["a/0"],"role":"sorted"}
+{"e":"mark","ids":["a/1"],"role":"sorted"}
+{"e":"mark","ids":["a/2"],"role":"sorted"}
+{"e":"mark","ids":["a/3"],"role":"sorted"}
+{"e":"mark","ids":["a/4"],"role":"sorted"}
+{"e":"mark","ids":["a/5"],"role":"sorted"}
+{"e":"inv","text":"o array inteiro está ordenado","holds":true}

@@ -1,0 +1,179 @@
+/**
+ * Estilo do modo código: abas de frente, editor, testes e piloto automático.
+ *
+ * Mesma gramática do resto — superfície chapada, borda de 2px, sombra de offset
+ * sem blur. O editor foge de uma coisa só: fundo mais escuro que o painel, para
+ * separar "onde eu escrevo" de "onde eu leio" sem precisar de moldura extra.
+ */
+
+/* ── frentes: decisão × código ────────────────────────────────────────────── */
+
+.frentes {
+  display: flex;
+  gap: 6px;
+}
+
+.frente {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--tr-graphite, #6b6b7b);
+  border-radius: 4px;
+  background: #1f1f2a;
+  color: #9a9aab;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.frente[data-ativa='sim'] {
+  border-color: #4cc9f0;
+  color: #4cc9f0;
+}
+
+.frente-dica {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6b6b7b;
+}
+
+/* ── cartão do desafio ────────────────────────────────────────────────────── */
+
+.desafio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid #6b6b7b;
+  border-radius: 4px;
+  background: #1f1f2a;
+  box-shadow: 6px 6px 0 rgb(0 0 0 / 45%);
+}
+
+.desafio[data-dificuldade='facil'] { border-color: #06d6a0; }
+.desafio[data-dificuldade='medio'] { border-color: #ffd60a; }
+.desafio[data-dificuldade='dificil'] { border-color: #ff4d6d; }
+.desafio[data-piloto='sim'] { border-color: #7b6cf6; }
+
+.desafio-vazio h3 { margin: 0 0 6px; font-size: 16px; }
+
+.desafio-vazio p {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #9a9aab;
+}
+
+/* ── editor ───────────────────────────────────────────────────────────────── */
+
+.editor {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  border: 2px solid #262633;
+  border-radius: 4px;
+  background: #16161d;
+  overflow: hidden;
+}
+
+.editor[data-lendo='sim'] { border-color: #7b6cf6; }
+.editor:focus-within { border-color: #4cc9f0; }
+
+.editor-numeros {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 6px;
+  border-inline-end: 1px solid #262633;
+  background: #1f1f2a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4a4a5c;
+  text-align: end;
+  overflow: hidden;
+}
+
+.editor-texto {
+  min-block-size: 210px;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #f4f1ea;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  resize: vertical;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.editor-texto:focus { outline: none; }
+
+.desafio-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.desafio-botoes .botao-grande { flex: 1; min-inline-size: 130px; }
+.botao-piloto { border-color: #7b6cf6; color: #7b6cf6; }
+
+/* O piloto automático se anuncia: demonstração disfarçada de habilidade é o
+   começo de um produto que mente. */
+.piloto-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px dashed #7b6cf6;
+  border-radius: 4px;
+  color: #7b6cf6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+/* ── resultado dos testes ─────────────────────────────────────────────────── */
+
+.testes {
+  padding: 10px;
+  border: 2px solid #262633;
+  border-radius: 4px;
+}
+
+.testes[data-tudo='sim'] { border-color: #06d6a0; }
+
+.testes-resumo {
+  margin: 0 0 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.testes-falha { color: #ff4d6d; }
+
+.testes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.testes-lista li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.testes-marca { font-family: 'JetBrains Mono', monospace; color: #06d6a0; }
+.testes-lista li[data-passou='nao'] .testes-marca { color: #ff4d6d; }
+
+.testes-entrada,
+.testes-diferenca {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  overflow-x: auto;
+}
+
+.testes-entrada { color: #9a9aab; }
+.testes-diferenca { grid-column: 2; color: #ff4d6d; }

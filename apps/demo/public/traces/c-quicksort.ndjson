@@ -1,0 +1,196 @@
+{"v":1,"algo":"quicksort-c","title":"Quicksort (C)","lang":"c","source":"void quicksort(int a[], int lo, int hi) {\n    if (lo >= hi) return;\n    int p = particiona(a, lo, hi);\n    quicksort(a, lo, p - 1);\n    quicksort(a, p + 1, hi);\n}\n\nint particiona(int a[], int lo, int hi) {\n    int pivo = a[hi], i = lo - 1;\n    for (int j = lo; j < hi; j++)\n        if (a[j] <= pivo) troca(&a[++i], &a[j]);\n    troca(&a[i + 1], &a[hi]);\n    return i + 1;\n}"}
+{"e":"group","id":"a","kind":"array","label":"a"}
+{"e":"node","id":"a/0","group":"a","slot":"0","value":7}
+{"e":"node","id":"a/1","group":"a","slot":"1","value":2}
+{"e":"node","id":"a/2","group":"a","slot":"2","value":9}
+{"e":"node","id":"a/3","group":"a","slot":"3","value":4}
+{"e":"node","id":"a/4","group":"a","slot":"4","value":1}
+{"e":"node","id":"a/5","group":"a","slot":"5","value":8}
+{"e":"node","id":"a/6","group":"a","slot":"6","value":3}
+{"e":"say","text":"O pivô encontra o lugar definitivo dele em cada partição.","level":2}
+{"e":"say","text":"o pivô assenta; o resto se divide","level":1}
+{"e":"predict","q":"o 2 vai parar onde, depois da primeira partição?","options":["à esquerda do pivô","à direita do pivô"],"answer":0,"whyWrong":["","tudo que é menor ou igual ao pivô vai para a esquerda dele; maiores ficam à direita"]}
+{"e":"push","frame":"f0","fn":"quicksort","args":[0,6]}
+{"e":"line","n":2}
+{"e":"inv","text":"depois de particionar, o pivô está na posição final dele","holds":true}
+{"e":"line","n":3}
+{"e":"line","n":9}
+{"e":"mark","ids":["a/6"],"role":"pivot"}
+{"e":"point","name":"pivo","to":"a/6"}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/0","b":"a/6","r":1}
+{"e":"branch","label":"a[j] <= pivo","taken":false}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/1"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/1","b":"a/6","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"swap","a":"a/0","b":"a/1"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/2"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/2","b":"a/6","r":1}
+{"e":"branch","label":"a[j] <= pivo","taken":false}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/3","b":"a/6","r":1}
+{"e":"branch","label":"a[j] <= pivo","taken":false}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/4"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/4","b":"a/6","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"swap","a":"a/1","b":"a/4"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/5"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/5","b":"a/6","r":1}
+{"e":"branch","label":"a[j] <= pivo","taken":false}
+{"e":"line","n":12}
+{"e":"swap","a":"a/2","b":"a/6"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"unmark","ids":["a/6"],"role":"pivot"}
+{"e":"mark","ids":["a/2"],"role":"sorted"}
+{"e":"point","name":"pivo","to":null}
+{"e":"line","n":4}
+{"e":"push","frame":"f1","fn":"quicksort","args":[0,1],"parent":"f0"}
+{"e":"line","n":2}
+{"e":"inv","text":"depois de particionar, o pivô está na posição final dele","holds":true}
+{"e":"line","n":3}
+{"e":"line","n":9}
+{"e":"mark","ids":["a/1"],"role":"pivot"}
+{"e":"point","name":"pivo","to":"a/1"}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/0"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/0","b":"a/1","r":1}
+{"e":"branch","label":"a[j] <= pivo","taken":false}
+{"e":"line","n":12}
+{"e":"swap","a":"a/0","b":"a/1"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"unmark","ids":["a/1"],"role":"pivot"}
+{"e":"mark","ids":["a/0"],"role":"sorted"}
+{"e":"point","name":"pivo","to":null}
+{"e":"line","n":4}
+{"e":"push","frame":"f2","fn":"quicksort","args":[0,-1],"parent":"f1"}
+{"e":"line","n":2}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f2"}
+{"e":"line","n":5}
+{"e":"push","frame":"f3","fn":"quicksort","args":[1,1],"parent":"f1"}
+{"e":"line","n":2}
+{"e":"mark","ids":["a/1"],"role":"sorted"}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f3"}
+{"e":"pop","frame":"f1","value":0}
+{"e":"line","n":5}
+{"e":"push","frame":"f4","fn":"quicksort","args":[3,6],"parent":"f0"}
+{"e":"line","n":2}
+{"e":"inv","text":"depois de particionar, o pivô está na posição final dele","holds":true}
+{"e":"line","n":3}
+{"e":"line","n":9}
+{"e":"mark","ids":["a/6"],"role":"pivot"}
+{"e":"point","name":"pivo","to":"a/6"}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/3","b":"a/6","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/4"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/4","b":"a/6","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/5"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/5","b":"a/6","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":12}
+{"e":"swap","a":"a/6","b":"a/6"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"unmark","ids":["a/6"],"role":"pivot"}
+{"e":"mark","ids":["a/6"],"role":"sorted"}
+{"e":"point","name":"pivo","to":null}
+{"e":"line","n":4}
+{"e":"push","frame":"f5","fn":"quicksort","args":[3,5],"parent":"f4"}
+{"e":"line","n":2}
+{"e":"inv","text":"depois de particionar, o pivô está na posição final dele","holds":true}
+{"e":"line","n":3}
+{"e":"line","n":9}
+{"e":"mark","ids":["a/5"],"role":"pivot"}
+{"e":"point","name":"pivo","to":"a/5"}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/3","b":"a/5","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/4"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/4","b":"a/5","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":12}
+{"e":"swap","a":"a/5","b":"a/5"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"unmark","ids":["a/5"],"role":"pivot"}
+{"e":"mark","ids":["a/5"],"role":"sorted"}
+{"e":"point","name":"pivo","to":null}
+{"e":"line","n":4}
+{"e":"push","frame":"f6","fn":"quicksort","args":[3,4],"parent":"f5"}
+{"e":"line","n":2}
+{"e":"inv","text":"depois de particionar, o pivô está na posição final dele","holds":true}
+{"e":"line","n":3}
+{"e":"line","n":9}
+{"e":"mark","ids":["a/4"],"role":"pivot"}
+{"e":"point","name":"pivo","to":"a/4"}
+{"e":"line","n":10}
+{"e":"point","name":"j","to":"a/3"}
+{"e":"cost","label":"comparações","n":1}
+{"e":"cmp","a":"a/3","b":"a/4","r":-1}
+{"e":"branch","label":"a[j] <= pivo","taken":true}
+{"e":"line","n":11}
+{"e":"line","n":12}
+{"e":"swap","a":"a/4","b":"a/4"}
+{"e":"cost","label":"trocas","n":1}
+{"e":"unmark","ids":["a/4"],"role":"pivot"}
+{"e":"mark","ids":["a/4"],"role":"sorted"}
+{"e":"point","name":"pivo","to":null}
+{"e":"line","n":4}
+{"e":"push","frame":"f7","fn":"quicksort","args":[3,3],"parent":"f6"}
+{"e":"line","n":2}
+{"e":"mark","ids":["a/3"],"role":"sorted"}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f7"}
+{"e":"line","n":5}
+{"e":"push","frame":"f8","fn":"quicksort","args":[5,4],"parent":"f6"}
+{"e":"line","n":2}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f8"}
+{"e":"pop","frame":"f6","value":4}
+{"e":"line","n":5}
+{"e":"push","frame":"f9","fn":"quicksort","args":[6,5],"parent":"f5"}
+{"e":"line","n":2}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f9"}
+{"e":"pop","frame":"f5","value":5}
+{"e":"line","n":5}
+{"e":"push","frame":"f10","fn":"quicksort","args":[7,6],"parent":"f4"}
+{"e":"line","n":2}
+{"e":"say","text":"faixa de um elemento: já está no lugar","level":2}
+{"e":"pop","frame":"f10"}
+{"e":"pop","frame":"f4","value":6}
+{"e":"pop","frame":"f0","value":2}
+{"e":"inv","text":"o array inteiro está ordenado","holds":true}
