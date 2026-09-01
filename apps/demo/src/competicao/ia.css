@@ -1,0 +1,148 @@
+/**
+ * Estilo das funções de IA: revisão de código, narração e plano de estudo.
+ *
+ * Uma regra visual acima de todas: **a IA se identifica**. Toda saída dela
+ * carrega a etiqueta com a origem — hoje "heurística local", amanhã o nome do
+ * modelo. Texto gerado que se mistura ao resto da interface é o jeito mais
+ * rápido de a pessoa parar de saber o que é medição e o que é palpite.
+ *
+ * Por isso a cor da IA é uma só, roxa, e não se repete em nenhum outro papel
+ * do produto: você reconhece de longe que aquilo ali foi opinião de máquina.
+ */
+
+/* ── revisão de código ────────────────────────────────────────────────────── */
+
+.revisao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid #7b6cf6;
+  border-radius: 4px;
+  background: #1c1a2b;
+}
+
+.revisao[data-alvo='sim'] { border-color: #06d6a0; }
+
+.revisao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.revisao-marca {
+  padding: 2px 8px;
+  border: 1px solid #7b6cf6;
+  border-radius: 3px;
+  color: #7b6cf6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.revisao-complexidade {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: #ffd60a;
+}
+
+.revisao[data-alvo='sim'] .revisao-complexidade { color: #06d6a0; }
+.revisao-alvo { font-size: 11px; color: #6b6b7b; }
+
+.revisao-veredito {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.revisao-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revisao-lista li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.revisao-icone { font-family: 'JetBrains Mono', monospace; }
+.revisao-lista li[data-tipo='elogio'] .revisao-icone { color: #06d6a0; }
+.revisao-lista li[data-tipo='alerta'] .revisao-icone { color: #ff4d6d; }
+.revisao-lista li[data-tipo='sugestao'] .revisao-icone { color: #4cc9f0; }
+.revisao-linha { color: #6b6b7b; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* ── narrador ─────────────────────────────────────────────────────────────── */
+
+.narrador {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  border-inline-start: 3px solid #7b6cf6;
+  background: #1c1a2b;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 15px;
+  color: #f4f1ea;
+}
+
+.narrador-marca {
+  padding: 1px 6px;
+  border: 1px solid #7b6cf6;
+  border-radius: 3px;
+  color: #7b6cf6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+/* ── plano de estudo ──────────────────────────────────────────────────────── */
+
+.plano {
+  margin-block: 16px;
+  padding: 12px;
+  border: 2px solid #7b6cf6;
+  border-radius: 4px;
+  background: #1c1a2b;
+}
+
+.plano-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plano-lista li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid #7b6cf6;
+}
+
+.plano-lista strong { font-size: 14px; }
+.plano-motivo { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9a9aab; }
+
+.plano-acao {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #f4f1ea;
+}

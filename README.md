@@ -153,6 +153,13 @@ O que está construído e testado:
   fica **visível** na tela junto da probabilidade de vitória.
 - **Eventos aleatórios** com três travas: orçamento de impacto por partida, aviso
   antes de valer, e registro auditável. Nenhum evento dispara nos 20s finais.
+- **Perfil público e desafio direto.** Cada jogador tem página com rank, números
+  derivados de partidas e medalhas; do perfil sai o desafio direto, sem fila. Os
+  quatro administradores — Brunohgc9, ReiDaSelva, ZhBiel e AlanTuring67 — ocupam
+  o topo da temporada.
+- **Conquistas derivadas, nunca atribuídas.** Cada medalha é uma função pura
+  sobre o perfil, e a tela mostra quantos da base alcançaram cada uma. Medalha
+  distribuída à mão é decoração; derivada é informação.
 - **Duas frentes de pontuação na mesma partida.** *Decisão rápida* cobra ler o
   problema e escolher a estrutura em segundos (18 problemas de LeetCode mockados);
   *código* cobra escrever o algoritmo e passar nos casos de teste (7 desafios com
@@ -175,7 +182,36 @@ O que está construído e testado:
 O motor (`packages/compete`) é TypeScript puro: a mesma partida roda no browser
 hoje e num servidor autoritativo amanhã, sem reescrever regra nenhuma.
 
-## 6. Emitir um trace da sua linguagem
+## 6. Funções de IA
+
+> A IA **não entra no caminho crítico da partida ranqueada**. Latência, custo e
+> não-determinismo são inaceitáveis onde o rating muda de valor: uma partida
+> precisa ser reproduzível a partir da semente, e resposta de modelo não é.
+
+Então ela age onde vale muito e não custa nada disso:
+
+| Função | Quando | O que faz |
+|---|---|---|
+| **Revisão de código** | depois da submissão | estima a complexidade por análise estática (laços aninhados, hash, ordenação, recursão sem memo), compara com o alvo do problema e aponta a linha que custa |
+| **Plano de estudo** | fim de partida | lê o desempenho **por padrão** (não por problema) e diz o que abrir no modo aprender antes da próxima |
+| **Narração** | durante a partida | comenta o placar, o combo e a torre em perigo — comenta, nunca decide |
+
+O contrato é a interface `AssistenteDeIA`. Hoje quem a implementa é
+`assistenteHeuristico`: análise estática de verdade, determinística, local, sem
+chamada de rede. **A tela sempre diz de onde veio a resposta** (`IA · heurística
+local`) — texto de máquina que se mistura ao resto da interface faz a pessoa
+parar de distinguir medição de palpite.
+
+Trocar por um modelo real é escrever outro objeto que implementa a mesma
+interface. O resto do produto não muda, e a heurística continua como resposta
+imediata enquanto o modelo pensa — que é o comportamento certo de qualquer forma.
+
+```ts
+const revisao = assistente.revisarCodigo(codigo, desafio);
+// { complexidadeEstimada: "O(n²)", complexidadeAlvo: "O(n)", dentroDoAlvo: false,
+//   veredito: "Passou, mas em O(n²); dá para chegar a O(n).", origem: "heurística local" }
+```
+## 7. Emitir um trace da sua linguagem
 
 ### C# — `Trilho.Tracing` (netstandard2.0, zero dependências)
 
@@ -218,7 +254,7 @@ O protocolo inteiro cabe em [`PROTOCOL.md`](./PROTOCOL.md) — 21 verbos, e a
 restrição é a feature: um renderer que entende 21 verbos desenha qualquer
 algoritmo; um que entende "bubble sort" desenha um.
 
-## 7. Integração com .NET
+## 8. Integração com .NET
 
 Três caminhos, do mais simples ao mais integrado:
 
@@ -232,7 +268,7 @@ O trace é NDJSON: o emissor escreve **em fluxo**, sem guardar nada em memória,
 um processo morto no meio deixa um trace parcial que continua desenhável. Trace
 parcial é caso de uso, não erro.
 
-## 8. Estrutura do repositório
+## 9. Estrutura do repositório
 
 ```
 packages/core/         @trilho/core — protocolo, timeline, layouts, springs (TS puro)
@@ -246,7 +282,7 @@ apps/demo/             a vitrine
 PROTOCOL.md            o contrato de eventos
 ```
 
-## 9. O que ainda não existe
+## 10. O que ainda não existe
 
 Escrito aqui de propósito, para não parecer que existe:
 
@@ -259,7 +295,7 @@ Escrito aqui de propósito, para não parecer que existe:
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
 
-## 10. Publicação
+## 11. Publicação
 
 | O quê | Onde |
 |---|---|
@@ -281,7 +317,7 @@ repositório em **Vercel → projeto trilho → Settings → Git**. A conexão a
 não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
 repositório privado.
 
-## 11. Licença
+## 12. Licença
 
 MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
 só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no

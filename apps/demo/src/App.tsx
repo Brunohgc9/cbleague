@@ -18,6 +18,7 @@ import './app.css';
 import './competicao/competicao.css';
 import './competicao/codigo.css';
 import './competicao/perfil.css';
+import './competicao/ia.css';
 
 type Area = 'aprender' | 'competir';
 

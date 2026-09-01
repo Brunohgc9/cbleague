@@ -12,7 +12,13 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { MODOS, type Partida, type ResultadoDaSubmissao, type ResultadoFinal } from '@trilho/compete';
+import {
+  MODOS,
+  assistente,
+  type Partida,
+  type ResultadoDaSubmissao,
+  type ResultadoFinal,
+} from '@trilho/compete';
 
 import { CartaoDeCompetidor, FaixaDeEvento, Registro, Torre, formatarTempo } from './pecas.js';
 import { PainelDeProblema } from './Problema.js';
@@ -157,6 +163,13 @@ export function TelaDePartida({ partida, onSair, onRevanche, onFim }: TelaDePart
 
       <FaixaDeEvento ativo={partida.eventoAtivo} />
 
+      {/* O narrador comenta, nunca decide. IA no caminho crítico de uma partida
+          ranqueada seria latência e não-determinismo em cima do rating. */}
+      <p className="narrador" role="status">
+        <span className="narrador-marca">IA</span>
+        {assistente.narrar(partida.competidores, partida.log, partida.tempo)}
+      </p>
+
       <div className="arena-corpo">
         <section className="arena-palco">
           {modo === 'torres' ? (
@@ -276,6 +289,24 @@ export function TelaDePartida({ partida, onSair, onRevanche, onFim }: TelaDePart
                 </li>
               ))}
             </ol>
+
+            <section className="plano">
+              <h3 className="perfil-secao-rotulo">
+                o que estudar agora
+                <span className="perfil-secao-conta">IA · heurística local</span>
+              </h3>
+              <ul className="plano-lista">
+                {assistente
+                  .recomendarEstudo(partida.config.voce, partida.desempenhoPorPadrao)
+                  .map((recomendacao) => (
+                    <li key={recomendacao.padrao}>
+                      <strong>{recomendacao.padrao}</strong>
+                      <span className="plano-motivo">{recomendacao.motivo}</span>
+                      <span className="plano-acao">{recomendacao.acao}</span>
+                    </li>
+                  ))}
+              </ul>
+            </section>
 
             <div className="fim-botoes">
               <button type="button" className="botao botao-grande" onClick={onRevanche}>

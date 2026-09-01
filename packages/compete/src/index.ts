@@ -14,3 +14,4 @@ export * from './jogadores.js';
 export * from './conquistas.js';
 export * from './eventos.js';
 export * from './partida.js';
+export * from './ia.js';

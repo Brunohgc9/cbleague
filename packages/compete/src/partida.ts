@@ -148,6 +148,15 @@ export class Partida {
   desafioAtual: DesafioDeCodigo | null = null;
   desafiosResolvidos = new Set<string>();
 
+  /**
+   * Acertos e erros por padrão (`hash map`, `grafo`, `programação dinâmica`…).
+   *
+   * É o que o assistente lê no fim para dizer o que estudar. Guardar por padrão
+   * e não por problema é o ponto inteiro: errar `Two Sum` não diz nada; errar
+   * três coisas de hash map diz tudo.
+   */
+  readonly desempenhoPorPadrao = new Map<string, { acertos: number; erros: number }>();
+
   private resultadoFinal: ResultadoFinal | null = null;
 
   constructor(config: ConfiguracaoDePartida) {
@@ -262,6 +271,7 @@ export class Partida {
     if (!correta) {
       eu.combo = 0;
       eu.erros++;
+      this.anotarPadroes(problema.tags, false);
       this.registrar('erro', `errou ${problema.titulo}`, eu.perfil.nome);
       return { correta: false, pontos: 0, dano: 0, explicacao: problema.pergunta.explicacao, combo: 0 };
     }
@@ -269,6 +279,7 @@ export class Partida {
     eu.combo++;
     eu.maiorCombo = Math.max(eu.maiorCombo, eu.combo);
     eu.resolvidos++;
+    this.anotarPadroes(problema.tags, true);
 
     const pontos = this.calcularPontos(eu, problema);
     eu.pontos += pontos;
@@ -311,6 +322,7 @@ export class Partida {
     if (!passouTudo) {
       eu.combo = 0;
       eu.erros++;
+      this.anotarPadroes(desafio.tags, false);
       this.registrar('erro', `${desafio.titulo}: ${aprovados}/${total} casos`, eu.perfil.nome);
       return {
         correta: false,
@@ -323,6 +335,7 @@ export class Partida {
 
     this.desafiosResolvidos.add(desafio.id);
     this.desafioAtual = null;
+    this.anotarPadroes(desafio.tags, true);
     eu.combo++;
     eu.maiorCombo = Math.max(eu.maiorCombo, eu.combo);
     eu.resolvidos++;
@@ -348,6 +361,16 @@ export class Partida {
   }
 
   // ── pontuação e ataque ───────────────────────────────────────────────────
+
+  /** Registra o resultado por padrão, para o assistente ter o que ler depois. */
+  private anotarPadroes(tags: readonly string[], acertou: boolean): void {
+    for (const tag of tags) {
+      const atual = this.desempenhoPorPadrao.get(tag) ?? { acertos: 0, erros: 0 };
+      if (acertou) atual.acertos++;
+      else atual.erros++;
+      this.desempenhoPorPadrao.set(tag, atual);
+    }
+  }
 
   private calcularPontos(quem: Competidor, problema: Problema): number {
     const base = PONTOS_POR_DIFICULDADE[problema.dificuldade];

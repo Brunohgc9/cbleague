@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import type { DesafioDeCodigo, ResultadoDaSubmissao } from '@trilho/compete';
+import { assistente, type DesafioDeCodigo, type ResultadoDaSubmissao, type RevisaoDeCodigo } from '@trilho/compete';
 
 import { EditorDeCodigo } from './EditorDeCodigo.js';
 import { executar, type ResultadoDaExecucao } from './executor.js';
@@ -43,6 +43,7 @@ export function PainelDeDesafio({
   const [pilotando, setPilotando] = useState(false);
   const [submissao, setSubmissao] = useState<ResultadoDaSubmissao | null>(null);
   const [ultimoDesafio, setUltimoDesafio] = useState<DesafioDeCodigo | null>(null);
+  const [revisao, setRevisao] = useState<RevisaoDeCodigo | null>(null);
   const pilotoRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export function PainelDeDesafio({
     setCodigo(desafio.assinatura);
     setExecucao(null);
     setSubmissao(null);
+    setRevisao(null);
   }, [desafio?.id, desafio?.assinatura, desafio]);
 
   useEffect(
@@ -75,6 +77,18 @@ export function PainelDeDesafio({
     return resultado;
   };
 
+  /**
+   * A revisão só roda **depois** da submissão, nunca durante a escrita.
+   *
+   * Assistente que comenta enquanto a pessoa digita ensina a esperar a dica em
+   * vez de pensar — e numa competição ainda por cima entrega vantagem a quem
+   * escreve devagar. Depois de submeter, a mesma análise vira aula.
+   */
+  const revisar = (codigoSubmetido: string): void => {
+    if (desafio === null) return;
+    setRevisao(assistente.revisarCodigo(codigoSubmetido, desafio));
+  };
+
   const submeter = (resultado: ResultadoDaExecucao): void => {
     // Guarda o desafio antes de submeter: o motor limpa `desafioAtual` no
     // acerto, e sem isto a tela apagaria os testes verdes no exato segundo em
@@ -90,6 +104,7 @@ export function PainelDeDesafio({
     setPilotando(true);
     setExecucao(null);
     setSubmissao(null);
+    setRevisao(null);
 
     const alvo = desafio.solucao;
     let escrito = 0;
@@ -104,7 +119,9 @@ export function PainelDeDesafio({
 
         void rodar(alvo).then((resultado) => {
           setPilotando(false);
-          if (resultado !== null && resultado.aprovados === resultado.total) submeter(resultado);
+          if (resultado === null || resultado.aprovados !== resultado.total) return;
+          revisar(alvo);
+          submeter(resultado);
         });
       }
     }, 16);
@@ -143,6 +160,35 @@ export function PainelDeDesafio({
                   <code className="testes-entrada">
                     ({caso.entrada}){caso.oculto ? ' · oculto' : ''}
                   </code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+
+        {revisao !== null && (
+          <div className="revisao" data-alvo={revisao.dentroDoAlvo ? 'sim' : 'nao'}>
+            <header className="revisao-topo">
+              <span className="revisao-marca">IA · {revisao.origem}</span>
+              <span className="revisao-complexidade">
+                {revisao.complexidadeEstimada}
+                <span className="revisao-alvo">alvo {revisao.complexidadeAlvo}</span>
+              </span>
+            </header>
+            <p className="revisao-veredito">{revisao.veredito}</p>
+            <ul className="revisao-lista">
+              {revisao.observacoes.map((observacao, i) => (
+                <li key={i} data-tipo={observacao.tipo}>
+                  <span className="revisao-icone" aria-hidden="true">
+                    {observacao.tipo === 'elogio' ? '✓' : observacao.tipo === 'alerta' ? '!' : '→'}
+                  </span>
+                  <span>
+                    {observacao.texto}
+                    {observacao.linha !== undefined && (
+                      <span className="revisao-linha"> (linha {observacao.linha})</span>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -197,7 +243,9 @@ export function PainelDeDesafio({
           className="botao botao-grande"
           onClick={() => {
             void rodar().then((resultado) => {
-              if (resultado !== null) submeter(resultado);
+              if (resultado === null) return;
+              revisar(codigo);
+              submeter(resultado);
             });
           }}
           disabled={rodando || pilotando || bloqueado}
