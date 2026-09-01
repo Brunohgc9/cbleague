@@ -11,3 +11,5 @@ obj/
 # binário do exemplo em C
 emitters/c/exemplo
 emitters/c/exemplo.exe
+
+.vercel

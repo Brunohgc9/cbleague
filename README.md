@@ -12,6 +12,8 @@ import '@trilho/react/trilho.css';
 <TrilhoPlayer trace={ndjsonQueVeioDoSeuBackend} />
 ```
 
+**No ar:** https://trilho-qmg7wgs5n-brunohgc9s-projects.vercel.app
+
 ---
 
 ## 1. A decisão que sustenta tudo
@@ -151,9 +153,21 @@ O que está construído e testado:
   fica **visível** na tela junto da probabilidade de vitória.
 - **Eventos aleatórios** com três travas: orçamento de impacto por partida, aviso
   antes de valer, e registro auditável. Nenhum evento dispara nos 20s finais.
-- **Problemas sorteados** — 18 problemas de LeetCode mockados. Cada um cobra a
-  decisão de estrutura ("o que tira isto de O(n²)?"), que é o que a competição
-  deveria premiar. Errar zera o combo e **abre a explicação**; não tira ponto.
+- **Duas frentes de pontuação na mesma partida.** *Decisão rápida* cobra ler o
+  problema e escolher a estrutura em segundos (18 problemas de LeetCode mockados);
+  *código* cobra escrever o algoritmo e passar nos casos de teste (7 desafios com
+  casos visíveis e ocultos). Medem coisas diferentes: quem só decide rápido trava
+  na implementação, quem só implementa perde tempo no problema errado. Código
+  resolvido vale 60% mais.
+- **Execução em Web Worker.** O código do jogador nunca roda na thread principal.
+  Laço infinito é interrompido de fora, com veredito de tempo limite — a aba nem
+  pisca. Erro de sintaxe, função com nome errado e exceção viram resultado na
+  tela, não tela quebrada.
+- **Piloto automático** — digita a solução de referência caractere a caractere,
+  roda os testes e submete. Existe para demonstrar a mecânica na frente de uma
+  sala sem depender de alguém codar ao vivo. Fica **rotulado enquanto age**:
+  demonstração que se disfarça de habilidade é o começo de um produto que mente.
+- Errar zera o combo e **abre a explicação**; não tira ponto.
 - **Determinismo** — nenhuma partida usa `Math.random()`. Semente, gatilho e efeito
   vão para o log, e a partida inteira é reproduzível. Um sistema competitivo que
   não consegue se explicar perde a confiança do jogador na primeira derrota estranha.
@@ -245,7 +259,29 @@ Escrito aqui de propósito, para não parecer que existe:
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
 
-## 10. Licença
+## 10. Publicação
+
+| O quê | Onde |
+|---|---|
+| Aplicação | https://trilho-qmg7wgs5n-brunohgc9s-projects.vercel.app |
+| Código | https://github.com/Brunohgc9/trilho (privado) |
+| Projeto Vercel | `trilho`, em `brunohgc9s-projects` |
+
+O build de produção sai em **105 KB gzip** na rota principal, com o renderer SVG
+em pedaço separado, carregado sob demanda.
+
+Para publicar de novo depois de mexer no código:
+
+```bash
+npx vercel deploy --prod
+```
+
+Para que todo `git push` publique sozinho, falta um passo manual: conectar o
+repositório em **Vercel → projeto trilho → Settings → Git**. A conexão automática
+não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
+repositório privado.
+
+## 11. Licença
 
 MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
 só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no
