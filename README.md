@@ -211,7 +211,28 @@ const revisao = assistente.revisarCodigo(codigo, desafio);
 // { complexidadeEstimada: "O(n²)", complexidadeAlvo: "O(n)", dentroDoAlvo: false,
 //   veredito: "Passou, mas em O(n²); dá para chegar a O(n).", origem: "heurística local" }
 ```
-## 7. Emitir um trace da sua linguagem
+## 7. Conta e contador de acessos
+
+A entrada pede **uma coisa só**: como você quer ser chamado. Sem e-mail, sem
+senha, sem confirmação — e a tela diz, com todas as letras, que a conta fica
+**só naquele navegador**. Pedir cadastro antes de a pessoa ver o produto derruba
+a maior parte de quem chegou; guardar senha sem backend seria pior do que não
+guardar nada.
+
+O que a conta acumula entre sessões: rating Glicko-2, vitórias, derrotas, maior
+combo, problemas resolvidos e as conquistas que decorrem disso. Existe também
+um botão de entrar sem conta — quem veio ver a ferramenta funcionando não
+deveria precisar se identificar para isso.
+
+O **contador de acessos** conta uma vez por sessão (recarregar a página não
+infla o número) e bate num contador público gratuito. Se ele estiver fora do ar
+ou bloqueado, a tela mostra a contagem local **rotulada como local** — número
+sem procedência não serve para decidir nada. Quando existir backend próprio, é
+trocar a constante `CONTADOR_REMOTO` por um endpoint nosso.
+
+Nada disso é segurança, e o código não finge que é: quando houver servidor
+autoritativo, a conta local vira credencial de verdade e o aviso sai da tela.
+## 8. Emitir um trace da sua linguagem
 
 ### C# — `Trilho.Tracing` (netstandard2.0, zero dependências)
 
@@ -254,7 +275,7 @@ O protocolo inteiro cabe em [`PROTOCOL.md`](./PROTOCOL.md) — 21 verbos, e a
 restrição é a feature: um renderer que entende 21 verbos desenha qualquer
 algoritmo; um que entende "bubble sort" desenha um.
 
-## 8. Integração com .NET
+## 9. Integração com .NET
 
 Três caminhos, do mais simples ao mais integrado:
 
@@ -268,7 +289,7 @@ O trace é NDJSON: o emissor escreve **em fluxo**, sem guardar nada em memória,
 um processo morto no meio deixa um trace parcial que continua desenhável. Trace
 parcial é caso de uso, não erro.
 
-## 9. Estrutura do repositório
+## 10. Estrutura do repositório
 
 ```
 packages/core/         @trilho/core — protocolo, timeline, layouts, springs (TS puro)
@@ -282,7 +303,7 @@ apps/demo/             a vitrine
 PROTOCOL.md            o contrato de eventos
 ```
 
-## 10. O que ainda não existe
+## 11. O que ainda não existe
 
 Escrito aqui de propósito, para não parecer que existe:
 
@@ -295,7 +316,7 @@ Escrito aqui de propósito, para não parecer que existe:
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
 
-## 11. Publicação
+## 12. Publicação
 
 | O quê | Onde |
 |---|---|
@@ -317,7 +338,7 @@ repositório em **Vercel → projeto trilho → Settings → Git**. A conexão a
 não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
 repositório privado.
 
-## 12. Licença
+## 13. Licença
 
 MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
 só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no

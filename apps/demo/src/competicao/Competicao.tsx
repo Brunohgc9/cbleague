@@ -13,6 +13,7 @@ import {
   MODOS,
   Partida,
   VOCE,
+  aplicarResultado,
   chanceDeVitoria,
   compararRanks,
   criarPartida,
@@ -39,8 +40,15 @@ interface Busca {
   readonly pronta: boolean;
 }
 
-export function Competicao(): JSX.Element {
-  const [perfil, setPerfil] = useState<PerfilDeJogador>(VOCE);
+export interface CompeticaoProps {
+  /** A conta local, quando existe. Sem ela, joga-se como visitante. */
+  readonly conta?: PerfilDeJogador;
+  /** Avisa a aplicação para gravar o perfil depois de cada partida. */
+  readonly onPerfilMudou?: (perfil: PerfilDeJogador) => void;
+}
+
+export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.Element {
+  const [perfil, setPerfil] = useState<PerfilDeJogador>(conta ?? VOCE);
   const [area, setArea] = useState<Area>('lobby');
   const [busca, setBusca] = useState<Busca | null>(null);
   const [partida, setPartida] = useState<Partida | null>(null);
@@ -72,13 +80,21 @@ export function Competicao(): JSX.Element {
     resultadoTratado.current = partida;
 
     const mudanca = compararRanks(perfil.rating.rating, resultado.rating.depois.rating);
+    const meu = resultado.classificacao.find((quem) => quem.perfil.id === perfil.id);
 
-    setPerfil((atual) => ({
-      ...atual,
-      rating: resultado.rating.depois,
-      vitorias: atual.vitorias + (resultado.voceVenceu ? 1 : 0),
-      derrotas: atual.derrotas + (resultado.voceVenceu ? 0 : 1),
-    }));
+    // O cálculo acontece **fora** do updater do `setState`.
+    //
+    // Updater precisa ser função pura: o React o invoca mais de uma vez em
+    // desenvolvimento, e um efeito colateral lá dentro gravou duas partidas
+    // para cada partida jogada. Sintoma clássico, e some assim que a gravação
+    // sai de dentro da atualização de estado.
+    const atualizado = aplicarResultado(perfil, resultado.voceVenceu, resultado.rating.depois, {
+      maiorCombo: meu?.maiorCombo ?? 0,
+      resolvidos: meu?.resolvidos ?? 0,
+    });
+
+    setPerfil(atualizado);
+    onPerfilMudou?.(atualizado);
 
     if (mudanca.subiu) setAviso(`promoção: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
     else if (mudanca.desceu) setAviso(`rebaixamento: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
