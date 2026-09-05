@@ -1,0 +1,224 @@
+/**
+ * A área **aprender** — árvore e palco.
+ *
+ * A lateral é o `neo-tree`: densa, monocromática, com guia de indentação de
+ * 1px e o item ativo marcado por fundo mais claro **e** um traço à esquerda.
+ * O palco é o buffer. Entre os dois, um fio — nada de coluna com sombra.
+ */
+
+.aprender {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  min-block-size: 100%;
+}
+
+/* ── A lateral ────────────────────────────────────────────────────────────── */
+
+.aprender-lateral {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--tr-s4);
+  padding-block: var(--tr-s2);
+  background: var(--tr-ink);
+  border-inline-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.arvore-titulo {
+  margin: 0 0 var(--tr-s1);
+  padding-inline: var(--tr-s3);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--tr-graphite);
+}
+
+.arvore-raiz,
+.arvore-galhos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/**
+ * A guia de indentação.
+ *
+ * No neo-tree ela é uma linha vertical quase invisível — está lá para o olho
+ * seguir a hierarquia sem contar espaços, não para ser vista. Por isso é o fio
+ * do tema, e não um cinza mais forte.
+ */
+.arvore-galhos {
+  margin-inline-start: var(--tr-s3);
+  border-inline-start: var(--tr-border) solid var(--tr-fio);
+}
+
+.arvore-linha {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  min-block-size: var(--tr-linha-lista);
+  padding-inline: var(--tr-s2);
+  border: 0;
+  border-radius: var(--tr-radius);
+  background: transparent;
+  color: var(--tr-graphite-light);
+  font: inherit;
+  font-size: var(--tr-t-sm);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear;
+}
+
+.arvore-linha:hover {
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+}
+
+.arvore-linha-pasta {
+  padding-inline-start: var(--tr-s3);
+  color: var(--tr-chalk);
+}
+
+.arvore-linha-folha {
+  padding-inline-start: var(--tr-s2);
+}
+
+.arvore-chevron {
+  inline-size: 1ch;
+  color: var(--tr-graphite);
+}
+
+.arvore-nome {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arvore-contagem,
+.arvore-meta {
+  font-size: var(--tr-t-xs);
+  flex: 0 0 auto;
+}
+
+/* Ativo tem fundo **e** traço: nunca só cor. */
+.arvore-linha-folha[data-ativo='sim'] {
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+  box-shadow: inset 2px 0 0 var(--tr-fio-vivo);
+}
+
+.aprender-nota {
+  padding: var(--tr-s3);
+  margin-inline: var(--tr-s2);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+}
+
+.aprender-nota-titulo {
+  margin: 0 0 var(--tr-s1);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--tr-graphite-light);
+}
+
+.aprender-nota p {
+  margin: 0;
+  font-size: var(--tr-t-xs);
+  line-height: 1.5;
+}
+
+.aprender-nota code {
+  color: var(--tr-read);
+  font-style: normal;
+}
+
+/* ── O palco ──────────────────────────────────────────────────────────────── */
+
+.aprender-palco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s3);
+  padding: var(--tr-s3);
+  min-inline-size: 0;
+}
+
+.aprender-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tr-s3);
+  padding-block-end: var(--tr-s2);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.controle {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  color: var(--tr-graphite);
+}
+
+.controle input,
+.controle select {
+  padding: var(--tr-s1) var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  font-style: normal;
+}
+
+.controle input:focus,
+.controle select:focus {
+  border-color: var(--tr-fio-vivo);
+  outline: none;
+}
+
+.controle-arquivo input {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+}
+
+/**
+ * Diagnóstico como texto virtual — o gesto do LSP.
+ *
+ * Erro de entrada é caso de uso, não exceção: o trace cai para o padrão e a
+ * linha aparece do lado, com o ponto na cor do nível. Nada de modal.
+ */
+.diagnostico {
+  margin: 0;
+  padding-inline-start: var(--tr-s2);
+  border-inline-start: 2px solid var(--tr-error);
+  color: var(--tr-error);
+  font-size: var(--tr-t-sm);
+}
+
+.aprender-rodape {
+  padding-block-start: var(--tr-s2);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  font-size: var(--tr-t-xs);
+}
+
+/* ── Estreito ─────────────────────────────────────────────────────────────── */
+
+/* Abaixo de 900px a árvore vira o cabeçalho: no celular não há duas colunas. */
+@media (max-width: 900px) {
+  .aprender {
+    grid-template-columns: 1fr;
+  }
+
+  .aprender-lateral {
+    border-inline-end: 0;
+    border-block-end: var(--tr-border) solid var(--tr-fio);
+  }
+}

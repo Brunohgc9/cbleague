@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import type { PerfilDeJogador } from '@cbleague/compete';
 
-import { Aprender } from './Aprender.js';
+import { Aprender } from './aprender/Aprender.js';
 import { Competicao } from './competicao/Competicao.js';
 import { Casca, type Aba, type BlocoDeStatus, type Modo } from './casca/Casca.js';
 import { Flutuante } from './casca/Flutuante.js';
@@ -36,7 +36,7 @@ import {
 import '@cbleague/react/cbleague.css';
 import './casca/casca.css';
 import './casca/inicio.css';
-import './app.css';
+import './aprender/aprender.css';
 import './competicao/competicao.css';
 import './competicao/codigo.css';
 import './competicao/perfil.css';

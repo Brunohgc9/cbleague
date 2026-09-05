@@ -36,6 +36,8 @@ export {
   MOEDA,
   CHAMA,
   CURSOR,
+  ESTRUTURAS,
+  estrutura,
   HEROI,
   TUFO,
   TABUA,

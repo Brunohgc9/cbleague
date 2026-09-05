@@ -15,11 +15,13 @@ import {
   CHAMA,
   CURSOR,
   ESPADAS,
+  ESTRUTURAS,
   FAIXAS_COM_ESCUDO,
   LOGO,
   MOEDA,
   escrever,
   escudo,
+  estrutura,
   comContorno,
   contornar,
   espelhar,
@@ -64,6 +66,7 @@ const ESTATICOS: readonly (readonly [string, Desenho])[] = [
   ['AMPULHETA', AMPULHETA],
   ['BOT', BOT],
   ...FAIXAS_COM_ESCUDO.map((f) => [`escudo:${f}`, escudo(f)] as const),
+  ...ESTRUTURAS.map((e) => [`estrutura:${e}`, estrutura(e)] as const),
 ];
 
 const ANIMADOS: readonly (readonly [string, Animado])[] = [
@@ -95,6 +98,19 @@ describe('atlas', () => {
     // Um id de rank vindo do servidor não pode derrubar a tela de perfil.
     expect(() => escudo('faixa-que-nao-existe')).not.toThrow();
     expect(escudo('faixa-que-nao-existe').grade).toEqual(escudo('ferro').grade);
+  });
+
+  it('dá um icone diferente para cada estrutura', () => {
+    // Oito pastas no catalogo, oito desenhos. Duas estruturas com o mesmo
+    // icone fariam a arvore mentir sobre o material.
+    const desenhos = ESTRUTURAS.map((e) => estrutura(e).grade.join('\n'));
+    expect(new Set(desenhos).size).toBe(ESTRUTURAS.length);
+  });
+
+  it('dá o icone de array para estrutura desconhecida em vez de estourar', () => {
+    // O catalogo cresce; uma etiqueta nova nao pode derrubar a arvore.
+    expect(() => estrutura('estrutura-que-nao-existe')).not.toThrow();
+    expect(estrutura('estrutura-que-nao-existe').grade).toEqual(estrutura('array').grade);
   });
 
   it('dá nove escudos visualmente distintos', () => {

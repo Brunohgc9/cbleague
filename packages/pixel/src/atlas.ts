@@ -393,3 +393,97 @@ export const CURSOR: Animado = {
   paleta: rampa('ceu'),
   ritmo: 530,
 };
+
+/* ── Estruturas de dados ──────────────────────────────────────────────────── */
+
+/**
+ * Um ícone por estrutura, 12×12, para a árvore do catálogo.
+ *
+ * Aqui a `iluminar` não serve: a doze pixels o bisel vira sujeira, e o que
+ * precisa aparecer é a **forma da estrutura**, não o volume dela. Então são
+ * chapados, de um tom só, e o que distingue é o desenho — três células em fila
+ * é array, três nós com uma aresta fechando embaixo é grafo, e assim por
+ * diante. Cor ajuda; forma decide.
+ */
+const DESENHO_DA_ESTRUTURA: Readonly<Record<string, readonly string[]>> = {
+  // Fila de células — o vetor.
+  array: [
+    '............', '............', '............', '............',
+    '000000000000', '022002200220', '022002200220', '000000000000',
+    '............', '............', '............', '............',
+  ],
+  // Raiz e dois filhos, ligados por diagonais.
+  'árvore': [
+    '.....22.....', '....2222....', '....2222....', '.....22.....',
+    '...2....2...', '..2......2..', '.2........2.', '2222....2222',
+    '2222....2222', '............', '............', '............',
+  ],
+  // O mesmo triângulo, com a aresta de baixo fechando o ciclo: grafo não
+  // tem raiz, e é a aresta que diz isso.
+  grafo: [
+    '....2222....', '....2222....', '...2....2...', '..2......2..',
+    '.2........2.', '2222....2222', '2222....2222', '..22222222..',
+    '............', '............', '............', '............',
+  ],
+  // Caixas enfiadas num fio.
+  'lista ligada': [
+    '............', '............', '............', '222.222.222.',
+    '22222222222.', '222.222.222.', '............', '............',
+    '............', '............', '............', '............',
+  ],
+  // Baldes com correntes de comprimentos diferentes — a colisão desenhada.
+  'hash map': [
+    '............', '222.222.....', '............', '222.222.222.',
+    '............', '222.........', '............', '222.222.222.',
+    '............', '............', '............', '............',
+  ],
+  // Grade três por três.
+  matriz: [
+    '............', '............', '222.222.222.', '222.222.222.',
+    '............', '222.222.222.', '222.222.222.', '............',
+    '222.222.222.', '222.222.222.', '............', '............',
+  ],
+  // Quadros que afundam: cada nível entra um degrau.
+  'recursão': [
+    '............', '222222222222', '............', '..2222222222',
+    '............', '....22222222', '............', '......222222',
+    '............', '............', '............', '............',
+  ],
+  // Quadros empilhados, sem indentação — a pilha não afunda, ela cresce.
+  'pilha de chamadas': [
+    '............', '............', '222222222222', '............',
+    '222222222222', '............', '222222222222', '............',
+    '............', '............', '............', '............',
+  ],
+};
+
+/** Estrutura → material. Oito matizes, nenhum vizinho parecido. */
+const MATERIAL_DA_ESTRUTURA: Readonly<Record<string, string>> = {
+  array: 'ceu',
+  'árvore': 'folha',
+  grafo: 'joia',
+  'lista ligada': 'gelo',
+  'hash map': 'ouro',
+  matriz: 'agua',
+  'recursão': 'sangue',
+  'pilha de chamadas': 'madeira',
+};
+
+/** As estruturas que têm ícone, na ordem em que viram pasta no catálogo. */
+export const ESTRUTURAS: readonly string[] = Object.keys(DESENHO_DA_ESTRUTURA);
+
+/**
+ * O ícone de uma estrutura.
+ *
+ * Estrutura sem desenho devolve o de `array` em vez de estourar: o catálogo
+ * cresce e um algoritmo novo não pode derrubar a tela por chegar com uma
+ * etiqueta que este arquivo ainda não conhece.
+ */
+export function estrutura(nome: string): Desenho {
+  const grade = DESENHO_DA_ESTRUTURA[nome] ?? DESENHO_DA_ESTRUTURA['array'] ?? [];
+  const material = MATERIAL_DA_ESTRUTURA[nome] ?? 'ceu';
+  return {
+    grade,
+    paleta: { '0': cor(material, 0), '2': cor(material, 2) },
+  };
+}
