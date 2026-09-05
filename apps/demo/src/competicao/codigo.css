@@ -23,8 +23,8 @@
   border-radius: var(--tr-radius);
   background: var(--tr-panel);
   color: var(--tr-graphite-light);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 13px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -36,8 +36,8 @@
 }
 
 .frente-dica {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 11px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-xs);
   letter-spacing: 0;
   text-transform: none;
   color: var(--tr-fio);
@@ -60,12 +60,12 @@
 .desafio[data-dificuldade='dificil'] { border-color: var(--tr-swap); }
 .desafio[data-piloto='sim'] { border-color: var(--tr-visited); }
 
-.desafio-vazio h3 { margin: 0 0 6px; font-size: 16px; }
+.desafio-vazio h3 { margin: 0 0 6px; font-size: var(--tr-t-md); }
 
 .desafio-vazio p {
   margin: 0;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 15px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
   line-height: 1.5;
   color: var(--tr-graphite-light);
 }
@@ -90,8 +90,8 @@
   padding: 10px 6px;
   border-inline-end: 1px solid var(--tr-panel-2);
   background: var(--tr-panel);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
   line-height: 1.55;
   color: var(--tr-idle);
   text-align: end;
@@ -104,7 +104,7 @@
   border: none;
   background: transparent;
   color: var(--tr-chalk);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--tr-font-mono);
   font-size: 12.5px;
   line-height: 1.55;
   resize: vertical;
@@ -126,8 +126,8 @@
   border: 2px dashed var(--tr-visited);
   border-radius: var(--tr-radius);
   color: var(--tr-visited);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
 }
 
 /* ── resultado dos testes ─────────────────────────────────────────────────── */
@@ -142,8 +142,8 @@
 
 .testes-resumo {
   margin: 0 0 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
 }
 
 .testes-falha { color: var(--tr-swap); }
@@ -164,13 +164,13 @@
   align-items: baseline;
 }
 
-.testes-marca { font-family: 'JetBrains Mono', monospace; color: var(--tr-sorted); }
+.testes-marca { font-family: var(--tr-font-mono); color: var(--tr-sorted); }
 .testes-lista li[data-passou='nao'] .testes-marca { color: var(--tr-swap); }
 
 .testes-entrada,
 .testes-diferenca {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
   overflow-x: auto;
 }
 

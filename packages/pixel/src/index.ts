@@ -38,6 +38,8 @@ export {
   CURSOR,
   ESTRUTURAS,
   estrutura,
+  MEDALHAS,
+  medalha,
   HEROI,
   TUFO,
   TABUA,

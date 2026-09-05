@@ -487,3 +487,92 @@ export function estrutura(nome: string): Desenho {
     paleta: { '0': cor(material, 0), '2': cor(material, 2) },
   };
 }
+
+/* ── Medalhas ─────────────────────────────────────────────────────────────── */
+
+/**
+ * Uma medalha por conquista, 10×10.
+ *
+ * Eram glifos tipográficos numa caixinha com borda colorida — dez caixinhas
+ * coloridas do lado do nome, e a linha do ranking virava um mosaico. Aqui a
+ * caixa some e sobra o desenho: a medalha vira **objeto**, não etiqueta.
+ *
+ * A raridade dá o material, mas a forma é única em cada uma. Duas medalhas do
+ * mesmo material precisam continuar distinguíveis, e "é a dourada" não serve
+ * quando o jogador tem três douradas.
+ */
+const DESENHO_DA_MEDALHA: Readonly<Record<string, readonly string[]>> = {
+  // Fundador: o losango vazado.
+  fundador: [
+    '....22....', '...2222...', '..22..22..', '.22....22.', '22......22',
+    '.22....22.', '..22..22..', '...2222...', '....22....', '..........',
+  ],
+  // Desafiante: a seta que aponta para cima, cheia.
+  desafiante: [
+    '....22....', '....22....', '...2222...', '...2222...', '..222222..',
+    '..222222..', '.22222222.', '2222222222', '..........', '..........',
+  ],
+  // Veterano: três barras — as listras de quem serviu muito tempo.
+  'mil-partidas': [
+    '..........', '..........', '2222222222', '..........', '2222222222',
+    '..........', '2222222222', '..........', '..........', '..........',
+  ],
+  // Dominante: o canto cheio, escorrendo para baixo.
+  dominante: [
+    '2222222222', '222222222.', '22222222..', '2222222...', '222222....',
+    '22222.....', '2222......', '222.......', '22........', '2.........',
+  ],
+  // Demolidor: a picareta.
+  demolidor: [
+    '2222..2222', '.22222222.', '..222222..', '....22....', '....22....',
+    '....22....', '....22....', '....22....', '..........', '..........',
+  ],
+  // Sequência de dez: o raio.
+  'combo-dez': [
+    '.....222..', '....222...', '...222....', '..222222..', '.....222..',
+    '....222...', '...222....', '..222.....', '..........', '..........',
+  ],
+  // Mil problemas: o somatório.
+  'mil-problemas': [
+    '2222222222', '2222......', '.222......', '..222.....', '...222....',
+    '..222.....', '.222......', '2222......', '2222222222', '..........',
+  ],
+  // Poliglota: o nó de quatro voltas.
+  poliglota: [
+    '22......22', '2222..2222', '.22222222.', '..222222..', '..222222..',
+    '.22222222.', '2222..2222', '22......22', '..........', '..........',
+  ],
+  // Primeira vitória: a estrela de quatro pontas.
+  'primeira-vitoria': [
+    '....22....', '....22....', '...2222...', '.22222222.', '2222222222',
+    '.22222222.', '...2222...', '....22....', '....22....', '..........',
+  ],
+  // Persistente: o anel que volta ao começo.
+  persistente: [
+    '..222222..', '.22....22.', '22......22', '22........', '22......22',
+    '.22....22.', '..222222..', '.....22...', '....222...', '..........',
+  ],
+};
+
+/** Raridade → material. Quatro degraus de valor, quatro matizes. */
+const MATERIAL_DA_RARIDADE: Readonly<Record<string, string>> = {
+  lendaria: 'ouro',
+  rara: 'joia',
+  incomum: 'gelo',
+  comum: 'pedra',
+};
+
+export const MEDALHAS: readonly string[] = Object.keys(DESENHO_DA_MEDALHA);
+
+/**
+ * A medalha de uma conquista.
+ *
+ * Conquista sem desenho devolve a de primeira vitória: o catálogo de
+ * conquistas cresce mais rápido que o atlas, e uma medalha nova não pode
+ * derrubar a linha do ranking.
+ */
+export function medalha(id: string, raridade: string): Desenho {
+  const grade = DESENHO_DA_MEDALHA[id] ?? DESENHO_DA_MEDALHA['primeira-vitoria'] ?? [];
+  const material = MATERIAL_DA_RARIDADE[raridade] ?? 'pedra';
+  return { grade, paleta: { '2': cor(material, 2) } };
+}

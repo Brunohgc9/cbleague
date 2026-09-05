@@ -149,6 +149,9 @@
   --tr-t-md: 14px;
   --tr-t-lg: 18px;
   --tr-t-xl: 24px;
+  /* O degrau do numero que **e** o assunto da tela: relogio de partida, delta
+     de rating, posicao na temporada. Nao existe um sexto tamanho alem deste. */
+  --tr-t-numero: 32px;
 
   /* ── Movimento ────────────────────────────────────────────────────────────
    * Duas velocidades, e elas fazem coisas diferentes. A moldura **responde**:

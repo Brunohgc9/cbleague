@@ -6,7 +6,7 @@
  * largura a cada ponto é ruído no meio de uma disputa por meio segundo.
  */
 import type { JSX } from 'react';
-import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo } from '@cbleague/pixel';
+import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo, medalha } from '@cbleague/pixel';
 import {
   conquistasDe,
   rankDoRating,
@@ -86,7 +86,9 @@ export function Medalhas({
           title={`${conquista.nome} — ${conquista.descricao}`}
           aria-label={conquista.nome}
         >
-          {conquista.glifo}
+          {/* A caixinha com borda colorida virava mosaico ao lado do nome. A
+              medalha agora é objeto desenhado, e a raridade dá o material. */}
+          <Sprite desenho={medalha(conquista.id, conquista.raridade)} escala={1} />
         </span>
       ))}
       {limite > 0 && todas.length > limite && (

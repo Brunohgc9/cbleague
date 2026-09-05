@@ -12,6 +12,7 @@
  * enfrentar alguém depois de saber o que ele é, não antes.
  */
 import type { JSX } from 'react';
+import { Sprite, medalha } from '@cbleague/pixel';
 import {
   JOGADORES,
   MODOS,
@@ -126,7 +127,9 @@ export function TelaDePerfil({ perfil, voce, onDesafiar, onVoltar }: TelaDePerfi
           {conquistas.map((conquista) => (
             <li key={conquista.id} className="conquista" data-raridade={conquista.raridade} data-cor={conquista.cor}>
               <span className="conquista-glifo" aria-hidden="true">
-                {conquista.glifo}
+                {/* A medalha em tamanho grande: no perfil ela é o troféu, não
+                    a etiqueta que aparece ao lado do nome numa lista. */}
+                <Sprite desenho={medalha(conquista.id, conquista.raridade)} escala={3} />
               </span>
               <span className="conquista-texto">
                 <strong>{conquista.nome}</strong>

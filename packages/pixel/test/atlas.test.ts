@@ -18,10 +18,12 @@ import {
   ESTRUTURAS,
   FAIXAS_COM_ESCUDO,
   LOGO,
+  MEDALHAS,
   MOEDA,
   escrever,
   escudo,
   estrutura,
+  medalha,
   comContorno,
   contornar,
   espelhar,
@@ -67,6 +69,7 @@ const ESTATICOS: readonly (readonly [string, Desenho])[] = [
   ['BOT', BOT],
   ...FAIXAS_COM_ESCUDO.map((f) => [`escudo:${f}`, escudo(f)] as const),
   ...ESTRUTURAS.map((e) => [`estrutura:${e}`, estrutura(e)] as const),
+  ...MEDALHAS.map((m) => [`medalha:${m}`, medalha(m, 'rara')] as const),
 ];
 
 const ANIMADOS: readonly (readonly [string, Animado])[] = [
@@ -111,6 +114,13 @@ describe('atlas', () => {
     // O catalogo cresce; uma etiqueta nova nao pode derrubar a arvore.
     expect(() => estrutura('estrutura-que-nao-existe')).not.toThrow();
     expect(estrutura('estrutura-que-nao-existe').grade).toEqual(estrutura('array').grade);
+  });
+
+  it('dá uma medalha diferente para cada conquista', () => {
+    // Um jogador com três douradas precisa distinguir as três, e "é a dourada"
+    // não responde. A forma é que carrega a identidade; o material só gradua.
+    const desenhos = MEDALHAS.map((m) => medalha(m, 'rara').grade.join('|'));
+    expect(new Set(desenhos).size).toBe(MEDALHAS.length);
   });
 
   it('dá nove escudos visualmente distintos', () => {

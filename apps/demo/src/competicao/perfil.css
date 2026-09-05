@@ -11,40 +11,33 @@
 
 .medalhas {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--tr-s1);
   align-items: center;
 }
 
+/**
+ * A medalha e o sprite; o span so reserva o lugar e cuida da opacidade.
+ *
+ * A caixa com borda colorida saiu: dez caixinhas coloridas ao lado do nome
+ * faziam a linha do ranking virar mosaico. A raridade agora se le no material
+ * do desenho, e a comum ainda recua um pouco para a rara saltar.
+ */
 .medalha {
   display: grid;
   place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  border: 1px solid currentcolor;
-  border-radius: 3px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  line-height: 1;
+  inline-size: 12px;
+  block-size: 12px;
 }
 
-.medalha[data-raridade='lendaria'] { border-width: 2px; }
-.medalha[data-raridade='rara'] { border-width: 2px; border-style: solid; }
-.medalha[data-raridade='incomum'] { border-style: dashed; }
-.medalha[data-raridade='comum'] { opacity: 0.75; }
+.medalha[data-raridade='comum'] { opacity: 0.7; }
 
-.medalha[data-cor='compare'] { color: var(--tr-compare); }
-.medalha[data-cor='swap'] { color: var(--tr-swap); }
-.medalha[data-cor='read'] { color: var(--tr-read); }
-.medalha[data-cor='sorted'] { color: var(--tr-sorted); }
-.medalha[data-cor='visited'] { color: var(--tr-visited); }
-.medalha[data-cor='write'] { color: var(--tr-write); }
-.medalha[data-cor='graphite'] { color: var(--tr-graphite-light); }
-
+/* O contador do resto e texto, nao medalha: precisa de largura propria. */
 .medalha-resto {
   inline-size: auto;
-  padding-inline: 4px;
-  border-style: none;
-  color: var(--tr-fio);
+  padding-inline: var(--tr-s1);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
 }
 
 /* ── selo de administração ────────────────────────────────────────────────── */
@@ -54,8 +47,8 @@
   border: 1px solid var(--tr-compare);
   border-radius: 3px;
   color: var(--tr-compare);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -108,7 +101,7 @@
 }
 
 .perfil-capa[data-admin='sim'] { border-color: var(--tr-compare); }
-.perfil-capa .avatar { inline-size: 64px; block-size: 64px; font-size: 22px; }
+.perfil-capa .avatar { inline-size: 64px; block-size: 64px; font-size: var(--tr-t-lg); }
 
 .perfil-capa-identidade { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
@@ -118,29 +111,29 @@
   gap: 8px;
   align-items: center;
   margin: 0;
-  font-size: 28px;
+  font-size: var(--tr-t-xl);
   letter-spacing: -0.01em;
 }
 
 .perfil-capa-titulo {
   margin: 0;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 16px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
   color: var(--tr-graphite-light);
 }
 
 .perfil-capa-rank { display: flex; flex-direction: column; align-items: flex-end; }
 
 .perfil-capa-posicao {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 34px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-numero);
   font-weight: 600;
   color: var(--tr-compare);
 }
 
 .perfil-capa-rotulo,
 .perfil-secao-rotulo {
-  font-size: 10px;
+  font-size: var(--tr-t-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--tr-fio);
@@ -152,38 +145,40 @@
 .perfil-bio {
   margin: 0;
   max-inline-size: 70ch;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 18px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
   line-height: 1.6;
 }
 
+/**
+ * O fio entre os numeros vem do outline de cada celula, e nao de um fundo
+ * atras da grade: com oito numeros em tres colunas sobra celula vazia na
+ * ultima fila, e o fundo pintava aquilo como se fosse um painel.
+ */
 .perfil-numeros-grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 1px;
+  gap: var(--tr-border);
   inline-size: 100%;
   margin: 0;
-  border: var(--tr-border) solid var(--tr-panel-2);
-  border-radius: var(--tr-radius);
-  background: var(--tr-panel-2);
-  overflow: hidden;
 }
 
 .perfil-numeros-grade div {
+  outline: var(--tr-border) solid var(--tr-fio);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px;
+  padding: var(--tr-s2) var(--tr-s3);
   background: var(--tr-panel);
 }
 
-.perfil-numeros-grade dt { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tr-fio); }
+.perfil-numeros-grade dt { font-size: var(--tr-t-xs); letter-spacing: 0.1em; color: var(--tr-graphite); font-style: italic; }
 
 .perfil-numeros-grade dd {
   margin: 0;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--tr-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
+  font-size: var(--tr-t-xl);
 }
 
 .perfil-linguagens { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
@@ -192,8 +187,8 @@
   padding: 3px 10px;
   border: 1px solid var(--tr-fio);
   border-radius: var(--tr-radius);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
   color: var(--tr-graphite-light);
 }
 
@@ -229,32 +224,28 @@
 .conquista[data-cor='write'] { color: var(--tr-write); }
 .conquista[data-cor='graphite'] { color: var(--tr-graphite-light); }
 
+/* A moldura da medalha saiu: o trofeu e o desenho, nao a caixa em volta. */
 .conquista-glifo {
   display: grid;
   place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border: var(--tr-border) solid currentcolor;
-  border-radius: var(--tr-radius);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 18px;
+  inline-size: 32px;
+  block-size: 32px;
 }
 
 .conquista-texto { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.conquista-texto strong { font-size: 15px; }
-.conquista-texto span { font-family: 'Instrument Serif', Georgia, serif; font-size: 14px; color: var(--tr-graphite-light); }
+.conquista-texto strong { font-size: var(--tr-t-md); font-weight: 600; }
+.conquista-texto span { font-family: var(--tr-font-prose); font-size: var(--tr-t-md); color: var(--tr-graphite-light); }
 
 .conquista-raridade {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-.conquista-quantos { color: var(--tr-fio); text-transform: none; letter-spacing: 0; }
+.conquista-quantos { color: var(--tr-graphite); letter-spacing: 0; font-style: italic; }
 
 /* ── desafio direto ───────────────────────────────────────────────────────── */
 
@@ -274,8 +265,8 @@
 .perfil-desafio-chance {
   margin: 0;
   max-inline-size: 60ch;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 15px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
   color: var(--tr-graphite-light);
 }
 
