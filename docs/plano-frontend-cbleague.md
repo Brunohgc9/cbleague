@@ -249,7 +249,7 @@ Depois da conversão mecânica, três telas ainda destoavam. As causas, em núme
 | seletores "escolha um entre poucos" com desenho próprio | **3** (frentes, abas de seção, velocidade) |
 
 Dezessete tamanhos de fonte não eram dezessete decisões: eram dezessete
-acidentes. A escala do tema tem cinco degraus, mais um —  —
+acidentes. A escala do tema tem cinco degraus, mais um — `--tr-t-numero` —
 para o número que **é** o assunto da tela: relógio de partida, delta de rating,
 posição na temporada.
 
@@ -272,5 +272,5 @@ moldura está em volta de conteúdo, ou a moldura **é** o objeto?
    então passa — mas as medalhas, que eram glifo tipográfico, já viraram sprite.
 3. **O Figma tem um modo só.** O plano Starter limita a coleção a um modo, então
    `night`, `moon` e `day` existem no CSS mas não no arquivo de design.
-4. **Falta a verificação final**:  sem violações sérias e o orçamento
+4. **Falta a verificação final**: `axe-core` sem violações sérias e o orçamento
    de bundle. O responsivo foi conferido a 360px — sem scroll horizontal.
