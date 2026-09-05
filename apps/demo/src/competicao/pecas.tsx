@@ -13,7 +13,7 @@ import {
   type EventoAtivo,
   type LinhaDoLog,
   type PerfilDeJogador,
-} from '@trilho/compete';
+} from '@cbleague/compete';
 
 export function RankBadge({
   rating,

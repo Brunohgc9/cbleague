@@ -1,7 +1,7 @@
-# Trilho Trace Protocol v1
+# CBLeague Trace Protocol v1
 
 > A biblioteca **não executa código**. Ela desenha um *trace*.
-> Essa é a decisão que faz Trilho funcionar com C, C++, C#, Java, Go, Rust, Python e JS
+> Essa é a decisão que faz CBLeague funcionar com C, C++, C#, Java, Go, Rust, Python e JS
 > sem escrever um interpretador para nenhuma delas.
 
 ## 1. O formato

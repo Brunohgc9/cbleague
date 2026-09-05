@@ -8,8 +8,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import type { Prediction, RespostaDaPredicao, State, Timeline } from '@trilho/core';
-import { descreverElemento } from '@trilho/core';
+import type { Prediction, RespostaDaPredicao, State, Timeline } from '@cbleague/core';
+import { descreverElemento } from '@cbleague/core';
 
 // ── código, com a linha ativa ligada ao desenho ───────────────────────────
 
@@ -22,25 +22,25 @@ export function PainelDeCodigo({ fonte, linhaAtiva }: PainelDeCodigoProps): JSX.
   const linhas = fonte.split('\n');
 
   return (
-    <div className="trilho-codigo">
-      <ol className="trilho-codigo-lista">
+    <div className="cbleague-codigo">
+      <ol className="cbleague-codigo-lista">
         {linhas.map((linha, i) => {
           const numero = i + 1;
           const ativa = numero === linhaAtiva;
           return (
             <li
               key={numero}
-              className="trilho-codigo-linha"
+              className="cbleague-codigo-linha"
               data-ativa={ativa ? 'sim' : 'nao'}
               // O conector é desenhado a partir daqui: é este elemento que a
               // ligação código↔dado procura no DOM.
               data-linha={numero}
               aria-current={ativa ? 'step' : undefined}
             >
-              <span className="trilho-codigo-numero" aria-hidden="true">
+              <span className="cbleague-codigo-numero" aria-hidden="true">
                 {numero}
               </span>
-              <code className="trilho-codigo-texto">{linha === '' ? ' ' : linha}</code>
+              <code className="cbleague-codigo-texto">{linha === '' ? ' ' : linha}</code>
             </li>
           );
         })}
@@ -56,15 +56,15 @@ export function Contadores({ custos }: { readonly custos: ReadonlyMap<string, nu
   const maximo = Math.max(...custos.values(), 1);
 
   return (
-    <section className="trilho-custos" aria-label="contadores de operações">
+    <section className="cbleague-custos" aria-label="contadores de operações">
       {[...custos.entries()].map(([rotulo, total]) => (
-        <div className="trilho-custo" key={rotulo}>
-          <span className="trilho-custo-rotulo">{rotulo}</span>
+        <div className="cbleague-custo" key={rotulo}>
+          <span className="cbleague-custo-rotulo">{rotulo}</span>
           {/* Barra, não só número: a pessoa precisa ver o formato da curva. */}
-          <span className="trilho-custo-barra" aria-hidden="true">
-            <span className="trilho-custo-preenchimento" style={{ inlineSize: `${(total / maximo) * 100}%` }} />
+          <span className="cbleague-custo-barra" aria-hidden="true">
+            <span className="cbleague-custo-preenchimento" style={{ inlineSize: `${(total / maximo) * 100}%` }} />
           </span>
-          <span className="trilho-custo-valor">{total}</span>
+          <span className="cbleague-custo-valor">{total}</span>
         </div>
       ))}
     </section>
@@ -81,8 +81,8 @@ export function Invariante({
   if (invariante === undefined) return null;
 
   return (
-    <p className="trilho-invariante" data-vale={invariante.holds ? 'sim' : 'nao'}>
-      <span className="trilho-invariante-etiqueta">invariante</span>
+    <p className="cbleague-invariante" data-vale={invariante.holds ? 'sim' : 'nao'}>
+      <span className="cbleague-invariante-etiqueta">invariante</span>
       {invariante.text}
     </p>
   );
@@ -90,7 +90,7 @@ export function Invariante({
 
 export function Narracao({ texto }: { readonly texto: string | undefined }): JSX.Element | null {
   if (texto === undefined || texto === '') return null;
-  return <p className="trilho-narracao">{texto}</p>;
+  return <p className="cbleague-narracao">{texto}</p>;
 }
 
 // ── predição: o rodapé que trava tudo ─────────────────────────────────────
@@ -111,15 +111,15 @@ export function Predicao({ pergunta, resposta, onResponder }: PredicaoProps): JS
   }, [pergunta.q]);
 
   return (
-    <section className="trilho-predicao" aria-live="assertive">
-      <p className="trilho-predicao-pergunta">{pergunta.q}</p>
-      <div className="trilho-predicao-opcoes">
+    <section className="cbleague-predicao" aria-live="assertive">
+      <p className="cbleague-predicao-pergunta">{pergunta.q}</p>
+      <div className="cbleague-predicao-opcoes">
         {pergunta.options.map((opcao, i) => (
           <button
             key={opcao}
             ref={i === 0 ? primeiro : undefined}
             type="button"
-            className="trilho-botao trilho-botao-aposta"
+            className="cbleague-botao cbleague-botao-aposta"
             onClick={() => onResponder(i)}
           >
             {opcao}
@@ -127,7 +127,7 @@ export function Predicao({ pergunta, resposta, onResponder }: PredicaoProps): JS
         ))}
       </div>
       {resposta !== undefined && (
-        <p className="trilho-predicao-retorno" data-correta={resposta.correta ? 'sim' : 'nao'}>
+        <p className="cbleague-predicao-retorno" data-correta={resposta.correta ? 'sim' : 'nao'}>
           {resposta.correta ? 'isso.' : (resposta.porque ?? 'não era essa — veja o que aconteceu.')}
         </p>
       )}
@@ -148,11 +148,11 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
   const [velocidade, setVelocidade] = useState(1);
 
   return (
-    <div className="trilho-controles">
-      <div className="trilho-controles-botoes" role="group" aria-label="reprodução">
+    <div className="cbleague-controles">
+      <div className="cbleague-controles-botoes" role="group" aria-label="reprodução">
         <button
           type="button"
-          className="trilho-botao"
+          className="cbleague-botao"
           onClick={() => timeline.seek(0)}
           aria-label="voltar ao início"
         >
@@ -160,7 +160,7 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         </button>
         <button
           type="button"
-          className="trilho-botao"
+          className="cbleague-botao"
           onClick={() => timeline.step(-1)}
           aria-label="passo anterior"
         >
@@ -168,7 +168,7 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         </button>
         <button
           type="button"
-          className="trilho-botao trilho-botao-principal"
+          className="cbleague-botao cbleague-botao-principal"
           onClick={() => (timeline.playing ? timeline.pause() : timeline.play(velocidade))}
           aria-disabled={travado}
           aria-label={timeline.playing ? 'pausar' : 'reproduzir'}
@@ -178,7 +178,7 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         </button>
         <button
           type="button"
-          className="trilho-botao"
+          className="cbleague-botao"
           onClick={() => timeline.step(1)}
           aria-disabled={travado}
           aria-label="próximo passo"
@@ -187,7 +187,7 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         </button>
         <button
           type="button"
-          className="trilho-botao"
+          className="cbleague-botao"
           onClick={() => timeline.seek(timeline.length)}
           aria-disabled={travado}
           aria-label="ir para o fim"
@@ -196,8 +196,8 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         </button>
       </div>
 
-      <label className="trilho-controles-barra">
-        <span className="trilho-visualmente-oculto">posição no trace</span>
+      <label className="cbleague-controles-barra">
+        <span className="cbleague-visualmente-oculto">posição no trace</span>
         <input
           type="range"
           min={0}
@@ -207,12 +207,12 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
         />
       </label>
 
-      <output className="trilho-controles-posicao">
+      <output className="cbleague-controles-posicao">
         {timeline.index}/{timeline.length}
       </output>
 
-      <label className="trilho-controles-velocidade">
-        <span className="trilho-visualmente-oculto">velocidade</span>
+      <label className="cbleague-controles-velocidade">
+        <span className="cbleague-visualmente-oculto">velocidade</span>
         <select
           value={velocidade}
           onChange={(evento) => {
@@ -236,7 +236,7 @@ export function Controles({ timeline, travado }: ControlesProps): JSX.Element {
 
 export function Anunciador({ texto }: { readonly texto: string }): JSX.Element {
   return (
-    <p className="trilho-visualmente-oculto" role="status" aria-live="polite">
+    <p className="cbleague-visualmente-oculto" role="status" aria-live="polite">
       {texto}
     </p>
   );
@@ -261,7 +261,7 @@ export function Travessia({ estado, focado, onFocar }: TravessiaProps): JSX.Elem
 
   return (
     <ul
-      className="trilho-travessia"
+      className="cbleague-travessia"
       aria-label="elementos da estrutura"
       onKeyDown={(evento) => {
         if (evento.key !== 'ArrowDown' && evento.key !== 'ArrowUp') return;
@@ -275,7 +275,7 @@ export function Travessia({ estado, focado, onFocar }: TravessiaProps): JSX.Elem
         <li key={id}>
           <button
             type="button"
-            className="trilho-travessia-item"
+            className="cbleague-travessia-item"
             data-focado={id === focado ? 'sim' : 'nao'}
             tabIndex={id === focado || (focado === undefined && id === ids[0]) ? 0 : -1}
             onFocus={() => onFocar(id)}

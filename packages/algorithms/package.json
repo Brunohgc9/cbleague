@@ -1,7 +1,7 @@
 {
-  "name": "@trilho/algorithms",
+  "name": "@cbleague/algorithms",
   "version": "0.1.0",
-  "description": "Catálogo de algoritmos instrumentados do Trilho.",
+  "description": "Catálogo de algoritmos instrumentados do CBLeague.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,5 +13,5 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json"
   },
-  "dependencies": { "@trilho/core": "0.1.0" }
+  "dependencies": { "@cbleague/core": "0.1.0" }
 }

@@ -6,11 +6,11 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>false</ImplicitUsings>
-    <RootNamespace>Trilho.Sample</RootNamespace>
+    <RootNamespace>CBLeague.Sample</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Trilho.Tracing\Trilho.Tracing.csproj" />
+    <ProjectReference Include="..\CBLeague.Tracing\CBLeague.Tracing.csproj" />
   </ItemGroup>
 
 </Project>

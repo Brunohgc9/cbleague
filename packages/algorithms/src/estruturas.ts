@@ -7,7 +7,7 @@
  * `mark` que o bubble sort. Se um deles tivesse exigido código novo no
  * desenho, o vocabulário estaria errado.
  */
-import { Tracer } from '@trilho/core';
+import { Tracer } from '@cbleague/core';
 import type { Algoritmo } from './tipos.js';
 
 // ── árvore binária de busca ────────────────────────────────────────────────

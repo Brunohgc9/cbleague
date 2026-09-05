@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import type { PerfilDeJogador } from '@trilho/compete';
+import type { PerfilDeJogador } from '@cbleague/compete';
 
 import { Aprender } from './Aprender.js';
 import { Competicao } from './competicao/Competicao.js';
@@ -25,7 +25,7 @@ import {
   type Acessos,
 } from './conta/armazenamento.js';
 
-import '@trilho/react/trilho.css';
+import '@cbleague/react/cbleague.css';
 import './app.css';
 import './competicao/competicao.css';
 import './competicao/codigo.css';
@@ -83,7 +83,7 @@ export function App(): JSX.Element {
     <div className="pagina">
       <header className="cabecalho">
         <h1 className="marca">
-          Trilho<span className="marca-traco" aria-hidden="true" />
+          CBLeague<span className="marca-traco" aria-hidden="true" />
         </h1>
 
         <nav className="navegacao" aria-label="áreas">

@@ -1,23 +1,23 @@
 {
-  "name": "@trilho/react",
+  "name": "@cbleague/react",
   "version": "0.1.0",
-  "description": "Componentes React do Trilho: player, palco SVG, painéis e acessibilidade.",
+  "description": "Componentes React do CBLeague: player, palco SVG, painéis e acessibilidade.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./trilho.css": "./src/trilho.css"
+    "./cbleague.css": "./src/cbleague.css"
   },
-  "files": ["dist", "src/trilho.css"],
+  "files": ["dist", "src/cbleague.css"],
   "sideEffects": ["*.css"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
-  "dependencies": { "@trilho/core": "0.1.0" },
+  "dependencies": { "@cbleague/core": "0.1.0" },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

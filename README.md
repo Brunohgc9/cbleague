@@ -1,4 +1,4 @@
-# Trilho
+# CBLeague
 
 **Uma biblioteca React que desenha a execução de um algoritmo.**
 O código pode estar em C#, C, C++, Java, Go, Rust, Python ou JavaScript — o
@@ -6,13 +6,13 @@ desenho é o mesmo, porque o que a biblioteca consome não é código: é um
 **trace**.
 
 ```tsx
-import { TrilhoPlayer } from '@trilho/react';
-import '@trilho/react/trilho.css';
+import { CBLeaguePlayer } from '@cbleague/react';
+import '@cbleague/react/cbleague.css';
 
-<TrilhoPlayer trace={ndjsonQueVeioDoSeuBackend} />
+<CBLeaguePlayer trace={ndjsonQueVeioDoSeuBackend} />
 ```
 
-**No ar:** https://trilho-qmg7wgs5n-brunohgc9s-projects.vercel.app
+**No ar:** https://cbleague-qmg7wgs5n-brunohgc9s-projects.vercel.app
 
 ---
 
@@ -24,7 +24,7 @@ Parece uma limitação e é exatamente o contrário. Um visualizador que executa
 precisa de um interpretador **por linguagem** — é o motivo de todo visualizador
 de algoritmo do mercado suportar uma ou duas linguagens e parar por aí.
 
-Trilho inverte: quem executa é a linguagem, na máquina onde ela já roda. O
+CBLeague inverte: quem executa é a linguagem, na máquina onde ela já roda. O
 programa emite eventos semânticos (`comparou`, `trocou`, `chamou`, `retornou`) e
 a biblioteca desenha. Um emissor novo cabe em ~200 linhas — e é a mesma API em
 todas elas.
@@ -66,7 +66,7 @@ A demo abre em `http://localhost:5183` com duas áreas:
 Para regerar os traces de outras linguagens:
 
 ```bash
-dotnet run --project emitters/dotnet/Trilho.Sample
+dotnet run --project emitters/dotnet/CBLeague.Sample
 ```
 
 ```bash
@@ -107,7 +107,7 @@ A pesquisa de ensino de programação é consistente num ponto: as ferramentas
 existentes mostram a **ida** da recursão (a pilha crescendo) e escondem a
 **volta** (o valor subindo). É na volta que a pessoa se perde.
 
-Dos mesmos dois eventos — `push` e `pop` — Trilho desenha **três vistas ao mesmo
+Dos mesmos dois eventos — `push` e `pop` — CBLeague desenha **três vistas ao mesmo
 tempo**:
 
 1. a **pilha viva**, só com os frames abertos;
@@ -234,10 +234,10 @@ Nada disso é segurança, e o código não finge que é: quando houver servidor
 autoritativo, a conta local vira credencial de verdade e o aviso sai da tela.
 ## 8. Emitir um trace da sua linguagem
 
-### C# — `Trilho.Tracing` (netstandard2.0, zero dependências)
+### C# — `CBLeague.Tracing` (netstandard2.0, zero dependências)
 
 ```csharp
-using var t = TrilhoTrace.ToFile("bubble.ndjson", "bubble-sort", "Bubble sort", FONTE);
+using var t = CBLeagueTrace.ToFile("bubble.ndjson", "bubble-sort", "Bubble sort", FONTE);
 var a = t.Array("a", valores, "a");
 
 for (var j = 0; j < a.Length - 1; j++)
@@ -250,17 +250,17 @@ for (var j = 0; j < a.Length - 1; j++)
 }
 ```
 
-### C e C++ — `trilho.h` (cabeçalho único)
+### C e C++ — `cbleague.h` (cabeçalho único)
 
 ```c
-#define TRILHO_IMPL
-#include "trilho.h"
+#define CBLEAGUE_IMPL
+#include "cbleague.h"
 
-trilho_abrir_arquivo("qs.ndjson", "quicksort", "Quicksort", "c", FONTE);
-trilho_array("a", a, n, "a");
-int frame = trilho_chamar("quicksort", "[0,6]");
-int c = trilho_comparar("a", j, hi, a[j], pivo);
-trilho_retornar(frame, p);
+cbleague_abrir_arquivo("qs.ndjson", "quicksort", "Quicksort", "c", FONTE);
+cbleague_array("a", a, n, "a");
+int frame = cbleague_chamar("quicksort", "[0,6]");
+int c = cbleague_comparar("a", j, hi, a[j], pivo);
+cbleague_retornar(frame, p);
 ```
 
 ### TypeScript — direto no browser
@@ -283,7 +283,7 @@ Três caminhos, do mais simples ao mais integrado:
 |---|---|---|
 | **Arquivo** | o programa grava `.ndjson`, o front lê | aula, exercício, material didático |
 | **Endpoint** | a API roda o código do aluno e devolve o trace no corpo da resposta | juiz online, correção automática |
-| **Streaming** | `TrilhoTrace.ToWriter(Response.BodyWriter…)` sobre SSE ou SignalR | execução longa, acompanhamento ao vivo |
+| **Streaming** | `CBLeagueTrace.ToWriter(Response.BodyWriter…)` sobre SSE ou SignalR | execução longa, acompanhamento ao vivo |
 
 O trace é NDJSON: o emissor escreve **em fluxo**, sem guardar nada em memória, e
 um processo morto no meio deixa um trace parcial que continua desenhável. Trace
@@ -292,13 +292,13 @@ parcial é caso de uso, não erro.
 ## 10. Estrutura do repositório
 
 ```
-packages/core/         @trilho/core — protocolo, timeline, layouts, springs (TS puro)
-packages/react/        @trilho/react — player, palco SVG, painéis, acessibilidade
-packages/tokens/       @trilho/tokens — a única fonte de cor, forma, grade e movimento
+packages/core/         @cbleague/core — protocolo, timeline, layouts, springs (TS puro)
+packages/react/        @cbleague/react — player, palco SVG, painéis, acessibilidade
+packages/tokens/       @cbleague/tokens — a única fonte de cor, forma, grade e movimento
 packages/algorithms/   catálogo instrumentado: 9 algoritmos, 0 linhas de render
-packages/compete/      @trilho/compete — ranks, Glicko-2, bots, eventos, modalidades
-emitters/dotnet/       Trilho.Tracing (biblioteca) + Trilho.Sample (exemplos)
-emitters/c/            trilho.h + exemplo.c
+packages/compete/      @cbleague/compete — ranks, Glicko-2, bots, eventos, modalidades
+emitters/dotnet/       CBLeague.Tracing (biblioteca) + CBLeague.Sample (exemplos)
+emitters/c/            cbleague.h + exemplo.c
 apps/demo/             a vitrine
 PROTOCOL.md            o contrato de eventos
 ```
@@ -320,9 +320,9 @@ Escrito aqui de propósito, para não parecer que existe:
 
 | O quê | Onde |
 |---|---|
-| Aplicação | https://trilho-qmg7wgs5n-brunohgc9s-projects.vercel.app |
-| Código | https://github.com/Brunohgc9/trilho (privado) |
-| Projeto Vercel | `trilho`, em `brunohgc9s-projects` |
+| Aplicação | https://cbleague-qmg7wgs5n-brunohgc9s-projects.vercel.app |
+| Código | https://github.com/Brunohgc9/cbleague (privado) |
+| Projeto Vercel | `cbleague`, em `brunohgc9s-projects` |
 
 O build de produção sai em **105 KB gzip** na rota principal, com o renderer SVG
 em pedaço separado, carregado sob demanda.
@@ -334,7 +334,7 @@ npx vercel deploy --prod
 ```
 
 Para que todo `git push` publique sozinho, falta um passo manual: conectar o
-repositório em **Vercel → projeto trilho → Settings → Git**. A conexão automática
+repositório em **Vercel → projeto cbleague → Settings → Git**. A conexão automática
 não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
 repositório privado.
 

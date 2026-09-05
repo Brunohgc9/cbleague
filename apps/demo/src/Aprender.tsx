@@ -11,11 +11,11 @@
  */
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { CATALOGO, type Algoritmo } from '@trilho/algorithms';
-import { parseTrace, type Trace } from '@trilho/core';
-import { TrilhoPlayer } from '@trilho/react';
+import { CATALOGO, type Algoritmo } from '@cbleague/algorithms';
+import { parseTrace, type Trace } from '@cbleague/core';
+import { CBLeaguePlayer } from '@cbleague/react';
 
-import '@trilho/react/trilho.css';
+import '@cbleague/react/cbleague.css';
 
 type Fonte =
   | { readonly tipo: 'catalogo'; readonly algoritmo: Algoritmo }
@@ -204,7 +204,7 @@ export function Aprender(): JSX.Element {
       )}
 
       <main>
-        <TrilhoPlayer
+        <CBLeaguePlayer
           key={fonte.tipo === 'arquivo' ? fonte.nome : fonte.algoritmo.id}
           trace={trace}
           tema={tema}

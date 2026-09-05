@@ -11,7 +11,7 @@
  * custom property (`--tr-*`), então trocar o tema — ou encaixar a biblioteca no
  * design system de outra empresa — não passa por recompilar nada.
  */
-import type { SceneEdge, SceneGraph, SceneMarker, SceneNode, VisualRole } from '@trilho/core';
+import type { SceneEdge, SceneGraph, SceneMarker, SceneNode, VisualRole } from '@cbleague/core';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -64,10 +64,10 @@ export class RendererSvg {
 
   constructor(private readonly svg: SVGSVGElement) {
     svg.append(this.criarDefs());
-    this.camadaDeBandas = criar('g', { class: 'trilho-camada-bandas' });
-    this.camadaDeArestas = criar('g', { class: 'trilho-camada-arestas' });
-    this.camadaDeNos = criar('g', { class: 'trilho-camada-nos' });
-    this.camadaDeMarcas = criar('g', { class: 'trilho-camada-marcas' });
+    this.camadaDeBandas = criar('g', { class: 'cbleague-camada-bandas' });
+    this.camadaDeArestas = criar('g', { class: 'cbleague-camada-arestas' });
+    this.camadaDeNos = criar('g', { class: 'cbleague-camada-nos' });
+    this.camadaDeMarcas = criar('g', { class: 'cbleague-camada-marcas' });
     svg.append(this.camadaDeBandas, this.camadaDeArestas, this.camadaDeNos, this.camadaDeMarcas);
   }
 
@@ -75,7 +75,7 @@ export class RendererSvg {
     const defs = criar('defs');
 
     const seta = criar('marker', {
-      id: 'trilho-seta',
+      id: 'cbleague-seta',
       viewBox: '0 0 10 10',
       refX: 9,
       refY: 5,
@@ -87,7 +87,7 @@ export class RendererSvg {
 
     // Hachura diagonal para erro: a segunda pista, além da cor.
     const hachura = criar('pattern', {
-      id: 'trilho-hachura',
+      id: 'cbleague-hachura',
       width: 6,
       height: 6,
       patternUnits: 'userSpaceOnUse',
@@ -123,17 +123,17 @@ export class RendererSvg {
       let g = this.bandas.get(banda.id);
 
       if (g === undefined) {
-        g = criar('g', { class: 'trilho-banda' });
-        const rotulo = criar('text', { class: 'trilho-banda-rotulo', x: 4, y: 0 });
+        g = criar('g', { class: 'cbleague-banda' });
+        const rotulo = criar('text', { class: 'cbleague-banda-rotulo', x: 4, y: 0 });
         rotulo.textContent = banda.label;
-        const regua = criar('line', { class: 'trilho-banda-regua', x1: 0, y1: 0, x2: 0, y2: 0 });
+        const regua = criar('line', { class: 'cbleague-banda-regua', x1: 0, y1: 0, x2: 0, y2: 0 });
         g.append(regua, rotulo);
         this.camadaDeBandas.append(g);
         this.bandas.set(banda.id, g);
       }
 
-      const rotulo = g.querySelector('.trilho-banda-rotulo');
-      const regua = g.querySelector('.trilho-banda-regua');
+      const rotulo = g.querySelector('.cbleague-banda-rotulo');
+      const regua = g.querySelector('.cbleague-banda-regua');
       if (rotulo !== null) definir(rotulo, { x: 2, y: banda.y + 10 });
       if (regua !== null) {
         definir(regua, { x1: 0, y1: banda.y - 4, x2: cena.width, y2: banda.y - 4 });
@@ -174,25 +174,25 @@ export class RendererSvg {
   }
 
   private criarNo(no: SceneNode): Desenhado {
-    const g = criar('g', { class: 'trilho-no', 'data-id': no.id, 'data-forma': no.shape });
+    const g = criar('g', { class: 'cbleague-no', 'data-id': no.id, 'data-forma': no.shape });
 
     const corpo =
       no.shape === 'circle'
-        ? criar('circle', { class: 'trilho-no-corpo' })
-        : criar('rect', { class: 'trilho-no-corpo', rx: 4 });
+        ? criar('circle', { class: 'cbleague-no-corpo' })
+        : criar('rect', { class: 'cbleague-no-corpo', rx: 4 });
 
-    const valor = criar('text', { class: 'trilho-no-valor', 'text-anchor': 'middle' });
+    const valor = criar('text', { class: 'cbleague-no-valor', 'text-anchor': 'middle' });
 
     // O índice fica FORA do bloco, na trilha. Índice dentro da mesma caixa que
     // o valor é o erro nº 1 de quem está aprendendo — e um layout que junta os
     // dois ensina esse erro.
     const slot =
       no.slot !== undefined
-        ? criar('text', { class: 'trilho-no-slot', 'text-anchor': 'middle' })
+        ? criar('text', { class: 'cbleague-no-slot', 'text-anchor': 'middle' })
         : null;
 
     // Selo de "concluído": a segunda pista do verde, para quem não vê verde.
-    const selo = criar('path', { class: 'trilho-no-selo', d: 'M0 0 l4 4 l7 -8' });
+    const selo = criar('path', { class: 'cbleague-no-selo', d: 'M0 0 l4 4 l7 -8' });
 
     g.append(corpo, valor, selo);
     if (slot !== null) g.append(slot);
@@ -249,9 +249,9 @@ export class RendererSvg {
       let g = this.arestas.get(aresta.id);
 
       if (g === undefined) {
-        g = criar('g', { class: 'trilho-aresta' });
-        g.append(criar('path', { class: 'trilho-aresta-linha' }));
-        const rotulo = criar('text', { class: 'trilho-aresta-rotulo', 'text-anchor': 'middle' });
+        g = criar('g', { class: 'cbleague-aresta' });
+        g.append(criar('path', { class: 'cbleague-aresta-linha' }));
+        const rotulo = criar('text', { class: 'cbleague-aresta-rotulo', 'text-anchor': 'middle' });
         g.append(rotulo);
         this.camadaDeArestas.append(g);
         this.arestas.set(aresta.id, g);
@@ -271,7 +271,7 @@ export class RendererSvg {
   private atualizarAresta(g: SVGGElement, aresta: SceneEdge): void {
     definir(g, { 'data-papel': aresta.role, 'data-tipo': aresta.kind });
 
-    const linha = g.querySelector('.trilho-aresta-linha');
+    const linha = g.querySelector('.cbleague-aresta-linha');
     if (linha !== null) {
       // Curva suave para ligação e chamada; reta para grafo, onde a curva
       // atrapalharia a leitura de quem se conecta com quem.
@@ -285,11 +285,11 @@ export class RendererSvg {
             } ${aresta.y2 - dy * 0.5}, ${aresta.x2} ${aresta.y2}`;
 
       definir(linha, { d });
-      if (aresta.directed === true) linha.setAttribute('marker-end', 'url(#trilho-seta)');
+      if (aresta.directed === true) linha.setAttribute('marker-end', 'url(#cbleague-seta)');
       else linha.removeAttribute('marker-end');
     }
 
-    const rotulo = g.querySelector('.trilho-aresta-rotulo');
+    const rotulo = g.querySelector('.cbleague-aresta-rotulo');
     if (rotulo !== null) {
       const texto = aresta.label ?? '';
       if (rotulo.textContent !== texto) rotulo.textContent = texto;
@@ -330,15 +330,15 @@ export class RendererSvg {
   }
 
   private criarMarca(marca: SceneMarker): SVGGElement {
-    const g = criar('g', { class: 'trilho-marca' });
+    const g = criar('g', { class: 'cbleague-marca' });
 
     if (marca.kind === 'pointer') {
       // Seta com nome, presa embaixo do elemento: o ponteiro é um objeto na
       // cena, não um texto solto na lateral.
-      g.append(criar('path', { class: 'trilho-marca-seta', d: 'M0 -9 l-5 8 l10 0 z' }));
+      g.append(criar('path', { class: 'cbleague-marca-seta', d: 'M0 -9 l-5 8 l10 0 z' }));
     }
 
-    const texto = criar('text', { class: 'trilho-marca-texto', 'text-anchor': 'middle', y: 12 });
+    const texto = criar('text', { class: 'cbleague-marca-texto', 'text-anchor': 'middle', y: 12 });
     texto.textContent = marca.text;
     g.append(texto);
     return g;

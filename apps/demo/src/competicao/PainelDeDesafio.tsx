@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { assistente, type DesafioDeCodigo, type ResultadoDaSubmissao, type RevisaoDeCodigo } from '@trilho/compete';
+import { assistente, type DesafioDeCodigo, type ResultadoDaSubmissao, type RevisaoDeCodigo } from '@cbleague/compete';
 
 import { EditorDeCodigo } from './EditorDeCodigo.js';
 import { executar, type ResultadoDaExecucao } from './executor.js';

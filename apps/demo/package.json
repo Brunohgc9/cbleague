@@ -1,5 +1,5 @@
 {
-  "name": "@trilho/demo",
+  "name": "@cbleague/demo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,13 +10,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@trilho/algorithms": "0.1.0",
-    "@trilho/core": "0.1.0",
-    "@trilho/react": "0.1.0",
+    "@cbleague/algorithms": "0.1.0",
+    "@cbleague/core": "0.1.0",
+    "@cbleague/react": "0.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@trilho/tokens": "0.1.0",
-    "@trilho/compete": "0.1.0"
+    "@cbleague/tokens": "0.1.0",
+    "@cbleague/compete": "0.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

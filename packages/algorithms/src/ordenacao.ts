@@ -11,7 +11,7 @@
  *   (ninguém tem base ainda) nem numa repetição (a quinta comparação idêntica
  *   não ensina nada).
  */
-import { Tracer } from '@trilho/core';
+import { Tracer } from '@cbleague/core';
 import type { Algoritmo } from './tipos.js';
 
 const FONTE_BUBBLE = `

@@ -4,10 +4,10 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace Trilho.Tracing
+namespace CBLeague.Tracing
 {
     /// <summary>
-    /// Emissor de trace do Trilho para .NET.
+    /// Emissor de trace do CBLeague para .NET.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -27,7 +27,7 @@ namespace Trilho.Tracing
     /// troca é ele. Assim o desenho nunca contradiz o estado do programa.
     /// </para>
     /// </remarks>
-    public sealed class TrilhoTrace : IDisposable
+    public sealed class CBLeagueTrace : IDisposable
     {
         private readonly TextWriter _saida;
         private readonly bool _fecharSaida;
@@ -39,7 +39,7 @@ namespace Trilho.Tracing
         /// <summary>Teto de eventos. Estourou, entra um <c>fault</c> e a gravação para.</summary>
         public int MaxEventos { get; set; } = 200_000;
 
-        private TrilhoTrace(TextWriter saida, bool fecharSaida, string algo, string? title, string? lang, string? source)
+        private CBLeagueTrace(TextWriter saida, bool fecharSaida, string algo, string? title, string? lang, string? source)
         {
             _saida = saida;
             _fecharSaida = fecharSaida;
@@ -54,19 +54,19 @@ namespace Trilho.Tracing
         }
 
         /// <summary>Grava num arquivo <c>.ndjson</c>.</summary>
-        public static TrilhoTrace ToFile(string caminho, string algo, string? title = null, string? source = null, string lang = "csharp")
+        public static CBLeagueTrace ToFile(string caminho, string algo, string? title = null, string? source = null, string lang = "csharp")
         {
             var writer = new StreamWriter(caminho, false, new UTF8Encoding(false));
-            return new TrilhoTrace(writer, true, algo, title, lang, source);
+            return new CBLeagueTrace(writer, true, algo, title, lang, source);
         }
 
         /// <summary>Grava na saída padrão — o caminho para juiz online e container.</summary>
-        public static TrilhoTrace ToConsole(string algo, string? title = null, string? source = null, string lang = "csharp")
-            => new TrilhoTrace(Console.Out, false, algo, title, lang, source);
+        public static CBLeagueTrace ToConsole(string algo, string? title = null, string? source = null, string lang = "csharp")
+            => new CBLeagueTrace(Console.Out, false, algo, title, lang, source);
 
         /// <summary>Grava em memória, para teste.</summary>
-        public static TrilhoTrace ToWriter(TextWriter writer, string algo, string? title = null, string? source = null, string lang = "csharp")
-            => new TrilhoTrace(writer, false, algo, title, lang, source);
+        public static CBLeagueTrace ToWriter(TextWriter writer, string algo, string? title = null, string? source = null, string lang = "csharp")
+            => new CBLeagueTrace(writer, false, algo, title, lang, source);
 
         // ── escrita crua ───────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ namespace Trilho.Tracing
                 _estourou = true;
                 _saida.WriteLine("{\"e\":\"fault\",\"kind\":\"step-budget\",\"msg\":" +
                     Texto($"a execução passou de {MaxEventos} eventos — laço infinito provável") + "}");
-                throw new TrilhoBudgetException(MaxEventos);
+                throw new CBLeagueBudgetException(MaxEventos);
             }
 
             _eventos++;
@@ -176,7 +176,7 @@ namespace Trilho.Tracing
         /// }
         /// </code>
         /// </example>
-        public TrilhoFrame Call(string fn, params object[] args)
+        public CBLeagueFrame Call(string fn, params object[] args)
         {
             var id = "f" + _proximoFrame++.ToString(CultureInfo.InvariantCulture);
             var json = new StringBuilder("{\"e\":\"push\",\"frame\":").Append(Texto(id))
@@ -186,7 +186,7 @@ namespace Trilho.Tracing
             Emitir(json.Append('}').ToString());
 
             _pilha.Push(id);
-            return new TrilhoFrame(this, id);
+            return new CBLeagueFrame(this, id);
         }
 
         internal void Pop(string frame, object? valor)
@@ -239,14 +239,14 @@ namespace Trilho.Tracing
         // ── açúcar ─────────────────────────────────────────────────────────
 
         /// <summary>Cria um array observável: ler, escrever, comparar e trocar já emitem.</summary>
-        public TrilhoArray Array(string id, int[] valores, string? label = null)
+        public CBLeagueArray Array(string id, int[] valores, string? label = null)
         {
             Group(id, "array", label ?? id);
             for (var i = 0; i < valores.Length; i++)
             {
                 Node(id + "/" + i.ToString(CultureInfo.InvariantCulture), id, i.ToString(CultureInfo.InvariantCulture), valores[i]);
             }
-            return new TrilhoArray(this, id, valores);
+            return new CBLeagueArray(this, id, valores);
         }
 
         public void Dispose()
@@ -327,14 +327,14 @@ namespace Trilho.Tracing
     /// quando o método sai por exceção, o que mantém a árvore de recursão
     /// coerente mesmo num programa que quebrou no meio.
     /// </summary>
-    public sealed class TrilhoFrame : IDisposable
+    public sealed class CBLeagueFrame : IDisposable
     {
-        private readonly TrilhoTrace _trace;
+        private readonly CBLeagueTrace _trace;
         private readonly string _id;
         private object? _valor;
         private bool _fechado;
 
-        internal TrilhoFrame(TrilhoTrace trace, string id)
+        internal CBLeagueFrame(CBLeagueTrace trace, string id)
         {
             _trace = trace;
             _id = id;
@@ -362,13 +362,13 @@ namespace Trilho.Tracing
     /// parecido com o código do livro: <c>a[i]</c> vira <c>a.Get(i)</c>,
     /// <c>a[i] &gt; a[j]</c> vira <c>a.Compare(i, j) &gt; 0</c>.
     /// </summary>
-    public sealed class TrilhoArray
+    public sealed class CBLeagueArray
     {
-        private readonly TrilhoTrace _trace;
+        private readonly CBLeagueTrace _trace;
         private readonly string _id;
         private readonly int[] _valores;
 
-        internal TrilhoArray(TrilhoTrace trace, string id, int[] valores)
+        internal CBLeagueArray(CBLeagueTrace trace, string id, int[] valores)
         {
             _trace = trace;
             _id = id;
@@ -428,9 +428,9 @@ namespace Trilho.Tracing
         public void Point(string nome, int? indice) => _trace.Point(nome, indice.HasValue ? Cell(indice.Value) : null);
     }
 
-    public sealed class TrilhoBudgetException : Exception
+    public sealed class CBLeagueBudgetException : Exception
     {
-        public TrilhoBudgetException(int maxEventos)
+        public CBLeagueBudgetException(int maxEventos)
             : base($"orçamento de {maxEventos} eventos estourado") { }
     }
 }

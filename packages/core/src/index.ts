@@ -1,5 +1,5 @@
 /**
- * @trilho/core — o motor.
+ * @cbleague/core — o motor.
  *
  * TypeScript puro: não conhece React, não conhece DOM, não conhece backend.
  * Roda em Node, em Web Worker e no browser. É de propósito: o mesmo motor

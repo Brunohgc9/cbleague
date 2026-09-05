@@ -10,7 +10,7 @@
  * de ser slide e vira fato verificável no CI.
  *
  * Regerar os arquivos:
- *   dotnet run --project emitters/dotnet/Trilho.Sample
+ *   dotnet run --project emitters/dotnet/CBLeague.Sample
  *   cd emitters/c && gcc -std=c99 -o exemplo exemplo.c && ./exemplo
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';

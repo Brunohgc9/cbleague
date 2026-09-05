@@ -18,7 +18,7 @@ import {
   type Partida,
   type ResultadoDaSubmissao,
   type ResultadoFinal,
-} from '@trilho/compete';
+} from '@cbleague/compete';
 
 import { CartaoDeCompetidor, FaixaDeEvento, Registro, Torre, formatarTempo } from './pecas.js';
 import { PainelDeProblema } from './Problema.js';

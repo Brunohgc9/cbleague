@@ -18,15 +18,15 @@
  * Quando existir backend, troque `CONTADOR_REMOTO` por um endpoint próprio e o
  * resto continua igual.
  */
-import { lerConta, serializarConta, type ContaGuardada } from '@trilho/compete';
-import type { PerfilDeJogador } from '@trilho/compete';
+import { lerConta, serializarConta, type ContaGuardada } from '@cbleague/compete';
+import type { PerfilDeJogador } from '@cbleague/compete';
 
-const CHAVE_DA_CONTA = 'trilho:conta:v1';
-const CHAVE_DO_CONTADOR = 'trilho:acessos:v1';
-const CHAVE_DA_SESSAO = 'trilho:visitou:v1';
+const CHAVE_DA_CONTA = 'cbleague:conta:v1';
+const CHAVE_DO_CONTADOR = 'cbleague:acessos:v1';
+const CHAVE_DA_SESSAO = 'cbleague:visitou:v1';
 
 /** Contador público, sem cadastro e sem chave. Namespace/chave nossos. */
-const CONTADOR_REMOTO = 'https://abacus.jasoncameron.dev/hit/trilho-aed/acessos';
+const CONTADOR_REMOTO = 'https://abacus.jasoncameron.dev/hit/cbleague-aed/acessos';
 
 function armazenamento(): Storage | null {
   try {

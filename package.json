@@ -1,5 +1,5 @@
 {
-  "name": "trilho",
+  "name": "cbleague",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.11.0" },
@@ -8,7 +8,7 @@
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
-    "dev": "npm run dev --workspace @trilho/demo"
+    "dev": "npm run dev --workspace @cbleague/demo"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

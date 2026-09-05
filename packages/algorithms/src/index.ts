@@ -1,5 +1,5 @@
 /**
- * @trilho/algorithms — o catálogo.
+ * @cbleague/algorithms — o catálogo.
  *
  * Cada algoritmo custou ~60 linhas e **zero** linhas de renderização. Esse é o
  * número que decide se um catálogo cresce ou trava no décimo item.

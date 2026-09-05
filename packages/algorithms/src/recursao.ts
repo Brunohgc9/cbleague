@@ -14,7 +14,7 @@
  * Nada disso exigiu código de visualização: são `push` e `pop` com o valor de
  * retorno. Qualquer linguagem que emita esses dois eventos ganha as três vistas.
  */
-import { Tracer } from '@trilho/core';
+import { Tracer } from '@cbleague/core';
 import type { Algoritmo } from './tipos.js';
 
 const FONTE_SUBSETS = `

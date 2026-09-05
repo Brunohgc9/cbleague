@@ -12,7 +12,7 @@
  */
 import { useState } from 'react';
 import type { JSX } from 'react';
-import type { Problema, ResultadoDaSubmissao } from '@trilho/compete';
+import type { Problema, ResultadoDaSubmissao } from '@cbleague/compete';
 
 export interface PainelDeProblemaProps {
   readonly problema: Problema | null;

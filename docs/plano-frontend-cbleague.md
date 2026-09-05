@@ -67,7 +67,7 @@ Medido em `apps/demo/src` (1.527 linhas de CSS):
 | poluição | **40** `border: 2px solid` + **29** `box-shadow` | *tudo* é cartão com borda grossa e sombra sólida: nada tem hierarquia, tudo grita igual |
 | genérico | **6** acentos competindo (âmbar, magenta, ciano, verde, roxo, laranja) usados **decorativamente** | a cor deixou de significar estado e virou enfeite — some a leitura semântica |
 | escuro demais | corpo de texto em `#9a9aab` sobre `#1f1f2a` | o texto principal é **cinza**, não claro. A tela inteira lê como apagada |
-| deriva | **22** hexadecimais soltos no app, com `@trilho/tokens` existindo | os tokens não são usados; trocar tema é impossível |
+| deriva | **22** hexadecimais soltos no app, com `@cbleague/tokens` existindo | os tokens não são usados; trocar tema é impossível |
 | sem âncora | nenhuma moldura persistente | cada tela inventa o próprio layout; o olho se reancora a cada navegação |
 
 ---
@@ -105,12 +105,12 @@ Transversal: **paleta de comandos** (`:` ou `Ctrl+K`) e **atalhos de teclado** e
 ## Fase 1 — Renomear para Code Behind League
 
 **Implementar**
-- `@trilho/*` → `@cbleague/*` nos 5 pacotes, imports, aliases de Vite/Vitest/tsconfig.
-- Prefixo de CSS `--tr-` → `--cb-`; classe raiz `.trilho` → `.cbleague`.
+- `@cbleague/*` → `@cbleague/*` nos 5 pacotes, imports, aliases de Vite/Vitest/tsconfig.
+- Prefixo de CSS `--tr-` → `--cb-`; classe raiz `.cbleague` → `.cbleague`.
 - `<title>`, README, PROTOCOL, `package.json` raiz, `vercel.json`.
 
 **Verificação**
-- `grep -ri "trilho" --include="*.ts*" --include="*.json" --include="*.css" | wc -l` → **0** fora de `docs/historico/`.
+- `grep -ri "cbleague" --include="*.ts*" --include="*.json" --include="*.css" | wc -l` → **0** fora de `docs/historico/`.
 - `npm test` → 129 verdes · `npm run build` → limpo.
 
 **Anti-padrão:** renomear a pasta do repositório no meio do caminho (quebra o remote e o link da Vercel). Pasta fica; nome do produto muda.
@@ -196,7 +196,7 @@ Cada tela entrega: layout na grade de 8px, estados vazio/carregando/erro/parcial
 
 ## Decisões que preciso de você antes da Fase 1
 
-1. **Escopo do rename** — só o nome visível, ou também os pacotes `@trilho/*` → `@cbleague/*`? (o segundo toca todos os imports do repositório)
+1. **Escopo do rename** — só o nome visível, ou também os pacotes `@cbleague/*` → `@cbleague/*`? (o segundo toca todos os imports do repositório)
 2. **Tema padrão** — `storm` (escuro, porém o mais claro dos escuros) ou `day` (claro de verdade, melhor para projetor em sala)?
 3. **Figma** — autorizo criar o arquivo do design system na sua conta (`Bruno's team`)? Isso **escreve** na sua conta: cria um arquivo novo com variáveis e componentes.
 4. **Idioma** — a UI segue toda em pt-BR, certo? (o código já é em português)

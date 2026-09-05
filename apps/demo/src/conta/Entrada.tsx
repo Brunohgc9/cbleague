@@ -11,7 +11,7 @@
  */
 import { useState } from 'react';
 import type { JSX } from 'react';
-import { NOME_MAXIMO, criarConta, validarNome, type PerfilDeJogador } from '@trilho/compete';
+import { NOME_MAXIMO, criarConta, validarNome, type PerfilDeJogador } from '@cbleague/compete';
 
 import type { Acessos } from './armazenamento.js';
 
@@ -38,7 +38,7 @@ export function Entrada({ acessos, onEntrar, onVisitar }: EntradaProps): JSX.Ele
     <div className="entrada">
       <div className="entrada-caixa">
         <h1 className="marca">
-          Trilho<span className="marca-traco" aria-hidden="true" />
+          CBLeague<span className="marca-traco" aria-hidden="true" />
         </h1>
 
         <p className="entrada-texto">

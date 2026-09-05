@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "trilho-demo",
+      "name": "cbleague-demo",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace", "@trilho/demo"],
+      "runtimeArgs": ["run", "dev", "--workspace", "@cbleague/demo"],
       "port": 5183
     }
   ]

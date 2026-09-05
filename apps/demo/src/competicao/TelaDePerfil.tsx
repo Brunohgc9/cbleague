@@ -20,7 +20,7 @@ import {
   quantosTem,
   type Modo,
   type PerfilDeJogador,
-} from '@trilho/compete';
+} from '@cbleague/compete';
 
 import { Avatar, RankBadge } from './pecas.js';
 

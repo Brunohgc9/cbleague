@@ -1,5 +1,5 @@
 /**
- * @trilho/compete — o módulo de competição.
+ * @cbleague/compete — o módulo de competição.
  *
  * Motor puro: ranks, rating Glicko-2, bots, pareamento, eventos aleatórios e
  * as três modalidades. Nenhuma linha de React aqui — a mesma partida roda no

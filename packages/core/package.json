@@ -1,5 +1,5 @@
 {
-  "name": "@trilho/core",
+  "name": "@cbleague/core",
   "version": "0.1.0",
   "description": "Motor de visualização de algoritmos: protocolo de trace, timeline, layouts e springs. TypeScript puro.",
   "license": "MIT",

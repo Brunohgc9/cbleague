@@ -27,7 +27,7 @@ import {
   layoutDaCena,
   type SceneGraph,
   type Timeline,
-} from '@trilho/core';
+} from '@cbleague/core';
 
 export interface PalcoProps {
   readonly timeline: Timeline;
@@ -129,10 +129,10 @@ export function Palco({ timeline, menosMovimento, focado, onCena }: PalcoProps):
   }, [timeline, menosMovimento]);
 
   return (
-    <div className="trilho-palco" ref={container}>
+    <div className="cbleague-palco" ref={container}>
       <svg
         ref={svgRef}
-        className="trilho-svg"
+        className="cbleague-svg"
         role="img"
         aria-label="visualização da estrutura de dados"
         data-focado={focado ?? ''}

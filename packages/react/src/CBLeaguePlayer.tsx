@@ -1,5 +1,5 @@
 /**
- * `<TrilhoPlayer>` — a superfície pública da biblioteca.
+ * `<CBLeaguePlayer>` — a superfície pública da biblioteca.
  *
  * Recebe um trace (objeto ou NDJSON cru, venha ele de onde vier: C#, C, Java,
  * do próprio browser) e devolve a aula inteira: animação, código sincronizado,
@@ -17,7 +17,7 @@ import {
   parseTrace,
   type RespostaDaPredicao,
   type Trace,
-} from '@trilho/core';
+} from '@cbleague/core';
 
 import { Palco } from './Palco.js';
 import {
@@ -31,7 +31,7 @@ import {
   Travessia,
 } from './paineis.js';
 
-export interface TrilhoPlayerProps {
+export interface CBLeaguePlayerProps {
   /** O trace: objeto já lido, ou o NDJSON como veio do emissor. */
   readonly trace: Trace | string;
   /** Sobrescreve o código exibido. Por padrão vem do cabeçalho do trace. */
@@ -68,7 +68,7 @@ function usarTimeline(timeline: Timeline): string {
   );
 }
 
-export function TrilhoPlayer({
+export function CBLeaguePlayer({
   trace,
   fonte,
   titulo,
@@ -77,7 +77,7 @@ export function TrilhoPlayer({
   autoPlay = false,
   onPasso,
   onPredicao,
-}: TrilhoPlayerProps): JSX.Element {
+}: CBLeaguePlayerProps): JSX.Element {
   const lido = useMemo(() => (typeof trace === 'string' ? parseTrace(trace) : trace), [trace]);
   const timeline = useMemo(() => new Timeline(lido), [lido]);
   const menosMovimento = usarPreferenciaDeMovimento();
@@ -115,9 +115,9 @@ export function TrilhoPlayer({
     if (caixa === null || caminho === null) return;
 
     const desenhar = (): void => {
-      const linha = caixa.querySelector('.trilho-codigo-linha[data-ativa="sim"]');
+      const linha = caixa.querySelector('.cbleague-codigo-linha[data-ativa="sim"]');
       const alvo = estado.focus.ids[0];
-      const no = alvo === undefined ? null : caixa.querySelector(`.trilho-no[data-id="${CSS.escape(alvo)}"]`);
+      const no = alvo === undefined ? null : caixa.querySelector(`.cbleague-no[data-id="${CSS.escape(alvo)}"]`);
 
       if (linha === null || no === null) {
         caminho.setAttribute('d', '');
@@ -156,45 +156,45 @@ export function TrilhoPlayer({
   return (
     <div
       ref={raiz}
-      className="trilho"
-      data-trilho-theme={tema === 'auto' ? undefined : tema}
+      className="cbleague"
+      data-cbleague-theme={tema === 'auto' ? undefined : tema}
       data-travado={timeline.blockedByPrediction ? 'sim' : 'nao'}
     >
-      <header className="trilho-cabecalho">
-        <h2 className="trilho-titulo">{titulo ?? lido.header.title ?? lido.header.algo}</h2>
-        <div className="trilho-etiquetas">
+      <header className="cbleague-cabecalho">
+        <h2 className="cbleague-titulo">{titulo ?? lido.header.title ?? lido.header.algo}</h2>
+        <div className="cbleague-etiquetas">
           {lido.header.lang !== undefined && (
-            <span className="trilho-etiqueta" title="linguagem que produziu este trace">
+            <span className="cbleague-etiqueta" title="linguagem que produziu este trace">
               {lido.header.lang}
             </span>
           )}
-          <span className="trilho-etiqueta">{lido.events.length} eventos</span>
+          <span className="cbleague-etiqueta">{lido.events.length} eventos</span>
         </div>
       </header>
 
-      <div className="trilho-corpo">
-        <div className="trilho-coluna-palco">
+      <div className="cbleague-corpo">
+        <div className="cbleague-coluna-palco">
           <Palco timeline={timeline} menosMovimento={menosMovimento} focado={focado} />
         </div>
 
         {codigo !== '' && (
-          <div className="trilho-coluna-codigo">
+          <div className="cbleague-coluna-codigo">
             <PainelDeCodigo fonte={codigo} linhaAtiva={estado.line} />
           </div>
         )}
 
-        <svg className="trilho-conector" aria-hidden="true">
-          <path ref={conector} className="trilho-conector-linha" />
+        <svg className="cbleague-conector" aria-hidden="true">
+          <path ref={conector} className="cbleague-conector-linha" />
         </svg>
       </div>
 
-      <div className="trilho-rodape">
-        <div className="trilho-rodape-texto">
+      <div className="cbleague-rodape">
+        <div className="cbleague-rodape-texto">
           <Invariante invariante={estado.invariant} />
           {nivelDeNarracao > 0 && <Narracao texto={estado.narration.get(nivelDeNarracao)} />}
           {estado.fault !== undefined && (
-            <p className="trilho-falha" role="alert">
-              <span className="trilho-falha-etiqueta">{estado.fault.kind}</span>
+            <p className="cbleague-falha" role="alert">
+              <span className="cbleague-falha-etiqueta">{estado.fault.kind}</span>
               {estado.fault.msg}
             </p>
           )}
@@ -210,7 +210,7 @@ export function TrilhoPlayer({
 
       <Anunciador texto={descreverPasso(estado, timeline.evento)} />
 
-      <details className="trilho-detalhes">
+      <details className="cbleague-detalhes">
         <summary>ver como lista (navegável por teclado)</summary>
         <Travessia estado={estado} focado={focado} onFocar={setFocado} />
       </details>

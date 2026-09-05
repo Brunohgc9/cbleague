@@ -12,9 +12,9 @@
     <ImplicitUsings>false</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <PackageId>Trilho.Tracing</PackageId>
+    <PackageId>CBLeague.Tracing</PackageId>
     <Version>0.1.0</Version>
-    <Description>Emite traces do Trilho a partir de código C#. Zero dependências.</Description>
+    <Description>Emite traces do CBLeague a partir de código C#. Zero dependências.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 

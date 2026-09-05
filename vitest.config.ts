@@ -7,9 +7,9 @@ export default defineConfig({
   resolve: {
     alias: {
       // Os testes rodam contra o código-fonte; o build é verificado à parte.
-      '@trilho/core': src('./packages/core/src/index.ts'),
-      '@trilho/algorithms': src('./packages/algorithms/src/index.ts'),
-      '@trilho/compete': src('./packages/compete/src/index.ts'),
+      '@cbleague/core': src('./packages/core/src/index.ts'),
+      '@cbleague/algorithms': src('./packages/algorithms/src/index.ts'),
+      '@cbleague/compete': src('./packages/compete/src/index.ts'),
     },
   },
   test: {

@@ -1,4 +1,4 @@
-import type { Json, Trace } from '@trilho/core';
+import type { Json, Trace } from '@cbleague/core';
 
 /**
  * Um algoritmo do catálogo.

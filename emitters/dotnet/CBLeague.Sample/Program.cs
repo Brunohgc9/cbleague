@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Trilho.Tracing;
+using CBLeague.Tracing;
 
 /// <summary>
 /// Três algoritmos em C# puro, instrumentados, gerando traces que o player
 /// React desenha sem saber que vieram do .NET.
 ///
-/// Rode com: <c>dotnet run --project emitters/dotnet/Trilho.Sample</c>
+/// Rode com: <c>dotnet run --project emitters/dotnet/CBLeague.Sample</c>
 /// e arraste os .ndjson gerados para a demo.
 /// </summary>
 internal static class Program
@@ -45,7 +45,7 @@ void Backtrack(int[] nums, int inicio, List<int> atual, IList<IList<int>> saida)
     {
         int[] nums = { 1, 2, 3 };
 
-        using var t = TrilhoTrace.ToFile(caminho, "lc78-subsets-csharp", "78. Subsets (C#)", FonteSubsets);
+        using var t = CBLeagueTrace.ToFile(caminho, "lc78-subsets-csharp", "78. Subsets (C#)", FonteSubsets);
         var a = t.Array("nums", nums, "nums");
         t.Group("atual", "stack", "atual (o caminho)");
         t.Group("saida", "array", "resultado");
@@ -133,7 +133,7 @@ void Backtrack(int[] nums, int inicio, List<int> atual, IList<IList<int>> saida)
     {
         int[] valores = { 5, 2, 9, 1, 7, 3 };
 
-        using var t = TrilhoTrace.ToFile(caminho, "bubble-sort-csharp", "Bubble sort (C#)", FonteBubble);
+        using var t = CBLeagueTrace.ToFile(caminho, "bubble-sort-csharp", "Bubble sort (C#)", FonteBubble);
         var a = t.Array("a", valores, "a");
 
         t.Say("Cada passada empurra o maior valor restante para o fim.", 2);
@@ -209,7 +209,7 @@ void Backtrack(int[] nums, int inicio, List<int> atual, IList<IList<int>> saida)
     {
         int[] valores = { 50, 30, 70, 20, 40, 60, 80, 35 };
 
-        using var t = TrilhoTrace.ToFile(caminho, "bst-insert-csharp", "Inserção em BST (C#)", FonteBst);
+        using var t = CBLeagueTrace.ToFile(caminho, "bst-insert-csharp", "Inserção em BST (C#)", FonteBst);
         t.Group("arvore", "tree", "árvore");
 
         No? raiz = null;

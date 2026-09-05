@@ -25,7 +25,7 @@ import {
   type Modo,
   type PerfilDeJogador,
   type ResultadoFinal,
-} from '@trilho/compete';
+} from '@cbleague/compete';
 
 import { Avatar, Medalhas, RankBadge } from './pecas.js';
 import { TelaDePerfil } from './TelaDePerfil.js';

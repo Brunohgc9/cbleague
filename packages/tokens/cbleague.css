@@ -1,5 +1,5 @@
 /**
- * Trilho — tokens.
+ * CBLeague — tokens.
  *
  * Tudo aqui é `--tr-*` de propósito: a biblioteca entra numa aplicação que já
  * tem CSS (ASP.NET, Next, Vue, um MVC de 2014) e não pode brigar por nome de
@@ -19,7 +19,7 @@
  * ou rótulo. Daltonismo não é caso de borda em software educacional.
  */
 
-.trilho {
+.cbleague {
   /* Base — a mesa de trabalho. Nunca preto puro, nunca cinza de SaaS. */
   --tr-ink: #16161d;
   --tr-panel: #1f1f2a;
@@ -78,7 +78,7 @@
 }
 
 /* Tema claro: papel técnico, não "modo claro genérico". */
-.trilho[data-trilho-theme='light'] {
+.cbleague[data-cbleague-theme='light'] {
   --tr-ink: #f2efe6;
   --tr-panel: #e6e2d6;
   --tr-panel-2: #dcd7c8;
@@ -104,7 +104,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-  .trilho:not([data-trilho-theme='dark']) {
+  .cbleague:not([data-cbleague-theme='dark']) {
     --tr-ink: #f2efe6;
     --tr-panel: #e6e2d6;
     --tr-panel-2: #dcd7c8;
@@ -128,7 +128,7 @@
 
 /* Quem pede menos movimento recebe menos movimento — e a mesma informação. */
 @media (prefers-reduced-motion: reduce) {
-  .trilho {
+  .cbleague {
     --tr-step: 100ms;
     --tr-quick: 60ms;
   }

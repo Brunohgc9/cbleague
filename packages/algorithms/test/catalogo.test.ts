@@ -8,7 +8,7 @@ import {
   writeTrace,
   descreverPasso,
   type SceneNode,
-} from '@trilho/core';
+} from '@cbleague/core';
 
 import { CATALOGO } from '../src/index.js';
 import { bubbleSort, insertionSort } from '../src/ordenacao.js';

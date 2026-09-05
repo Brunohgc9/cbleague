@@ -1,5 +1,5 @@
 /* A moldura da vitrine. O player traz o próprio estilo; aqui é só a página. */
-@import '@trilho/tokens/trilho.css';
+@import '@cbleague/tokens/cbleague.css';
 
 :root {
   color-scheme: dark;
@@ -46,7 +46,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* O traço da marca é literalmente um trilho: dois pontos e a linha entre eles. */
+/* O traço da marca é literalmente um cbleague: dois pontos e a linha entre eles. */
 .marca-traco {
   inline-size: 72px;
   block-size: 10px;

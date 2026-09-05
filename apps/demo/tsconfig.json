@@ -9,10 +9,10 @@
     "types": ["react", "react-dom", "vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@trilho/core": ["../../packages/core/src/index.ts"],
-      "@trilho/react": ["../../packages/react/src/index.ts"],
-      "@trilho/algorithms": ["../../packages/algorithms/src/index.ts"],
-      "@trilho/compete": ["../../packages/compete/src/index.ts"]
+      "@cbleague/core": ["../../packages/core/src/index.ts"],
+      "@cbleague/react": ["../../packages/react/src/index.ts"],
+      "@cbleague/algorithms": ["../../packages/algorithms/src/index.ts"],
+      "@cbleague/compete": ["../../packages/compete/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
