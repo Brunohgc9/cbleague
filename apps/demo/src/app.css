@@ -106,7 +106,7 @@
   outline: none;
 }
 
-.aprender .entrada input {
+.barra .entrada input {
   inline-size: min(420px, 70vw);
 }
 
@@ -119,13 +119,16 @@
 
 /* ── Catálogo ─────────────────────────────────────────────────────────────── */
 
+/**
+ * O fio entre os itens vem do outline de cada um, não de um fundo atrás da
+ * grade: fundo atrás pintava também a célula vazia da última fila, e sobrava
+ * um retângulo sem conteúdo com cara de painel quebrado.
+ */
 .catalogo,
 .poliglota-itens {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: var(--tr-border);
-  background: var(--tr-fio);
-  border: var(--tr-border) solid var(--tr-fio);
 }
 
 .poliglota-itens {
@@ -133,10 +136,12 @@
 }
 
 /**
- * O item não é cartão: é linha de lista densa, como no `lazy.nvim`. O fio de
- * 1px entre eles vem do fundo da grade, então nunca há borda dupla.
+ * O item não é cartão: é linha de lista densa, como no `lazy.nvim`. Os
+ * outlines de itens vizinhos se sobrepõem no vão de 1px, então nunca há
+ * borda dupla.
  */
 .item {
+  outline: var(--tr-border) solid var(--tr-fio);
   display: flex;
   flex-direction: column;
   gap: var(--tr-s1);

@@ -200,3 +200,52 @@ Cada tela entrega: layout na grade de 8px, estados vazio/carregando/erro/parcial
 2. **Tema padrão** — `storm` (escuro, porém o mais claro dos escuros) ou `day` (claro de verdade, melhor para projetor em sala)?
 3. **Figma** — autorizo criar o arquivo do design system na sua conta (`Bruno's team`)? Isso **escreve** na sua conta: cria um arquivo novo com variáveis e componentes.
 4. **Idioma** — a UI segue toda em pt-BR, certo? (o código já é em português)
+
+---
+
+## Estado — o que saiu do plano e virou código
+
+| Fase | Estado |
+|---|---|
+| 0 — Descoberta | **feita.** Resultado em [`docs/estetica-lazyvim.md`](./estetica-lazyvim.md) |
+| 1 — Rename para CBLeague | **feita.** `@trilho/*` → `@cbleague/*` em todo o repositório |
+| 2 — Design system | **feita.** Tokens tokyonight storm + `@cbleague/pixel` + arquivo no Figma |
+| 3 — A moldura | **feita.** Bufferline, statusline, flutuante, linha de comando, which-key |
+| 4 — Telas sobre a moldura | **parcial.** Entrada, início, catálogo, visualizador e lobby prontos |
+| 5 — Pixel art | **parcial.** Logo, 9 escudos, blocos de torre, herói, ícones e cenário |
+| 6 — Verificação final | pendente: `axe-core`, responsivo 360–2560, orçamento de bundle |
+
+### O que a Fase 0 dizia e a implementação confirmou
+
+O diagnóstico numérico (22 hexes, 29 sombras, 40 bordas de 2px, corpo de texto
+em cinza) apontava para uma causa só: **a moldura era colorida e o conteúdo era
+cinza.** Inverter isso foi de fato a maior mudança, e ela custou pouco código —
+o passe de `scripts/destokenizar.mjs` resolveu 233 cores de uma vez, e o resto
+foi mover a cor da borda dos cartões para dentro deles.
+
+### O que a Fase 0 não previu
+
+Três colisões de nome de classe, todas encontradas só ao rodar:
+
+- `.aba` — a aba da bufferline contra a aba de seção da competição;
+- `.entrada` — a **tela** de login contra o **campo** de dados do visualizador,
+  que herdou um `min-block-size: 100dvh` e virou um campo de 746px de altura;
+- o escopo `.cbleague` dos tokens, que a aplicação nunca aplicou na raiz — é a
+  razão de os 22 hexes existirem: sem os tokens em escopo, não havia como usá-los.
+
+A lição para as próximas fases: **CSS global de aplicação e CSS de biblioteca
+precisam de prefixos diferentes.** A biblioteca já tem o dela (`cbleague-`); a
+aplicação não tem nenhum.
+
+### Dívida conhecida
+
+1. **As rampas de sprite não acompanham o tema `day`.** Elas são derivadas do
+   `storm` e ficam legíveis no claro, mas não são recalculadas. Resolver é rodar
+   `scripts/rampas.mjs` com o fundo e o texto do `day` e publicar um segundo
+   bloco de variáveis.
+2. **Emoji ainda aparece como ícone** nas medalhas e nas bandeiras de país da
+   lista de competidores. Bandeira é dado; medalha devia ser sprite.
+3. **O Figma tem um modo só.** O plano Starter limita a coleção a um modo, então
+   `night`, `moon` e `day` existem no CSS mas não no arquivo de design.
+4. **Telas de partida, perfil e ranking** receberam a conversão mecânica para
+   tokens, mas não a revisão de composição que a entrada e o início receberam.

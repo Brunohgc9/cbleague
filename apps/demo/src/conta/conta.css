@@ -6,7 +6,10 @@
  * cartão, nenhuma sombra — o que centraliza é o espaço.
  */
 
-.entrada {
+/* `.entrada` ja e o campo de dados do visualizador. Esta e a **tela**, e o
+   nome precisa dizer isso — a regra de 100dvh daqui estava esticando aquele
+   campo para a altura inteira da janela. */
+.tela-entrada {
   min-block-size: 100dvh;
   display: grid;
   place-items: center;

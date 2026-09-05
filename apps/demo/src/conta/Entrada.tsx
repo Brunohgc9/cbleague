@@ -37,7 +37,7 @@ export function Entrada({ acessos, onEntrar, onVisitar }: EntradaProps): JSX.Ele
   };
 
   return (
-    <div className="entrada">
+    <div className="tela-entrada">
       <div className="entrada-caixa">
         <h1 className="entrada-logo">
           <Sprite desenho={LOGO} escala={5} rotulo="Code Behind League" />
