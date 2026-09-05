@@ -1,0 +1,113 @@
+/**
+ * A tela inicial — o which-key.
+ *
+ * Fundo chapado, um fio sob o logo, três colunas. Sem cartão, sem sombra, sem
+ * canto arredondado: a separação é espaço, e só.
+ */
+
+.inicio {
+  max-inline-size: 940px;
+  margin-inline: auto;
+  padding: var(--tr-s6) var(--tr-s4) var(--tr-s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s5);
+}
+
+.inicio-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tr-s3);
+  padding-block-end: var(--tr-s4);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.inicio-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tr-s2);
+}
+
+.inicio-legenda {
+  margin: 0;
+  font-size: var(--tr-t-xs);
+  text-align: center;
+}
+
+.inicio-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--tr-s5) var(--tr-s4);
+}
+
+.inicio-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
+
+/* O `+` do grupo, em magenta — a convenção do which-key. */
+.inicio-grupo-nome {
+  margin: 0;
+  color: var(--tr-pivot);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.inicio-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.inicio-acao {
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: 2ch 2ch 2ch 1fr;
+  align-items: center;
+  gap: var(--tr-s2);
+  min-block-size: var(--tr-linha-lista);
+  padding-inline: var(--tr-s1);
+  border: 0;
+  border-radius: var(--tr-radius);
+  background: transparent;
+  color: var(--tr-chalk);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--tr-quick) linear;
+}
+
+.inicio-acao:hover {
+  background: var(--tr-panel-2);
+}
+
+.inicio-tecla {
+  color: var(--tr-fio-vivo);
+}
+
+.inicio-seta {
+  color: var(--tr-graphite);
+}
+
+.inicio-icone {
+  color: var(--tr-idle);
+}
+
+.inicio-icone[data-papel='read'] { color: var(--tr-read); }
+.inicio-icone[data-papel='compare'] { color: var(--tr-compare); }
+.inicio-icone[data-papel='swap'] { color: var(--tr-swap); }
+.inicio-icone[data-papel='sorted'] { color: var(--tr-sorted); }
+.inicio-icone[data-papel='visited'] { color: var(--tr-visited); }
+.inicio-icone[data-papel='write'] { color: var(--tr-write); }
+
+.inicio-rodape {
+  padding-block-start: var(--tr-s4);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  font-size: var(--tr-t-xs);
+  text-align: center;
+}

@@ -1,126 +1,177 @@
 /**
- * Tela de entrada e barra de sessão.
+ * A entrada e os botões.
  *
- * A entrada é uma caixa só, centralizada, com uma pergunta. Tudo o que não for
- * "como você quer ser chamado" está subordinado a isso — inclusive o contador,
- * que fica embaixo, pequeno, como prova social e não como enfeite.
+ * A tela de abertura é o dashboard do LazyVim antes de qualquer buffer: fundo
+ * chapado, logo em pixel, um fio, e o mínimo de pergunta possível. Nenhum
+ * cartão, nenhuma sombra — o que centraliza é o espaço.
  */
 
 .entrada {
+  min-block-size: 100dvh;
   display: grid;
   place-items: center;
-  min-block-size: 100vh;
-  padding: 24px 16px;
+  padding: var(--tr-s4);
+  background: var(--tr-ink);
 }
 
 .entrada-caixa {
-  inline-size: min(520px, 100%);
+  inline-size: min(100%, 560px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 32px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
-  background: #1f1f2a;
-  box-shadow: 10px 10px 0 rgb(0 0 0 / 45%);
+  gap: var(--tr-s3);
+}
+
+.entrada-logo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--tr-s2);
+  margin: 0 0 var(--tr-s2);
 }
 
 .entrada-texto {
-  margin: 0;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 18px;
-  line-height: 1.55;
-  color: #9a9aab;
+  margin: 0 0 var(--tr-s3);
+  padding-block-end: var(--tr-s4);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--tr-graphite-light);
 }
 
-.entrada-form { display: flex; flex-direction: column; gap: 12px; }
+.entrada-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
 
-.entrada-campo { display: flex; flex-direction: column; gap: 6px; }
-
-.entrada-campo span {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b6b7b;
+.entrada-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  color: var(--tr-graphite);
 }
 
 .entrada-campo input {
-  padding: 14px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
-  background: #16161d;
-  color: #f4f1ea;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 18px;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-md);
+  font-style: normal;
 }
 
 .entrada-campo input:focus {
-  outline: 2px solid #4cc9f0;
-  outline-offset: 2px;
-  border-color: #4cc9f0;
+  border-color: var(--tr-fio-vivo);
+  outline: none;
+}
+
+.entrada-campo input::placeholder {
+  color: var(--tr-idle);
 }
 
 .entrada-erro {
   margin: 0;
-  color: #ff4d6d;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  padding-inline-start: var(--tr-s2);
+  border-inline-start: 2px solid var(--tr-error);
+  font-size: var(--tr-t-sm);
+  color: var(--tr-chalk);
 }
 
 .entrada-aviso {
   margin: 0;
-  padding-block-start: 8px;
-  border-block-start: 1px solid #262633;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 14px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
   line-height: 1.5;
-  color: #6b6b7b;
+  color: var(--tr-graphite);
 }
 
-.entrada-aviso strong { color: #9a9aab; }
+.entrada-aviso strong {
+  color: var(--tr-graphite-light);
+}
 
 .entrada-acessos {
   margin: 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  color: #6b6b7b;
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  color: var(--tr-graphite);
 }
 
-.entrada-acessos strong { color: #ffd60a; font-size: 15px; }
+.entrada-acessos strong {
+  color: var(--tr-chalk);
+  font-weight: 400;
+}
 
-/* ── barra de sessão no cabeçalho ─────────────────────────────────────────── */
+/* ── Botões ───────────────────────────────────────────────────────────────── */
+
+/**
+ * Um botão de terminal é um retângulo de fio. A ação principal se distingue
+ * pela **cor do fio e do texto**, não por preenchimento — encher de cor é o
+ * que faz o botão parecer um banner de SaaS.
+ */
+.botao {
+  padding: var(--tr-s2) var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: transparent;
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  cursor: pointer;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear,
+    border-color var(--tr-quick) linear;
+}
+
+.botao:hover {
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+}
+
+.botao-grande {
+  border-color: var(--tr-fio-vivo);
+  color: var(--tr-fio-vivo);
+}
+
+.botao-grande:hover {
+  background: var(--tr-fio-vivo);
+  color: var(--tr-ink);
+}
+
+.botao-discreto {
+  border-color: transparent;
+  color: var(--tr-graphite);
+}
+
+.botao-discreto:hover {
+  border-color: var(--tr-fio);
+}
+
+/* ── Sessão (herdado; a statusline assumiu o papel) ───────────────────────── */
 
 .sessao {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
   align-items: center;
+  gap: var(--tr-s3);
 }
 
 .sessao-acessos,
 .sessao-conta {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 12px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
+  align-items: baseline;
+  gap: var(--tr-s1);
 }
 
-.sessao-conta { align-items: flex-start; }
-
 .sessao-numero {
-  font-family: 'JetBrains Mono', monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: 18px;
-  color: #ffd60a;
+  color: var(--tr-chalk);
 }
 
 .sessao-rotulo {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6b6b7b;
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  color: var(--tr-graphite);
 }
-
-.sessao-conta .botao { margin-block-start: 4px; }

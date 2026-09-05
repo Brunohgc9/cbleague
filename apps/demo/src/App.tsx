@@ -1,21 +1,29 @@
 /**
- * A casca do produto: entrada, duas áreas, uma navegação.
+ * A aplicação, dentro da casca do LazyVim.
  *
- * **Aprender** e **Competir** não são telas parecidas por acaso — são o mesmo
+ * Três áreas — início, aprender, competir — e a mesma moldura em volta das
+ * três. A bufferline diz onde você está e qual tecla leva a cada lugar; a
+ * statusline diz em que modo a sessão está e o que ela sabe sobre você.
+ *
+ * **Aprender** e **competir** não são telas parecidas por acaso: são o mesmo
  * produto em dois momentos. Quem aprende vê a máquina executando devagar; quem
- * compete usa o que aprendeu contra o relógio e contra alguém. A navegação
- * deixa isso explícito no topo, sempre visível, porque o caminho de volta para
- * o estudo precisa estar a um clique de qualquer derrota.
+ * compete usa o que aprendeu contra o relógio e contra alguém. O caminho de
+ * volta para o estudo está a uma tecla de qualquer derrota.
  *
- * A conta é local e a tela diz isso. O contador de acessos fica no cabeçalho,
- * com a origem rotulada — número sem procedência não serve para decidir nada.
+ * A conta é local e a statusline diz isso. O contador de acessos mostra a
+ * origem — número sem procedência não serve para decidir nada.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import type { PerfilDeJogador } from '@cbleague/compete';
 
 import { Aprender } from './Aprender.js';
 import { Competicao } from './competicao/Competicao.js';
+import { Casca, type Aba, type BlocoDeStatus, type Modo } from './casca/Casca.js';
+import { Flutuante } from './casca/Flutuante.js';
+import { Inicio } from './casca/Inicio.js';
+import { LinhaDeComando, type Comando } from './casca/LinhaDeComando.js';
+import { GRUPOS, destinoDe, useAtalhos, type Destino } from './casca/atalhos.js';
 import { Entrada } from './conta/Entrada.js';
 import {
   carregarConta,
@@ -26,6 +34,8 @@ import {
 } from './conta/armazenamento.js';
 
 import '@cbleague/react/cbleague.css';
+import './casca/casca.css';
+import './casca/inicio.css';
 import './app.css';
 import './competicao/competicao.css';
 import './competicao/codigo.css';
@@ -33,19 +43,24 @@ import './competicao/perfil.css';
 import './competicao/ia.css';
 import './conta/conta.css';
 
-type Area = 'aprender' | 'competir';
-
-const AREAS: readonly { id: Area; nome: string; dica: string }[] = [
-  { id: 'aprender', nome: 'aprender', dica: 'ver a máquina executando o algoritmo' },
-  { id: 'competir', nome: 'competir', dica: 'duelo, maratona e Trick Towers com rank' },
+const ABAS: readonly Aba[] = [
+  { id: 'inicio', rotulo: 'início', tecla: '⌂' },
+  { id: 'aprender', rotulo: 'aprender', tecla: 'a' },
+  { id: 'competir', rotulo: 'competir', tecla: 'd' },
 ];
 
+const TEMAS = ['storm', 'night', 'moon', 'day'];
+
+type Sobreposicao = 'nenhuma' | 'comando' | 'ajuda';
+
 export function App(): JSX.Element {
-  const [area, setArea] = useState<Area>('aprender');
+  const [area, setArea] = useState<Destino>('inicio');
   const [conta, setConta] = useState<PerfilDeJogador | null>(null);
   const [visitante, setVisitante] = useState(false);
   const [acessos, setAcessos] = useState<Acessos | null>(null);
   const [partidas, setPartidas] = useState(0);
+  const [tema, setTema] = useState('storm');
+  const [sobre, setSobre] = useState<Sobreposicao>('nenhuma');
 
   useEffect(() => {
     const guardada = carregarConta();
@@ -65,6 +80,45 @@ export function App(): JSX.Element {
     salvarConta(perfil, total);
   };
 
+  const irPara = useCallback((destino: Destino) => setArea(destino), []);
+  const voltar = useCallback(() => setArea('inicio'), []);
+
+  useAtalhos({
+    onDestino: irPara,
+    onComando: () => setSobre('comando'),
+    onAjuda: () => setSobre('ajuda'),
+    onVoltar: voltar,
+    ativo: sobre === 'nenhuma' && (conta !== null || visitante),
+  });
+
+  const comandos: readonly Comando[] = useMemo(
+    () => [
+      { nome: 'inicio', descricao: 'volta para a tela inicial', executar: () => setArea('inicio') },
+      { nome: 'aprender', descricao: 'catálogo e visualizador', executar: () => setArea('aprender') },
+      { nome: 'duelo', descricao: 'competição contra alguém', executar: () => setArea('competir') },
+      { nome: 'ranking', descricao: 'a tabela e os perfis', executar: () => setArea('competir') },
+      { nome: 'perfil', descricao: 'o seu perfil e conquistas', executar: () => setArea('competir') },
+      {
+        // Tema desconhecido volta para `storm` em vez de sumir com a tela:
+        // comando digitado errado não pode deixar o produto sem cor nenhuma.
+        nome: 'tema',
+        descricao: 'storm · night · moon · day',
+        executar: (arg: string) => setTema(TEMAS.includes(arg) ? arg : 'storm'),
+      },
+      {
+        nome: 'sair',
+        descricao: 'esquece a conta local',
+        executar: () => {
+          esquecerConta();
+          setConta(null);
+          setPartidas(0);
+          setVisitante(false);
+        },
+      },
+    ],
+    [],
+  );
+
   if (conta === null && !visitante) {
     return (
       <Entrada
@@ -72,95 +126,79 @@ export function App(): JSX.Element {
         onEntrar={(perfil) => {
           setConta(perfil);
           salvarConta(perfil, 0);
-          setArea('competir');
+          setArea('inicio');
         }}
         onVisitar={() => setVisitante(true)}
       />
     );
   }
 
+  const nome = conta?.nome ?? 'visitante';
+  const modo: Modo = area === 'competir' ? 'partida' : 'aprendendo';
+
+  const esquerda: readonly BlocoDeStatus[] = [
+    { rotulo: 'conta', valor: `${nome} · local` },
+    { rotulo: 'partidas', valor: String(partidas) },
+  ];
+
+  const direita: readonly BlocoDeStatus[] =
+    acessos === null
+      ? []
+      : [
+          {
+            rotulo: acessos.origem === 'global' ? 'acessos' : 'acessos (local)',
+            valor: acessos.total.toLocaleString('pt-BR'),
+          },
+        ];
+
   return (
-    <div className="pagina">
-      <header className="cabecalho">
-        <h1 className="marca">
-          CBLeague<span className="marca-traco" aria-hidden="true" />
-        </h1>
-
-        <nav className="navegacao" aria-label="áreas">
-          {AREAS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="navegacao-item"
-              data-ativa={area === item.id ? 'sim' : 'nao'}
-              aria-current={area === item.id ? 'page' : undefined}
-              onClick={() => setArea(item.id)}
-            >
-              <span className="navegacao-nome">{item.nome}</span>
-              <span className="navegacao-dica">{item.dica}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sessao">
-          {acessos !== null && (
-            <span
-              className="sessao-acessos"
-              title={
-                acessos.origem === 'global'
-                  ? 'total de acessos ao site'
-                  : 'contador global fora do ar — mostrando seus acessos neste navegador'
-              }
-            >
-              <span className="sessao-numero">{acessos.total.toLocaleString('pt-BR')}</span>
-              <span className="sessao-rotulo">
-                {acessos.origem === 'global' ? 'acessos' : 'acessos (local)'}
-              </span>
-            </span>
-          )}
-
-          {conta !== null ? (
-            <span className="sessao-conta">
-              <span className="sessao-numero">{conta.nome}</span>
-              <span className="sessao-rotulo">
-                {partidas} partida{partidas === 1 ? '' : 's'} · conta local
-              </span>
-              <button
-                type="button"
-                className="botao botao-discreto"
-                onClick={() => {
-                  esquecerConta();
-                  setConta(null);
-                  setPartidas(0);
-                  setVisitante(false);
-                }}
-              >
-                sair
-              </button>
-            </span>
-          ) : (
-            <button
-              type="button"
-              className="botao botao-discreto"
-              onClick={() => setVisitante(false)}
-            >
-              criar conta
-            </button>
-          )}
-        </div>
-      </header>
-
-      <main>
-        {area === 'aprender' ? (
-          <Aprender />
-        ) : (
+    <>
+      <Casca
+        tema={tema}
+        abas={ABAS}
+        ativa={area}
+        onTrocar={(id) => setArea(id as Destino)}
+        modo={modo}
+        blocos={esquerda}
+        direita={direita}
+      >
+        {area === 'inicio' && (
+          <Inicio
+            grupos={GRUPOS}
+            legenda={`sessão de ${nome} — conta local, sem senha e sem e-mail`}
+            onAcao={(tecla) => {
+              const destino = destinoDe(tecla);
+              if (destino !== undefined) setArea(destino);
+            }}
+          />
+        )}
+        {area === 'aprender' && <Aprender />}
+        {area === 'competir' && (
           <Competicao
             key={conta?.id ?? 'visitante'}
             {...(conta !== null ? { conta } : {})}
             onPerfilMudou={gravar}
           />
         )}
-      </main>
-    </div>
+      </Casca>
+
+      {sobre === 'comando' && (
+        <LinhaDeComando comandos={comandos} onFechar={() => setSobre('nenhuma')} />
+      )}
+
+      {sobre === 'ajuda' && (
+        <Flutuante titulo="ATALHOS" onFechar={() => setSobre('nenhuma')}>
+          <Inicio
+            grupos={GRUPOS}
+            legenda="a mesma tabela que monta a tela inicial — não existe uma segunda lista"
+            onAcao={(tecla) => {
+              const destino = destinoDe(tecla);
+              if (destino !== undefined) setArea(destino);
+              setSobre('nenhuma');
+            }}
+          />
+        </Flutuante>
+      )}
+    </>
   );
 }

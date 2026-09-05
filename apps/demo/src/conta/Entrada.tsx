@@ -13,6 +13,8 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 import { NOME_MAXIMO, criarConta, validarNome, type PerfilDeJogador } from '@cbleague/compete';
 
+import { Sprite, SpriteAnimado, CURSOR, LOGO } from '@cbleague/pixel';
+
 import type { Acessos } from './armazenamento.js';
 
 export interface EntradaProps {
@@ -37,8 +39,9 @@ export function Entrada({ acessos, onEntrar, onVisitar }: EntradaProps): JSX.Ele
   return (
     <div className="entrada">
       <div className="entrada-caixa">
-        <h1 className="marca">
-          CBLeague<span className="marca-traco" aria-hidden="true" />
+        <h1 className="entrada-logo">
+          <Sprite desenho={LOGO} escala={5} rotulo="Code Behind League" />
+          <SpriteAnimado animado={CURSOR} escala={5} />
         </h1>
 
         <p className="entrada-texto">

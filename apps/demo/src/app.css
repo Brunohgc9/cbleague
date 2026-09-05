@@ -1,225 +1,228 @@
-/* A moldura da vitrine. O player traz o próprio estilo; aqui é só a página. */
+/**
+ * A área **aprender**, dentro da casca.
+ *
+ * Este arquivo já foi a folha de estilo da página inteira, com 22 hexes soltos,
+ * bordas de 2px e sombra de offset em tudo. A casca assumiu a moldura; aqui
+ * sobrou só o que é conteúdo do catálogo e do visualizador — e nada mais
+ * escreve cor, raio ou duração fora de um token.
+ *
+ * O que mudou de verdade não foi a paleta, foi a **hierarquia**: a moldura era
+ * colorida e o texto era cinza; agora a moldura é calada e o texto é o `fg`.
+ * Cor aqui significa alguma coisa — âmbar é a seleção, ciano é a linguagem.
+ */
 @import '@cbleague/tokens/cbleague.css';
 
-:root {
-  color-scheme: dark;
-}
-
-body {
-  margin: 0;
-  background: #0f0f14;
-  color: #f4f1ea;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-}
-
-.pagina {
+.aprender {
   max-inline-size: 1400px;
   margin-inline: auto;
-  padding: 24px 16px 64px;
+  padding: var(--tr-s4) var(--tr-s3) var(--tr-s6);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--tr-s4);
 }
 
-.pagina[data-tema='light'] {
-  background: #f2efe6;
-  color: #16161d;
-}
+/* ── Cabeçalho da área ────────────────────────────────────────────────────── */
 
 .topo {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: var(--tr-s4);
   align-items: flex-start;
   justify-content: space-between;
-  padding-block-end: 16px;
-  border-block-end: 2px solid #6b6b7b;
+  padding-block-end: var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.aprender .topo {
+  padding-block-end: 0;
+  border-block-end: none;
 }
 
 .marca {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tr-s2);
   margin: 0;
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--tr-t-lg);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
-/* O traço da marca é literalmente um cbleague: dois pontos e a linha entre eles. */
 .marca-traco {
-  inline-size: 72px;
-  block-size: 10px;
-  border-block: 2px solid #ffd60a;
+  inline-size: 48px;
+  block-size: 8px;
+  border-block: var(--tr-border) solid var(--tr-compare);
 }
 
+/**
+ * A prosa é o único lugar com serifada. Parágrafo longo em monoespaçada
+ * castiga a leitura, e este texto existe para ser lido de verdade.
+ */
 .subtitulo {
-  margin: 8px 0 0;
+  margin: var(--tr-s2) 0 0;
   max-inline-size: 62ch;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 18px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
   line-height: 1.55;
-  color: #9a9aab;
+  color: var(--tr-graphite-light);
 }
 
-.pagina[data-tema='light'] .subtitulo { color: #4a4a54; }
+/* ── Controles ────────────────────────────────────────────────────────────── */
 
-.ajustes { display: flex; gap: 16px; }
+.ajustes,
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s3);
+  align-items: flex-start;
+}
 
 .ajustes label,
 .barra label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--tr-s1);
+  font-size: var(--tr-t-xs);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #9a9aab;
+  color: var(--tr-graphite);
+  font-style: italic;
 }
 
 .ajustes select,
 .barra input {
-  padding: 8px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
-  background: #1f1f2a;
-  color: #f4f1ea;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  text-transform: none;
+  padding: var(--tr-s1) var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  font-style: normal;
 }
 
-.pagina[data-tema='light'] :is(.ajustes select, .barra input) {
-  background: #e6e2d6;
-  color: #16161d;
+.ajustes select:focus,
+.barra input:focus {
+  border-color: var(--tr-fio-vivo);
+  outline: none;
 }
 
-.catalogo {
+.aprender .entrada input {
+  inline-size: min(420px, 70vw);
+}
+
+.dica {
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-sm);
+  letter-spacing: 0;
+  color: var(--tr-graphite);
+}
+
+/* ── Catálogo ─────────────────────────────────────────────────────────────── */
+
+.catalogo,
+.poliglota-itens {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 8px;
+  gap: var(--tr-border);
+  background: var(--tr-fio);
+  border: var(--tr-border) solid var(--tr-fio);
 }
 
+.poliglota-itens {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+/**
+ * O item não é cartão: é linha de lista densa, como no `lazy.nvim`. O fio de
+ * 1px entre eles vem do fundo da grade, então nunca há borda dupla.
+ */
 .item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
-  background: #1f1f2a;
-  color: inherit;
+  gap: var(--tr-s1);
+  padding: var(--tr-s2) var(--tr-s3);
+  border: 0;
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  color: var(--tr-chalk);
+  font: inherit;
   text-align: start;
   cursor: pointer;
-  box-shadow: 4px 4px 0 rgb(0 0 0 / 45%);
-  transition: transform 120ms linear, box-shadow 120ms linear;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear;
 }
 
-.item:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 rgb(0 0 0 / 45%); }
-.item:active { transform: translate(2px, 2px); box-shadow: none; }
-.item[data-ativo='sim'] { border-color: #ffd60a; color: #ffd60a; }
-.pagina[data-tema='light'] .item { background: #e6e2d6; box-shadow: 4px 4px 0 rgb(22 22 29 / 20%); }
-
-.item-titulo { font-size: 15px; font-weight: 600; }
-.item-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9a9aab; }
-
-.barra {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-start;
+.item:hover {
+  background: var(--tr-panel-2);
 }
 
-.entrada input { inline-size: min(420px, 70vw); }
-.dica { font-family: 'Instrument Serif', Georgia, serif; font-size: 13px; text-transform: none; letter-spacing: 0; color: #6b6b7b; }
+/* Selecionado tem cor **e** um traço à esquerda: nunca só cor. */
+.item[data-ativo='sim'] {
+  background: var(--tr-panel-2);
+  color: var(--tr-compare);
+  box-shadow: inset 2px 0 0 var(--tr-compare);
+}
 
+.item-titulo {
+  font-size: var(--tr-t-md);
+}
+
+.item-meta {
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.item-lang[data-ativo='sim'] {
+  color: var(--tr-read);
+  box-shadow: inset 2px 0 0 var(--tr-read);
+}
+
+/* ── Erro e rodapé ────────────────────────────────────────────────────────── */
+
+/* Erro é caso de uso, não exceção: informa e segue, sem gritar em vermelho. */
 .erro {
   margin: 0;
-  padding: 12px;
-  border: 2px solid #ff4d6d;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  padding: var(--tr-s2) var(--tr-s3);
+  border-inline-start: 2px solid var(--tr-error);
+  background: var(--tr-ink);
+  font-size: var(--tr-t-sm);
 }
 
-.rodape {
-  padding: 16px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
+.rodape,
+.poliglota {
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
 }
 
-.rodape h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #9a9aab; }
-.rodape p { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: 17px; }
-
-:is(button, select, input, summary):focus-visible {
-  outline: 2px solid #4cc9f0;
-  outline-offset: 2px;
-}
-
+.rodape h2,
 .poliglota h2 {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--tr-s2);
   align-items: baseline;
-  margin: 0 0 8px;
-  font-size: 12px;
+  margin: 0 0 var(--tr-s2);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9a9aab;
+  color: var(--tr-graphite);
+}
+
+.rodape p {
+  margin: 0;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
 }
 
 .poliglota-nota {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 15px;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
   letter-spacing: 0;
-  text-transform: none;
-  color: #6b6b7b;
+  color: var(--tr-graphite);
+  font-style: normal;
 }
 
-.poliglota-nota code { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4cc9f0; }
-
-.poliglota-itens {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
+.poliglota-nota code {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  color: var(--tr-read);
 }
-
-.item-lang { border-style: dashed; }
-.item-lang[data-ativo='sim'] { border-style: solid; border-color: #4cc9f0; color: #4cc9f0; }
-
-/* ── casca: cabeçalho e navegação entre áreas ─────────────────────────── */
-
-.cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: center;
-  justify-content: space-between;
-  padding-block-end: 16px;
-  border-block-end: 2px solid #6b6b7b;
-}
-
-.navegacao { display: flex; gap: 8px; }
-
-.navegacao-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 20px;
-  border: 2px solid #6b6b7b;
-  border-radius: 4px;
-  background: #1f1f2a;
-  color: #9a9aab;
-  text-align: start;
-  cursor: pointer;
-  transition: transform 120ms linear, box-shadow 120ms linear;
-}
-
-.navegacao-item:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgb(0 0 0 / 45%); }
-.navegacao-item[data-ativa='sim'] { border-color: #ffd60a; color: #ffd60a; box-shadow: 4px 4px 0 rgb(0 0 0 / 45%); }
-
-.navegacao-nome { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
-.navegacao-dica { font-family: 'Instrument Serif', Georgia, serif; font-size: 12px; color: #6b6b7b; }
-
-.aprender { display: flex; flex-direction: column; gap: 16px; }
-.aprender .topo { border-block-end: none; padding-block-end: 0; }

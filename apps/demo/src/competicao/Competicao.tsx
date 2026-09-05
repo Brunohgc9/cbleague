@@ -163,7 +163,7 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
             <button
               key={qual}
               type="button"
-              className="aba"
+              className="aba-secao"
               data-ativa={area === qual ? 'sim' : 'nao'}
               onClick={() => setArea(qual)}
             >

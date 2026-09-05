@@ -1,0 +1,355 @@
+/**
+ * A casca — a moldura do LazyVim.
+ *
+ * Regras que este arquivo obedece sem exceção, todas medidas em capturas reais
+ * do editor (`docs/estetica-lazyvim.md`):
+ *
+ * 1. **Nenhuma borda de 2px, nenhuma sombra.** O que separa painel de painel é
+ *    um fio de 1px e uma mudança de fundo de um degrau.
+ * 2. **Flutuante é mais escuro que o fundo.** No terminal a elevação é para
+ *    dentro. Cartão claro com sombra é o gesto que denuncia que não é terminal.
+ * 3. **A moldura é monocromática.** Cor saturada aparece em três lugares e
+ *    ponto: o bloco de modo, a aba ativa e o conteúdo. Se um pixel colorido
+ *    aparecer aqui fora disso, é bug.
+ * 4. **Comentário e meta-texto em itálico.** É a assinatura do tokyonight.
+ * 5. **Nenhum valor solto.** Todo número vem de um token.
+ *
+ * A moldura não anima: ela **acende**. `--tr-quick` é 80ms linear. O spring com
+ * peso vive no palco, onde o algoritmo acontece — não aqui.
+ */
+
+@import '@cbleague/tokens/cbleague.css';
+
+body {
+  margin: 0;
+  background: var(--tr-ink);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── O quadro ─────────────────────────────────────────────────────────────── */
+
+.casca {
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--tr-panel);
+}
+
+.casca-corpo {
+  min-inline-size: 0;
+  overflow: auto;
+  background: var(--tr-panel);
+}
+
+/* ── Bufferline ───────────────────────────────────────────────────────────── */
+
+.bufferline {
+  display: flex;
+  align-items: stretch;
+  min-block-size: var(--tr-bufferline);
+  background: var(--tr-ink);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.bufferline::-webkit-scrollbar {
+  display: none;
+}
+
+.bufferline-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  padding-inline: var(--tr-s3) var(--tr-s2);
+  border-inline-end: var(--tr-border) solid var(--tr-fio);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.14em;
+  flex: 0 0 auto;
+}
+
+.aba {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  padding: 0 var(--tr-s3);
+  border: 0;
+  border-inline-end: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  color: var(--tr-graphite);
+  font: inherit;
+  font-size: var(--tr-t-xs);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--tr-quick) linear, background var(--tr-quick) linear;
+}
+
+/* A barra de 2px no topo da aba ativa. É o único acento da bufferline. */
+.aba::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: transparent;
+}
+
+.aba:hover {
+  color: var(--tr-graphite-light);
+}
+
+.aba[data-ativa='sim'] {
+  background: var(--tr-panel);
+  color: var(--tr-chalk);
+}
+
+.aba[data-ativa='sim']::before {
+  background: var(--tr-fio-vivo);
+}
+
+.aba-tecla {
+  color: var(--tr-fio-vivo);
+}
+
+.aba[data-ativa='sim'] .aba-tecla {
+  color: var(--tr-chalk);
+}
+
+/* A contagem de pendência é o "diagnóstico" da aba, como no bufferline real. */
+.aba-aviso {
+  color: var(--tr-compare);
+  font-size: var(--tr-t-xs);
+}
+
+.bufferline-fim {
+  flex: 1;
+  border-block-end: 0;
+}
+
+/* ── Statusline ───────────────────────────────────────────────────────────── */
+
+.statusline {
+  display: flex;
+  align-items: stretch;
+  min-block-size: var(--tr-statusline);
+  background: var(--tr-ink);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  font-size: var(--tr-t-xs);
+}
+
+.statusline-modo {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--tr-s2);
+  background: var(--tr-fio-vivo);
+  color: var(--tr-ink);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.statusline-modo[data-modo='partida'] {
+  background: var(--tr-compare);
+}
+
+.statusline-modo[data-modo='ranqueada'] {
+  background: var(--tr-swap);
+}
+
+/* A seta powerline. Um triângulo de borda — nada de imagem, nada de fonte. */
+.statusline-seta {
+  inline-size: 0;
+  block-size: 0;
+  border-block: calc(var(--tr-statusline) / 2) solid transparent;
+  border-inline-start: var(--tr-s2) solid var(--tr-fio-vivo);
+  flex: 0 0 auto;
+}
+
+.statusline-modo[data-modo='partida'] + .statusline-seta {
+  border-inline-start-color: var(--tr-compare);
+}
+
+.statusline-modo[data-modo='ranqueada'] + .statusline-seta {
+  border-inline-start-color: var(--tr-swap);
+}
+
+.statusline-blocos {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s4);
+  padding-inline: var(--tr-s3);
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--tr-graphite-light);
+}
+
+.statusline-direita {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s4);
+  padding-inline: var(--tr-s3);
+  color: var(--tr-graphite);
+}
+
+.statusline-bloco {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s1);
+  white-space: nowrap;
+}
+
+.statusline-valor {
+  color: var(--tr-chalk);
+}
+
+/* ── Meta-texto ───────────────────────────────────────────────────────────── */
+
+.comentario {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.tecla {
+  display: inline-block;
+  padding-inline: var(--tr-s1);
+  border: var(--tr-border) solid var(--tr-fio);
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-xs);
+}
+
+/* ── Flutuante ────────────────────────────────────────────────────────────── */
+
+.flutuante-fundo {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--tr-s4);
+  /* Escurece o que está atrás sem borrar: o terminal não desfoca. */
+  background: color-mix(in srgb, var(--tr-ink) 82%, transparent);
+  z-index: 40;
+}
+
+.flutuante {
+  inline-size: min(100%, 720px);
+  max-block-size: 86dvh;
+  overflow: auto;
+  /* Mais ESCURO que o fundo. É a regra que mais engana quem vem da web. */
+  background: var(--tr-float);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius-float);
+}
+
+.flutuante-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tr-s3);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.12em;
+}
+
+.flutuante-corpo {
+  padding: var(--tr-s4);
+}
+
+.flutuante-rodape {
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+/* ── Linha de comando ─────────────────────────────────────────────────────── */
+
+.linha-comando {
+  position: fixed;
+  inset-block-end: var(--tr-statusline);
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  padding: var(--tr-s1) var(--tr-s3);
+  background: var(--tr-float);
+  border-block-start: var(--tr-border) solid var(--tr-fio-vivo);
+  z-index: 50;
+}
+
+.linha-comando-prompt {
+  color: var(--tr-fio-vivo);
+}
+
+.linha-comando-campo {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--tr-chalk);
+  font: inherit;
+  outline: none;
+}
+
+.linha-comando-dica {
+  color: var(--tr-graphite);
+  font-style: italic;
+  font-size: var(--tr-t-xs);
+}
+
+/* ── Foco visível ─────────────────────────────────────────────────────────── */
+
+/* A linha de comando ja e o proprio destaque: o campo dentro dela nao precisa
+   de mais um retangulo em volta. */
+:where(button, a, input, [tabindex]):not(.linha-comando-campo):focus-visible {
+  outline: var(--tr-border) solid var(--tr-fio-vivo);
+  outline-offset: -1px;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Sugestões da linha de comando ────────────────────────────────────────── */
+
+.comando-sugestoes {
+  position: fixed;
+  inset-block-end: calc(var(--tr-statusline) + var(--tr-s5));
+  inset-inline: 0;
+  margin: 0;
+  padding: var(--tr-s1) 0;
+  list-style: none;
+  background: var(--tr-float);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  z-index: 49;
+}
+
+.comando-sugestao {
+  display: flex;
+  gap: var(--tr-s3);
+  padding: var(--tr-s1) var(--tr-s3);
+  font-size: var(--tr-t-xs);
+}
+
+/* O primeiro é o que o `enter` executa — e ele diz isso. */
+.comando-sugestao[data-alvo='sim'] {
+  background: var(--tr-panel-2);
+}
+
+.comando-nome {
+  color: var(--tr-fio-vivo);
+  min-inline-size: 14ch;
+}

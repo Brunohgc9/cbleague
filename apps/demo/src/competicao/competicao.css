@@ -74,7 +74,7 @@
 
 .competicao-abas { display: flex; gap: 8px; }
 
-.aba {
+.aba-secao {
   min-block-size: 44px;
   padding: 8px 20px;
   border: 2px solid #6b6b7b;
@@ -88,7 +88,7 @@
   cursor: pointer;
 }
 
-.aba[data-ativa='sim'] { border-color: #ffd60a; color: #ffd60a; box-shadow: 4px 4px 0 rgb(0 0 0 / 45%); }
+.aba-secao[data-ativa='sim'] { border-color: #ffd60a; color: #ffd60a; box-shadow: 4px 4px 0 rgb(0 0 0 / 45%); }
 
 /* ── crachá de rank ──────────────────────────────────────────────────────── */
 
