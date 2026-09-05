@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "cbleague-demo",
+      "name": "cbleague",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace", "@cbleague/demo"],
       "port": 5183

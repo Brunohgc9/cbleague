@@ -13,3 +13,8 @@ emitters/c/exemplo
 emitters/c/exemplo.exe
 
 .vercel
+.scratch/
+
+# folha de contato dos sprites: gerada por scripts/folha.mjs
+apps/demo/public/folha.html
+.scratch/

@@ -1,0 +1,21 @@
+{
+  "name": "@cbleague/pixel",
+  "version": "0.1.0",
+  "description": "Sprites em pixel art do CBLeague: grades de caracteres viram SVG que troca de cor com o tema.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./pixel.css": "./src/pixel.css"
+  },
+  "files": ["dist", "src/pixel.css"],
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": { "react": ">=18" },
+  "devDependencies": { "@types/react": "^19.0.0", "react": "^19.0.0" }
+}

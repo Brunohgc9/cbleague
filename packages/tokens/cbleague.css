@@ -1,55 +1,126 @@
 /**
  * CBLeague — tokens.
  *
- * Tudo aqui é `--tr-*` de propósito: a biblioteca entra numa aplicação que já
- * tem CSS (ASP.NET, Next, Vue, um MVC de 2014) e não pode brigar por nome de
- * variável nem vazar estilo para fora do seu container.
+ * Duas metades que obedecem a mesma lei.
  *
- * Trocar o tema é redefinir estes valores no seu próprio CSS. Nenhum componente
- * escreve cor, raio, sombra ou duração fora daqui.
+ * ── A moldura ──────────────────────────────────────────────────────────────
+ * É o LazyVim: quase monocromática. Árvore, abas, gutter, bordas e barras
+ * inteiras vivem em quatro tons de azul-acinzentado. Não existe borda de 2px,
+ * não existe sombra, não existe cartão claro flutuando sobre fundo escuro — no
+ * terminal a elevação é para **dentro**: o painel flutuante é mais **escuro**
+ * que o fundo, com um fio de 1px. Ver `docs/estetica-lazyvim.md`.
+ *
+ * ── O conteúdo ─────────────────────────────────────────────────────────────
+ * É o joguinho 2D: sprites em pixel art com rampas de cinco degraus, dithering
+ * e luz de borda. Cor saturada mora aqui, e só aqui.
+ *
+ * As duas metades seguem a mesma regra, que é a razão de funcionarem juntas:
+ * **campo calado, cor só onde há significado.** Numa cena de floresta inteira
+ * em verde, a bicicleta vermelha é o assunto. Num vetor inteiro cinza, o âmbar
+ * é a comparação. É o mesmo gesto.
+ *
+ * ── Por que `--tr-*` ───────────────────────────────────────────────────────
+ * A biblioteca entra em aplicação que já tem CSS (ASP.NET, Next, um MVC de
+ * 2014) e não pode brigar por nome de variável. Trocar o tema é redefinir
+ * estes valores. Nenhum componente escreve cor, raio ou duração fora daqui.
  *
  * ── A regra que amarra a paleta ────────────────────────────────────────────
  * Se uma cor aparece na tela, ela está **dizendo alguma coisa**. Âmbar é
  * comparação — sempre, em todos os algoritmos, para sempre. É por isso que não
- * existe gradiente de marca aqui: um gradiente entre âmbar e magenta
- * significaria o quê?
- *
- * ── E a redundância ────────────────────────────────────────────────────────
- * Nenhum estado se distingue só por cor: cada papel tem cor **e** forma, traço
- * ou rótulo. Daltonismo não é caso de borda em software educacional.
+ * existe gradiente de marca: um gradiente entre âmbar e magenta significaria
+ * o quê? E nenhum estado se distingue só por cor: cada papel tem cor **e**
+ * forma, traço ou rótulo. Daltonismo não é caso de borda em software
+ * educacional.
  */
 
 .cbleague {
-  /* Base — a mesa de trabalho. Nunca preto puro, nunca cinza de SaaS. */
-  --tr-ink: #16161d;
-  --tr-panel: #1f1f2a;
-  --tr-panel-2: #262633;
-  --tr-chalk: #f4f1ea;
-  --tr-graphite: #6b6b7b;
-  --tr-graphite-light: #9a9aab;
+  /* ── Base: tokyonight `storm`, copiado de lua/tokyonight/colors/storm.lua ── */
+  --tn-bg: #24283b;
+  --tn-bg-dark: #1f2335;
+  --tn-bg-dark1: #1b1e2d;
+  --tn-bg-highlight: #292e42;
+  --tn-fg: #c0caf5;
+  --tn-fg-dark: #a9b1d6;
+  --tn-fg-gutter: #3b4261;
+  --tn-comment: #565f89;
+  --tn-dark3: #545c7e;
+  --tn-dark5: #737aa2;
+  --tn-terminal-black: #414868;
 
-  /* Papéis semânticos. Um significado fixo cada um. */
-  --tr-idle: #4a4a5c;
-  --tr-read: #4cc9f0;
-  --tr-compare: #ffd60a;
-  --tr-swap: #ff4d6d;
-  --tr-write: #ff8c42;
-  --tr-sorted: #06d6a0;
-  --tr-active: #ff8c42;
-  --tr-visited: #7b6cf6;
-  --tr-frontier: #4cc9f0;
-  --tr-candidate: #ffd60a;
-  --tr-pivot: #ff4d6d;
-  --tr-window: #4cc9f0;
-  --tr-path: #06d6a0;
-  --tr-ghost: #2a2a38;
-  --tr-error: #ff4d6d;
+  --tn-blue: #7aa2f7;
+  --tn-blue0: #3d59a1;
+  --tn-blue5: #89ddff;
+  --tn-blue7: #394b70;
+  --tn-cyan: #7dcfff;
+  --tn-green: #9ece6a;
+  --tn-green1: #73daca;
+  --tn-green2: #41a6b5;
+  --tn-magenta: #bb9af7;
+  --tn-purple: #9d7cd8;
+  --tn-orange: #ff9e64;
+  --tn-yellow: #e0af68;
+  --tn-red: #f7768e;
+  --tn-red1: #db4b4b;
+  --tn-teal: #1abc9c;
 
-  /* Forma — física de objeto sólido. Sombra com blur é proibida. */
-  --tr-radius: 4px;
-  --tr-border: 2px;
-  --tr-shadow: 4px 4px 0 rgb(0 0 0 / 45%);
-  --tr-shadow-press: 2px 2px 0 rgb(0 0 0 / 45%);
+  /* ── A moldura ─────────────────────────────────────────────────────────── */
+  --tr-ink: var(--tn-bg-dark1); /* fundo da página */
+  --tr-panel: var(--tn-bg); /* superfície de trabalho */
+  --tr-panel-2: var(--tn-bg-highlight); /* linha ativa, zebra */
+  --tr-float: var(--tn-bg-dark); /* flutuante — mais ESCURO, nunca mais claro */
+  --tr-chalk: var(--tn-fg); /* corpo de texto: lavanda clara, não cinza */
+  --tr-graphite: var(--tn-comment); /* comentário e meta-texto — em itálico */
+  --tr-graphite-light: var(--tn-fg-dark); /* texto secundário, ainda legível */
+  --tr-fio: var(--tn-fg-gutter); /* o fio de 1px que separa tudo */
+  --tr-fio-vivo: var(--tn-blue); /* o mesmo fio, no painel com foco */
+
+  /* ── Papéis semânticos: um significado fixo cada um ────────────────────── */
+  --tr-idle: var(--tn-terminal-black);
+  --tr-read: var(--tn-cyan);
+  --tr-compare: var(--tn-yellow);
+  --tr-swap: var(--tn-red);
+  --tr-write: var(--tn-orange);
+  --tr-sorted: var(--tn-green);
+  --tr-active: var(--tn-orange);
+  --tr-visited: var(--tn-purple);
+  --tr-frontier: var(--tn-cyan);
+  --tr-candidate: var(--tn-yellow);
+  --tr-pivot: var(--tn-magenta);
+  --tr-window: var(--tn-cyan);
+  --tr-path: var(--tn-green1);
+  --tr-ghost: var(--tn-bg-highlight);
+  --tr-error: var(--tn-red1);
+
+  /* ── Rampas de sprite ──────────────────────────────────────────────────────
+   * Cinco degraus por material, gerados de um matiz do tokyonight. A sombra
+   * puxa para o **fundo do tema**, nunca para o preto; a luz clareia em HSL e
+   * só então recebe um véu do **texto**. É o que faz o sprite pertencer à tela
+   * em vez de parecer colado nela — e é a mesma unidade atmosférica que uma
+   * cena de pixel art boa tem entre o primeiro plano e o fundo.
+   * Gerados por `scripts/rampas.mjs`; não edite à mão.                        */
+  /* folha   */ --sp-folha-0: #516847; --sp-folha-1: #799d58; --sp-folha-2: #9ece6a; --sp-folha-3: #bfdaab; --sp-folha-4: #d8e5d8;
+  /* agua    */ --sp-agua-0: #3f6d6c; --sp-agua-1: #59a69d; --sp-agua-2: #73daca; --sp-agua-3: #a9e1dd; --sp-agua-4: #cfe8ed;
+  /* ceu     */ --sp-ceu-0: #425480; --sp-ceu-1: #5f7dbe; --sp-ceu-2: #7aa2f7; --sp-ceu-3: #aec4f5; --sp-ceu-4: #d2ddf7;
+  /* pedra   */ --sp-pedra-0: #2c3147; --sp-pedra-1: #363c57; --sp-pedra-2: #414868; --sp-pedra-3: #8189b0; --sp-pedra-4: #bbc1d8;
+  /* madeira */ --sp-madeira-0: #7e5246; --sp-madeira-1: #c27a54; --sp-madeira-2: #ff9e64; --sp-madeira-3: #f5c1a9; --sp-madeira-4: #f0dbd8;
+  /* fogo    */ --sp-fogo-0: #6f5a47; --sp-fogo-1: #aa8657; --sp-fogo-2: #e0af68; --sp-fogo-3: #e3caaa; --sp-fogo-4: #e8ded8;
+  /* sangue  */ --sp-sangue-0: #7a4254; --sp-sangue-1: #bc5c71; --sp-sangue-2: #f7768e; --sp-sangue-3: #f1adbe; --sp-sangue-4: #eed3e1;
+  /* joia    */ --sp-joia-0: #5e5180; --sp-joia-1: #8f77be; --sp-joia-2: #bb9af7; --sp-joia-3: #d1c1f6; --sp-joia-4: #e1dcf8;
+  /* gelo    */ --sp-gelo-0: #436883; --sp-gelo-1: #619ec4; --sp-gelo-2: #7dcfff; --sp-gelo-3: #b0dcfa; --sp-gelo-4: #d3e7fa;
+  /* musgo   */ --sp-musgo-0: #2c5663; --sp-musgo-1: #36808d; --sp-musgo-2: #41a6b5; --sp-musgo-3: #8bc4d1; --sp-musgo-4: #c1dbe7;
+  /* ouro    */ --sp-ouro-0: #7e654c; --sp-ouro-1: #c29861; --sp-ouro-2: #ffc777; --sp-ouro-3: #f5d8b3; --sp-ouro-4: #f0e5dc;
+  /* roxo    */ --sp-roxo-0: #514472; --sp-roxo-1: #7861a7; --sp-roxo-2: #9d7cd8; --sp-roxo-3: #bfafe4; --sp-roxo-4: #d9d3f0;
+
+  /* ── Forma: geometria de terminal ──────────────────────────────────────────
+   * Raio 0 no painel — canto de terminal é reto. O 4px sobrevive só na borda
+   * do flutuante, que é o único lugar onde o LazyVim arredonda. E `--tr-shadow`
+   * continua existindo para não quebrar quem já a usa, mas vale `none`: a
+   * profundidade aqui vem de fundo mais escuro, não de sombra.               */
+  --tr-radius: 0px;
+  --tr-radius-float: 4px;
+  --tr-border: 1px;
+  --tr-shadow: none;
+  --tr-shadow-press: none;
 
   /* Grade rígida de 8px. */
   --tr-s1: 4px;
@@ -59,77 +130,110 @@
   --tr-s5: 32px;
   --tr-s6: 48px;
 
-  /* Três vozes: display com caráter, mono para valor, serifada para prosa. */
-  --tr-font-display: 'Space Grotesk', 'Archivo', 'Helvetica Neue', system-ui, sans-serif;
+  /* Alturas fixas da moldura, medidas no LazyVim. */
+  --tr-bufferline: 28px;
+  --tr-statusline: 24px;
+  --tr-linha-lista: 26px;
+  --tr-gutter: 4ch;
+
+  /* ── Tipografia ───────────────────────────────────────────────────────────
+   * O terminal tem uma voz só, e ela é monoespaçada — display e mono apontam
+   * para a mesma família de propósito. A serifada sobrevive apenas na prosa
+   * pedagógica, onde parágrafo longo em mono castiga a leitura.              */
+  --tr-font-display: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
   --tr-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   --tr-font-prose: 'Instrument Serif', 'Source Serif 4', Georgia, 'Times New Roman', serif;
 
-  --tr-t-xs: 12px;
-  --tr-t-sm: 14px;
-  --tr-t-md: 16px;
-  --tr-t-lg: 20px;
-  --tr-t-xl: 26px;
+  --tr-t-xs: 11px;
+  --tr-t-sm: 13px;
+  --tr-t-md: 14px;
+  --tr-t-lg: 18px;
+  --tr-t-xl: 24px;
 
-  /* Movimento: spring com peso, não fade de 200ms. */
-  --tr-step: 280ms;
-  --tr-quick: 120ms;
+  /* ── Movimento ────────────────────────────────────────────────────────────
+   * Duas velocidades, e elas fazem coisas diferentes. A moldura **responde**:
+   * o editor não anima, ele acende. O palco **encena**: ali o spring com
+   * antecipação e impacto continua, porque é onde o algoritmo acontece.      */
+  --tr-quick: 80ms; /* moldura: linear, quase imperceptível */
+  --tr-step: 280ms; /* palco: spring, com peso */
+  --tr-spring: linear(0, 0.006, 0.29 15.7%, 0.63 26%, 0.85 33.9%, 1.03 42.4%, 1.09 48%, 1.06 55.5%, 1 68.6%, 1);
 
   color-scheme: dark;
 }
 
-/* Tema claro: papel técnico, não "modo claro genérico". */
-.cbleague[data-cbleague-theme='light'] {
-  --tr-ink: #f2efe6;
-  --tr-panel: #e6e2d6;
-  --tr-panel-2: #dcd7c8;
-  --tr-chalk: #16161d;
-  --tr-graphite: #6b6b7b;
-  --tr-graphite-light: #4a4a54;
-
-  --tr-idle: #b8b3a4;
-  --tr-compare: #b88600;
-  --tr-sorted: #007a5e;
-  --tr-read: #0a6f92;
-  --tr-visited: #4b3fbd;
-  --tr-frontier: #0a6f92;
-  --tr-candidate: #b88600;
-  --tr-window: #0a6f92;
-  --tr-path: #007a5e;
-  --tr-ghost: #cfc9ba;
-
-  --tr-shadow: 4px 4px 0 rgb(22 22 29 / 22%);
-  --tr-shadow-press: 2px 2px 0 rgb(22 22 29 / 22%);
-
-  color-scheme: light;
+/* ── `night`: o storm com o chão rebaixado, para projetor e sala escura ───── */
+.cbleague[data-cbleague-theme='night'] {
+  --tn-bg: #1a1b26;
+  --tn-bg-dark: #16161e;
+  --tn-bg-dark1: #0c0e14;
+  --tn-bg-highlight: #1f2335;
 }
 
-@media (prefers-color-scheme: light) {
-  .cbleague:not([data-cbleague-theme='dark']) {
-    --tr-ink: #f2efe6;
-    --tr-panel: #e6e2d6;
-    --tr-panel-2: #dcd7c8;
-    --tr-chalk: #16161d;
-    --tr-graphite-light: #4a4a54;
-    --tr-idle: #b8b3a4;
-    --tr-compare: #b88600;
-    --tr-sorted: #007a5e;
-    --tr-read: #0a6f92;
-    --tr-visited: #4b3fbd;
-    --tr-frontier: #0a6f92;
-    --tr-candidate: #b88600;
-    --tr-window: #0a6f92;
-    --tr-path: #007a5e;
-    --tr-ghost: #cfc9ba;
-    --tr-shadow: 4px 4px 0 rgb(22 22 29 / 22%);
-    --tr-shadow-press: 2px 2px 0 rgb(22 22 29 / 22%);
-    color-scheme: light;
-  }
+/* ── `moon`: outro azul e acentos mais quentes ────────────────────────────── */
+.cbleague[data-cbleague-theme='moon'] {
+  --tn-bg: #222436;
+  --tn-bg-dark: #1e2030;
+  --tn-bg-dark1: #191b29;
+  --tn-bg-highlight: #2f334d;
+  --tn-fg: #c8d3f5;
+  --tn-fg-dark: #828bb8;
+  --tn-fg-gutter: #3b4261;
+  --tn-comment: #636da6;
+  --tn-blue: #82aaff;
+  --tn-cyan: #86e1fc;
+  --tn-green: #c3e88d;
+  --tn-green1: #4fd6be;
+  --tn-magenta: #c099ff;
+  --tn-purple: #fca7ea;
+  --tn-orange: #ff966c;
+  --tn-yellow: #ffc777;
+  --tn-red: #ff757f;
+}
+
+/**
+ * `day` — o claro de verdade, para projetor em sala.
+ *
+ * Não é um "modo claro genérico": o tokyonight gera o `day` **invertendo** o
+ * `night` em código (`Util.invert`), então estes valores foram calculados uma
+ * vez e escritos por extenso. Inventar um claro parecido daria outra coisa.
+ */
+.cbleague[data-cbleague-theme='day'] {
+  --tn-bg: #e1e2e7;
+  --tn-bg-dark: #d0d5e3;
+  --tn-bg-dark1: #c4c8da;
+  --tn-bg-highlight: #d4d6e4;
+  --tn-fg: #3760bf;
+  --tn-fg-dark: #6172b0;
+  --tn-fg-gutter: #a8aecb;
+  --tn-comment: #848cb5;
+  --tn-dark3: #8990b3;
+  --tn-dark5: #68709a;
+  --tn-terminal-black: #b4b5b9;
+
+  --tn-blue: #2e7de9;
+  --tn-blue0: #7890dd;
+  --tn-blue5: #006a83;
+  --tn-blue7: #92a6d5;
+  --tn-cyan: #007197;
+  --tn-green: #587539;
+  --tn-green1: #387068;
+  --tn-green2: #33635c;
+  --tn-magenta: #9854f1;
+  --tn-purple: #7847bd;
+  --tn-orange: #b15c00;
+  --tn-yellow: #8c6c3e;
+  --tn-red: #f52a65;
+  --tn-red1: #c64343;
+  --tn-teal: #118c74;
+
+  --tr-chalk: #3760bf;
+  color-scheme: light;
 }
 
 /* Quem pede menos movimento recebe menos movimento — e a mesma informação. */
 @media (prefers-reduced-motion: reduce) {
   .cbleague {
     --tr-step: 100ms;
-    --tr-quick: 60ms;
+    --tr-quick: 40ms;
   }
 }
