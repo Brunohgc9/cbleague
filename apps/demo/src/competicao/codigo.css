@@ -1,38 +1,68 @@
 /**
  * Estilo do modo código: abas de frente, editor, testes e piloto automático.
  *
- * Mesma gramática do resto — superfície chapada, borda de 2px, sombra de offset
- * sem blur. O editor foge de uma coisa só: fundo mais escuro que o painel, para
- * separar "onde eu escrevo" de "onde eu leio" sem precisar de moldura extra.
+ * Mesma gramática do resto — superfície chapada, fio de 1px, nenhuma sombra. O
+ * editor faz o que o LazyVim faz com o buffer ativo: fundo mais escuro que o
+ * painel, para separar "onde eu escrevo" de "onde eu leio" sem moldura extra,
+ * e o fio acende quando ele tem o foco.
  */
 
 /* ── frentes: decisão × código ────────────────────────────────────────────── */
 
+/**
+ * As duas frentes são abas — e são as mesmas abas da bufferline.
+ *
+ * Eram duas caixas com borda colorida, mais um lugar onde a moldura gritava.
+ * O padrão do produto para "escolha uma entre poucas" já existe no topo da
+ * tela: fundo escuro no inativo, fundo de painel no ativo, e uma barra de 2px
+ * em cima. Repetir o gesto é o que faz a tela parecer o mesmo produto — duas
+ * soluções diferentes para o mesmo problema é o que faz parecer duas telas.
+ */
 .frentes {
   display: flex;
-  gap: 6px;
+  border-block-end: var(--tr-border) solid var(--tr-fio);
 }
 
 .frente {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
   flex: 1;
-  padding: 8px 12px;
-  border: var(--tr-border) solid var(--tr-graphite, var(--tr-fio));
+  padding: var(--tr-s2) var(--tr-s3);
+  border: 0;
   border-radius: var(--tr-radius);
-  background: var(--tr-panel);
-  color: var(--tr-graphite-light);
+  background: var(--tr-ink);
+  color: var(--tr-graphite);
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-align: start;
   cursor: pointer;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear;
+}
+
+.frente::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: transparent;
+}
+
+.frente:hover {
+  color: var(--tr-graphite-light);
 }
 
 .frente[data-ativa='sim'] {
-  border-color: var(--tr-read);
-  color: var(--tr-read);
+  background: var(--tr-panel);
+  color: var(--tr-chalk);
+}
+
+.frente[data-ativa='sim']::before {
+  background: var(--tr-fio-vivo);
 }
 
 .frente-dica {
@@ -40,7 +70,8 @@
   font-size: var(--tr-t-xs);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--tr-fio);
+  color: var(--tr-graphite);
+  font-style: italic;
 }
 
 /* ── cartão do desafio ────────────────────────────────────────────────────── */
@@ -55,10 +86,13 @@
   background: var(--tr-panel);
 }
 
-.desafio[data-dificuldade='facil'] { border-color: var(--tr-sorted); }
-.desafio[data-dificuldade='medio'] { border-color: var(--tr-compare); }
-.desafio[data-dificuldade='dificil'] { border-color: var(--tr-swap); }
-.desafio[data-piloto='sim'] { border-color: var(--tr-visited); }
+/* A dificuldade é um traço à esquerda, não a moldura inteira: o cartão fica ao
+   lado do editor e uma borda vermelha em volta dele lê como erro, não como
+   "difícil". */
+.desafio[data-dificuldade='facil'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
+.desafio[data-dificuldade='medio'] { box-shadow: inset 2px 0 0 var(--tr-compare); }
+.desafio[data-dificuldade='dificil'] { box-shadow: inset 2px 0 0 var(--tr-swap); }
+.desafio[data-piloto='sim'] { box-shadow: inset 2px 0 0 var(--tr-visited); }
 
 .desafio-vazio h3 { margin: 0 0 6px; font-size: var(--tr-t-md); }
 
@@ -81,8 +115,13 @@
   overflow: hidden;
 }
 
-.editor[data-lendo='sim'] { border-color: var(--tr-visited); }
-.editor:focus-within { border-color: var(--tr-read); }
+/* O painel com foco acende o fio — é a única regra do LazyVim que colore uma
+   moldura, e ela existe para dizer onde o teclado está. */
+.editor:focus-within { border-color: var(--tr-fio-vivo); }
+
+/* O piloto lendo é outra coisa: não é foco, é a máquina escrevendo por você.
+   Ganha o traço lateral, na cor de quem está escrevendo. */
+.editor[data-lendo='sim'] { box-shadow: inset 2px 0 0 var(--tr-visited); }
 
 .editor-numeros {
   display: flex;
@@ -122,9 +161,9 @@
    começo de um produto que mente. */
 .piloto-aviso {
   margin: 0;
-  padding: 8px 12px;
-  border: 2px dashed var(--tr-visited);
-  border-radius: var(--tr-radius);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-inline-start: 2px solid var(--tr-visited);
+  background: var(--tr-ink);
   color: var(--tr-visited);
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-xs);
@@ -138,7 +177,7 @@
   border-radius: var(--tr-radius);
 }
 
-.testes[data-tudo='sim'] { border-color: var(--tr-sorted); }
+.testes[data-tudo='sim'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
 
 .testes-resumo {
   margin: 0 0 8px;

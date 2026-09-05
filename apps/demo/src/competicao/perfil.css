@@ -75,8 +75,8 @@
 
 .ranking-nome-botao:hover,
 .fila-nome-botao:hover {
-  border-color: var(--tr-read);
-  color: var(--tr-read);
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
 }
 
 /* ── página de perfil ─────────────────────────────────────────────────────── */
@@ -100,7 +100,7 @@
   background: var(--tr-panel);
 }
 
-.perfil-capa[data-admin='sim'] { border-color: var(--tr-compare); }
+.perfil-capa[data-admin='sim'] { box-shadow: inset 2px 0 0 var(--tr-compare); }
 .perfil-capa .avatar { inline-size: 64px; block-size: 64px; font-size: var(--tr-t-lg); }
 
 .perfil-capa-identidade { display: flex; flex-direction: column; gap: 6px; flex: 1; }

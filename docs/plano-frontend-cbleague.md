@@ -211,8 +211,8 @@ Cada tela entrega: layout na grade de 8px, estados vazio/carregando/erro/parcial
 | 1 — Rename para CBLeague | **feita.** `@trilho/*` → `@cbleague/*` em todo o repositório |
 | 2 — Design system | **feita.** Tokens tokyonight storm + `@cbleague/pixel` + arquivo no Figma |
 | 3 — A moldura | **feita.** Bufferline, statusline, flutuante, linha de comando, which-key |
-| 4 — Telas sobre a moldura | **parcial.** Entrada, início, catálogo, visualizador e lobby prontos |
-| 5 — Pixel art | **parcial.** Logo, 9 escudos, blocos de torre, herói, ícones e cenário |
+| 4 — Telas sobre a moldura | **feita.** As nove telas passaram pela moldura |
+| 5 — Pixel art | **feita.** Logo, 9 escudos, 10 medalhas, 8 estruturas, blocos, herói, ícones e cenário |
 | 6 — Verificação final | pendente: `axe-core`, responsivo 360–2560, orçamento de bundle |
 
 ### O que a Fase 0 dizia e a implementação confirmou
@@ -237,15 +237,40 @@ A lição para as próximas fases: **CSS global de aplicação e CSS de bibliote
 precisam de prefixos diferentes.** A biblioteca já tem o dela (`cbleague-`); a
 aplicação não tem nenhum.
 
+### O segundo passe — o que "não está condizente" era, medido
+
+Depois da conversão mecânica, três telas ainda destoavam. As causas, em números:
+
+| Causa | Quanto |
+|---|---|
+| famílias de fonte declaradas na mão | **53** |
+| tamanhos de fonte em px soltos | **73**, em 17 valores distintos |
+| molduras coloridas em painel | **16** |
+| seletores "escolha um entre poucos" com desenho próprio | **3** (frentes, abas de seção, velocidade) |
+
+Dezessete tamanhos de fonte não eram dezessete decisões: eram dezessete
+acidentes. A escala do tema tem cinco degraus, mais um —  —
+para o número que **é** o assunto da tela: relógio de partida, delta de rating,
+posição na temporada.
+
+E os três seletores viraram o mesmo componente visual da bufferline. Duas
+soluções diferentes para o mesmo problema é exatamente o que faz duas telas do
+mesmo produto parecerem dois produtos.
+
+**A regra que separa moldura de objeto**, e que sobrou escrita no CSS: painel
+não usa borda colorida — a cor vira traço de 2px lá dentro. Botão usa, porque
+no terminal um botão **é** um retângulo de fio. A pergunta que decide: a
+moldura está em volta de conteúdo, ou a moldura **é** o objeto?
+
 ### Dívida conhecida
 
 1. **As rampas de sprite não acompanham o tema `day`.** Elas são derivadas do
    `storm` e ficam legíveis no claro, mas não são recalculadas. Resolver é rodar
    `scripts/rampas.mjs` com o fundo e o texto do `day` e publicar um segundo
    bloco de variáveis.
-2. **Emoji ainda aparece como ícone** nas medalhas e nas bandeiras de país da
-   lista de competidores. Bandeira é dado; medalha devia ser sprite.
+2. **Bandeira de país ainda é emoji** na lista de competidores. Bandeira é dado,
+   então passa — mas as medalhas, que eram glifo tipográfico, já viraram sprite.
 3. **O Figma tem um modo só.** O plano Starter limita a coleção a um modo, então
    `night`, `moon` e `day` existem no CSS mas não no arquivo de design.
-4. **Telas de partida, perfil e ranking** receberam a conversão mecânica para
-   tokens, mas não a revisão de composição que a entrada e o início receberam.
+4. **Falta a verificação final**:  sem violações sérias e o orçamento
+   de bundle. O responsivo foi conferido a 360px — sem scroll horizontal.

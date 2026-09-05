@@ -71,20 +71,31 @@
   letter-spacing: 0.08em;
 }
 
-.competicao-abas { display: flex; gap: 8px; }
+.competicao-abas { display: flex; border-block-end: var(--tr-border) solid var(--tr-fio); }
 
 .aba-secao {
-  min-block-size: 44px;
-  padding: 8px 20px;
-  border: var(--tr-border) solid var(--tr-fio);
+  position: relative;
+  min-block-size: 34px;
+  padding: var(--tr-s2) var(--tr-s3);
+  border: 0;
   border-radius: var(--tr-radius);
-  background: var(--tr-panel);
-  color: var(--tr-graphite-light);
+  background: var(--tr-ink);
+  color: var(--tr-graphite);
   font-family: var(--tr-font-mono);
-  font-size: var(--tr-t-md);
+  font-size: var(--tr-t-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear;
+}
+
+.aba-secao::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  background: transparent;
 }
 
 
@@ -245,7 +256,7 @@
   border-block-end-color: var(--tr-panel-2);
 }
 
-.ranking-lista li[data-voce='sim'] { border-color: var(--tr-compare); border-radius: var(--tr-radius); background: var(--tr-panel); }
+.ranking-lista li[data-voce='sim'] { box-shadow: inset 2px 0 0 var(--tr-compare); background: var(--tr-panel-2); }
 .ranking-posicao { font-family: var(--tr-font-mono); font-size: var(--tr-t-md); color: var(--tr-fio); text-align: end; }
 .ranking-nome { display: flex; gap: 8px; align-items: center; font-size: var(--tr-t-md); }
 .ranking-vitorias { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
@@ -299,7 +310,7 @@
 
 .hud-controles { display: flex; gap: 6px; align-items: center; }
 .botao-velocidade { min-inline-size: 44px; padding: 6px 10px; font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); }
-.botao-velocidade[data-ativo='sim'] { border-color: var(--tr-read); color: var(--tr-read); }
+.botao-velocidade[data-ativo='sim'] { background: var(--tr-panel-2); border-color: var(--tr-fio-vivo); color: var(--tr-chalk); }
 
 .arena-corpo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .arena-corpo { grid-template-columns: minmax(0, 1fr); } }
@@ -324,12 +335,12 @@
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-.evento[data-cor='compare'] { border-color: var(--tr-compare); color: var(--tr-compare); }
-.evento[data-cor='swap'] { border-color: var(--tr-swap); color: var(--tr-swap); }
-.evento[data-cor='read'] { border-color: var(--tr-read); color: var(--tr-read); }
-.evento[data-cor='sorted'] { border-color: var(--tr-sorted); color: var(--tr-sorted); }
-.evento[data-cor='visited'] { border-color: var(--tr-visited); color: var(--tr-visited); }
-.evento[data-cor='write'] { border-color: var(--tr-write); color: var(--tr-write); }
+.evento[data-cor='compare'] { box-shadow: inset 2px 0 0 var(--tr-compare); color: var(--tr-compare); }
+.evento[data-cor='swap'] { box-shadow: inset 2px 0 0 var(--tr-swap); color: var(--tr-swap); }
+.evento[data-cor='read'] { box-shadow: inset 2px 0 0 var(--tr-read); color: var(--tr-read); }
+.evento[data-cor='sorted'] { box-shadow: inset 2px 0 0 var(--tr-sorted); color: var(--tr-sorted); }
+.evento[data-cor='visited'] { box-shadow: inset 2px 0 0 var(--tr-visited); color: var(--tr-visited); }
+.evento[data-cor='write'] { box-shadow: inset 2px 0 0 var(--tr-write); color: var(--tr-write); }
 
 .evento-glifo { font-family: var(--tr-font-mono); font-size: var(--tr-t-xl); }
 .evento-texto { display: flex; flex-direction: column; gap: 2px; flex: 1; }
@@ -376,7 +387,7 @@
 }
 
 .torre[data-viva='nao'] { opacity: 0.55; }
-.torre[data-voce='sim'] .torre-base { border-color: var(--tr-compare); color: var(--tr-compare); }
+.torre[data-voce='sim'] .torre-base { box-shadow: inset 0 2px 0 var(--tr-compare); color: var(--tr-compare); }
 
 .torre-base {
   display: flex;
@@ -453,9 +464,9 @@
   background: var(--tr-panel);
 }
 
-.problema[data-dificuldade='facil'] { border-color: var(--tr-sorted); }
-.problema[data-dificuldade='medio'] { border-color: var(--tr-compare); }
-.problema[data-dificuldade='dificil'] { border-color: var(--tr-swap); }
+.problema[data-dificuldade='facil'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
+.problema[data-dificuldade='medio'] { box-shadow: inset 2px 0 0 var(--tr-compare); }
+.problema[data-dificuldade='dificil'] { box-shadow: inset 2px 0 0 var(--tr-swap); }
 
 .problema-topo { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .problema-numero { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-fio); }
@@ -484,8 +495,8 @@
   line-height: 1.55;
 }
 
-.problema-retorno[data-correta='sim'] { border-color: var(--tr-sorted); }
-.problema-retorno[data-correta='nao'] { border-color: var(--tr-swap); }
+.problema-retorno[data-correta='sim'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
+.problema-retorno[data-correta='nao'] { box-shadow: inset 2px 0 0 var(--tr-swap); }
 
 /* ── botões ──────────────────────────────────────────────────────────────── */
 
@@ -503,6 +514,18 @@
 }
 
 .botao:hover { background: var(--tr-panel); }
+/**
+ * A regra da cor na moldura, e a excecao dela.
+ *
+ * Painel nao usa moldura colorida — a cor vira traco de 2px la dentro. Botao
+ * usa, porque no terminal um botao **e** um retangulo de fio: tirar a cor da
+ * borda dele deixaria a acao principal indistinguivel da secundaria, e
+ * encher de cor solida faria virar banner de SaaS.
+ *
+ * A pergunta que separa os dois casos: a moldura esta em volta de conteudo ou
+ * a moldura **e** o objeto? Cartao, lista e caixa sao o primeiro caso. Botao,
+ * cracha e etiqueta sao o segundo.
+ */
 .botao-grande { inline-size: 100%; border-color: var(--tr-compare); color: var(--tr-compare); font-size: var(--tr-t-md); letter-spacing: 0.04em; text-transform: uppercase; }
 
 /* ── fim de partida ──────────────────────────────────────────────────────── */
@@ -533,7 +556,7 @@
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-.fim-caixa[data-venceu='sim'] { border-color: var(--tr-sorted); }
+.fim-caixa[data-venceu='sim'] { box-shadow: inset 0 2px 0 var(--tr-sorted); }
 .fim-selo { display: inline-block; padding: 4px 12px; border: var(--tr-border) solid currentcolor; border-radius: var(--tr-radius); font-size: var(--tr-t-xs); letter-spacing: 0.14em; text-transform: uppercase; }
 .fim-caixa[data-venceu='sim'] .fim-selo { color: var(--tr-sorted); }
 .fim-caixa[data-venceu='nao'] .fim-selo { color: var(--tr-compare); }

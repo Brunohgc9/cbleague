@@ -22,7 +22,7 @@
   background: var(--tr-ink);
 }
 
-.revisao[data-alvo='sim'] { border-color: var(--tr-sorted); }
+.revisao[data-alvo='sim'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
 
 .revisao-topo {
   display: flex;
