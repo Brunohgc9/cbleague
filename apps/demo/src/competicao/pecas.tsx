@@ -6,6 +6,7 @@
  * largura a cada ponto é ruído no meio de uma disputa por meio segundo.
  */
 import type { JSX } from 'react';
+import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo } from '@cbleague/pixel';
 import {
   conquistasDe,
   rankDoRating,
@@ -26,7 +27,10 @@ export function RankBadge({
 
   return (
     <span className="rank" data-faixa={rank.faixa.id} data-compacto={compacto ? 'sim' : 'nao'}>
-      <span className="rank-escudo" aria-hidden="true" />
+      {/* Nove faixas, nove emblemas: o escudo distingue por forma antes de
+          distinguir por cor. Quem nao separa ouro de platina pela cor separa
+          pela estrela e pelas asas. */}
+      <Sprite desenho={escudo(rank.faixa.id)} escala={compacto ? 1 : 2} />
       <span className="rank-texto">
         <span className="rank-rotulo">{rank.rotulo}</span>
         {!compacto && (
@@ -124,14 +128,23 @@ export function Torre({
           .reverse()
           .map((indice) => {
             const dePe = indice < competidor.blocos;
+            const noTopo = indice === competidor.blocos - 1;
             return (
               <span
                 key={indice}
                 className="torre-bloco"
                 data-de-pe={dePe ? 'sim' : 'nao'}
-                data-topo={indice === competidor.blocos - 1 ? 'sim' : 'nao'}
+                data-topo={noTopo ? 'sim' : 'nao'}
                 style={{ ['--indice' as string]: String(indice) }}
-              />
+              >
+                {/* O bloco do topo racha quando a torre esta perto de cair, e o
+                    que ja caiu aparece partido. A distancia de uma partida o
+                    jogador le a forma antes de ler a cor. */}
+                {dePe && <Sprite desenho={perigo && noTopo ? BLOCO_RACHADO : BLOCO_INTEIRO} escala={2} />}
+                {!dePe && noTopo === false && indice === competidor.blocos && (
+                  <Sprite desenho={BLOCO_CAINDO} escala={2} />
+                )}
+              </span>
             );
           })}
       </div>
