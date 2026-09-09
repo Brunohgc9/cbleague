@@ -17,7 +17,9 @@
     "react-dom": "^19.0.0",
     "@cbleague/tokens": "0.1.0",
     "@cbleague/compete": "0.1.0",
-    "@cbleague/pixel": "0.1.0"
+    "@cbleague/pixel": "0.1.0",
+    "@cbleague/inferencia": "0.1.0",
+    "@cbleague/visual": "0.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

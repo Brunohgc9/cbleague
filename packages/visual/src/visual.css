@@ -1,0 +1,492 @@
+/**
+ * A biblioteca visual — estrutura, memória e pilha.
+ *
+ * Mesma gramática do resto do produto: superfície chapada, fio de 1px, zero
+ * sombra, todo valor vindo de token. O que muda aqui é o **movimento**: esta é
+ * a parte que encena, então ela usa `--tr-step` com spring, e não os 80ms
+ * lineares da moldura.
+ *
+ * ── O que veio da pesquisa de UI de jogo ───────────────────────────────────
+ * O selo da classe é HUD não-diegético (Fagerholt & Lorentzon): fica fora da
+ * cena, sempre no mesmo canto, e nunca por cima de um nó. E a entrada dos nós é
+ * escalonada por camada — antecipação e continuidade de "Juice it or lose it".
+ * O nó não aparece: ele chega, na ordem em que a estrutura foi construída.
+ */
+
+/* ── Estrutura ────────────────────────────────────────────────────────────── */
+
+.estrutura {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+}
+
+.estrutura-selo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-ink);
+}
+
+.estrutura-classe {
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* A cor do selo é o papel da classe — nove classes, nove significados fixos. */
+.estrutura[data-papel='read'] .estrutura-classe { color: var(--tr-read); }
+.estrutura[data-papel='window'] .estrutura-classe { color: var(--tr-window); }
+.estrutura[data-papel='candidate'] .estrutura-classe { color: var(--tr-candidate); }
+.estrutura[data-papel='write'] .estrutura-classe { color: var(--tr-write); }
+.estrutura[data-papel='sorted'] .estrutura-classe { color: var(--tr-sorted); }
+.estrutura[data-papel='visited'] .estrutura-classe { color: var(--tr-visited); }
+.estrutura[data-papel='pivot'] .estrutura-classe { color: var(--tr-pivot); }
+.estrutura[data-papel='idle'] .estrutura-classe { color: var(--tr-graphite); }
+
+/* Evidência fraca não afirma nome nenhum, e o selo diz isso pelo tom. */
+.estrutura-classe[data-afirma='nao'] {
+  color: var(--tr-graphite) !important;
+  font-style: italic;
+  text-transform: none;
+}
+
+.estrutura-confianca {
+  color: var(--tr-graphite-light);
+  font-size: var(--tr-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.estrutura-porque {
+  flex: 1;
+  min-inline-size: 12ch;
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+.estrutura-palco {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 200px;
+  max-block-size: 440px;
+  padding: var(--tr-s2);
+  overflow: auto;
+}
+
+/**
+ * Tamanho natural, com teto.
+ *
+ * Esticar o SVG para a largura do painel inflava os nós: uma lista de tres
+ * caixas virava tres caixas gigantes. Com largura e altura em pixels no
+ * proprio SVG, o desenho sai no tamanho que foi calculado e so encolhe quando
+ * nao cabe.
+ */
+.estrutura-svg {
+  max-inline-size: 100%;
+  block-size: auto;
+  color: var(--tr-idle);
+}
+
+.estrutura-vazia {
+  display: grid;
+  place-items: center;
+  min-block-size: 200px;
+}
+
+.estrutura-nada,
+.pilha-nada {
+  margin: 0;
+  padding: var(--tr-s4);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-sm);
+  font-style: italic;
+  text-align: center;
+}
+
+/* ── Nós e arestas ────────────────────────────────────────────────────────── */
+
+.estrutura-no-forma {
+  fill: var(--tr-ink);
+  stroke: var(--tr-fio);
+  stroke-width: 1.5;
+}
+
+.estrutura-no-texto {
+  fill: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: 13px;
+}
+
+/* O nó tocado pelo passo atual: cor **e** traço mais grosso, nunca só cor. */
+.estrutura-no[data-aceso='sim'] .estrutura-no-forma {
+  fill: var(--tr-panel-2);
+  stroke: var(--tr-compare);
+  stroke-width: 2.5;
+}
+
+.estrutura-no[data-aceso='sim'] .estrutura-no-texto {
+  fill: var(--tr-compare);
+}
+
+.estrutura-ligacao-traco {
+  fill: none;
+  stroke: var(--tr-fio);
+  stroke-width: 1.5;
+}
+
+/**
+ * A aresta que fecha o ciclo é tracejada e quente.
+ *
+ * É a informação mais importante do desenho inteiro: é ela que separa árvore
+ * de grafo. Desenhá-la igual às outras esconderia justamente o que o aluno
+ * precisa ver.
+ */
+.estrutura-ligacao[data-retorno='sim'] .estrutura-ligacao-traco {
+  stroke: var(--tr-swap);
+  stroke-dasharray: 4 3;
+}
+
+.estrutura-ligacao[data-retorno='sim'] {
+  color: var(--tr-swap);
+}
+
+/* ── A chegada dos nós ────────────────────────────────────────────────────── */
+
+.estrutura-no {
+  animation: chegar var(--tr-step) var(--tr-spring) backwards;
+  /* 40ms por camada: rápido o bastante para não atrasar a leitura, lento o
+     bastante para a ordem de construção ser percebida. */
+  animation-delay: calc(var(--camada, 0) * 40ms);
+}
+
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(0.6);
+  }
+}
+
+.estrutura-medidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s3);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-ink);
+}
+
+.estrutura-medida {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s1);
+  font-size: var(--tr-t-xs);
+}
+
+.estrutura-medida-rotulo {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.estrutura-medida-valor {
+  color: var(--tr-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Memória ──────────────────────────────────────────────────────────────── */
+
+.memoria {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 1.4fr);
+  gap: var(--tr-border);
+  background: var(--tr-fio);
+  border: var(--tr-border) solid var(--tr-fio);
+}
+
+.memoria-coluna {
+  padding: var(--tr-s2) var(--tr-s3) var(--tr-s3);
+  background: var(--tr-panel);
+  min-inline-size: 0;
+  overflow: auto;
+  max-block-size: 340px;
+}
+
+.memoria-heap {
+  background: var(--tr-ink);
+}
+
+.memoria-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  margin: 0 0 var(--tr-s2);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tr-graphite-light);
+}
+
+.memoria-quadro {
+  color: var(--tr-graphite);
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.memoria-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+}
+
+.memoria-variavel,
+.memoria-campo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tr-s2);
+  font-size: var(--tr-t-sm);
+}
+
+.memoria-nome,
+.memoria-chave {
+  color: var(--tr-read);
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memoria-chave {
+  color: var(--tr-graphite-light);
+}
+
+.memoria-valor {
+  color: var(--tr-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.memoria-vazio {
+  margin: 0;
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+/**
+ * A ficha de referência.
+ *
+ * Duas fichas com o mesmo número são duas variáveis olhando para o mesmo
+ * objeto — a lição de aliasing sem uma palavra de texto.
+ */
+.memoria-ficha {
+  padding: 0 var(--tr-s1);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: transparent;
+  color: var(--tr-visited);
+  font: inherit;
+  font-size: var(--tr-t-xs);
+  cursor: pointer;
+  transition: background var(--tr-quick) linear, color var(--tr-quick) linear;
+}
+
+.memoria-ficha[data-aceso='sim'] {
+  background: var(--tr-visited);
+  color: var(--tr-ink);
+}
+
+.memoria-objeto {
+  padding: var(--tr-s1) var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+  transition: border-color var(--tr-quick) linear;
+}
+
+.memoria-objeto[data-aceso='sim'] {
+  border-color: var(--tr-visited);
+  box-shadow: inset 2px 0 0 var(--tr-visited);
+}
+
+.memoria-objeto-topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  margin-block-end: var(--tr-s1);
+  font-size: var(--tr-t-xs);
+}
+
+.memoria-endereco {
+  color: var(--tr-visited);
+}
+
+.memoria-especie,
+.memoria-construtor {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.memoria-campos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memoria-resto {
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+/* ── Pilha ────────────────────────────────────────────────────────────────── */
+
+.pilha {
+  display: flex;
+  flex-direction: column;
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+  min-inline-size: 0;
+}
+
+.pilha-selo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-ink);
+}
+
+.pilha-classe {
+  font-size: var(--tr-t-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tr-graphite-light);
+}
+
+.pilha[data-classe='em-arvore'] .pilha-classe { color: var(--tr-visited); }
+.pilha[data-classe='mutua'] .pilha-classe { color: var(--tr-pivot); }
+.pilha[data-classe='linear'] .pilha-classe { color: var(--tr-read); }
+
+.pilha-porque {
+  flex: 1;
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+.pilha-medidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s4);
+  margin: 0;
+  padding: var(--tr-s2) var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.pilha-medida {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s1);
+  font-size: var(--tr-t-xs);
+}
+
+.pilha-medida dt {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.pilha-medida dd {
+  margin: 0;
+  color: var(--tr-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.pilha-medida[data-alerta='sim'] dd {
+  color: var(--tr-compare);
+}
+
+.pilha-aviso {
+  margin: 0;
+  padding: var(--tr-s2) var(--tr-s3);
+  border-inline-start: 2px solid var(--tr-compare);
+  background: var(--tr-ink);
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+}
+
+.pilha-arvore {
+  margin: 0;
+  padding: var(--tr-s2) var(--tr-s3);
+  list-style: none;
+  overflow: auto;
+  max-block-size: 300px;
+}
+
+/**
+ * O degrau é a profundidade.
+ *
+ * A indentação não é estética: é a única coisa na tela que diz que um quadro
+ * está **dentro** de outro. É o mesmo gesto do neo-tree, e por isso a guia de
+ * 1px também está aqui.
+ */
+.pilha-quadro {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  padding-block: 1px;
+  padding-inline-start: calc(var(--nivel, 0) * var(--tr-s3));
+  border-inline-start: var(--tr-border) solid var(--tr-fio);
+  font-size: var(--tr-t-sm);
+  color: var(--tr-graphite-light);
+}
+
+.pilha-quadro[data-folha='sim'] {
+  color: var(--tr-graphite);
+}
+
+.pilha-quadro[data-recalculado='sim'] {
+  color: var(--tr-compare);
+}
+
+.pilha-args {
+  color: var(--tr-graphite);
+}
+
+.pilha-marca {
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  color: var(--tr-graphite);
+}
+
+.pilha-marca-alerta {
+  color: var(--tr-compare);
+}
+
+.pilha-corte {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+/* ── Menos movimento ──────────────────────────────────────────────────────── */
+
+/* Quem pede menos movimento recebe a mesma informação, sem a encenação. */
+@media (prefers-reduced-motion: reduce) {
+  .estrutura-no {
+    animation: none;
+  }
+}

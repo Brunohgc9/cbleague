@@ -22,6 +22,8 @@ export { instrumentar } from './instrumentar.js';
 export type { ResultadoDaInstrumentacao } from './instrumentar.js';
 
 export { executar } from './executar.js';
+export { melhorForma } from './melhor.js';
+export type { MelhorForma } from './melhor.js';
 export type { Execucao, Instante, OpcoesDeExecucao } from './executar.js';
 export type {
   InferenciaDeRecursao,

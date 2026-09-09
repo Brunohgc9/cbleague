@@ -1,0 +1,290 @@
+/**
+ * Os desafios — índice e página de problema.
+ *
+ * Uma página por problema, e a página é larga de propósito: enunciado e editor
+ * lado a lado, e o painel de análise ocupando a largura inteira embaixo. É a
+ * única tela do produto onde três coisas densas convivem, e por isso é a única
+ * que mostra **uma por vez**.
+ */
+
+.desafios {
+  max-inline-size: 1000px;
+  margin-inline: auto;
+  padding: var(--tr-s5) var(--tr-s3) var(--tr-s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s4);
+}
+
+.desafios-topo {
+  padding-block-end: var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.desafios-titulo {
+  margin: 0 0 var(--tr-s1);
+  font-size: var(--tr-t-lg);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.desafios-topo p {
+  margin: 0;
+  max-inline-size: 68ch;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+}
+
+.desafios-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desafios-item {
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: 4ch 12px 1fr auto auto;
+  align-items: center;
+  gap: var(--tr-s3);
+  min-block-size: 34px;
+  padding-inline: var(--tr-s2);
+  border: 0;
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  background: transparent;
+  color: var(--tr-chalk);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--tr-quick) linear;
+}
+
+.desafios-item:hover {
+  background: var(--tr-panel-2);
+}
+
+.desafios-numero {
+  color: var(--tr-graphite);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--tr-t-xs);
+}
+
+.desafios-tags {
+  font-size: var(--tr-t-xs);
+}
+
+.desafios-dificuldade,
+.desafio-dificuldade {
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.08em;
+}
+
+/* Dificuldade tem cor **e** palavra: a cor sozinha não informa quem não a vê. */
+:is(.desafios-dificuldade, .desafio-dificuldade)[data-nivel='facil'] { color: var(--tr-sorted); }
+:is(.desafios-dificuldade, .desafio-dificuldade)[data-nivel='medio'] { color: var(--tr-compare); }
+:is(.desafios-dificuldade, .desafio-dificuldade)[data-nivel='dificil'] { color: var(--tr-swap); }
+
+/* ── A página do problema ─────────────────────────────────────────────────── */
+
+.desafio-pagina {
+  max-inline-size: 1500px;
+  margin-inline: auto;
+  padding: var(--tr-s3) var(--tr-s3) var(--tr-s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s3);
+}
+
+.desafio-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tr-s3);
+  padding-block-end: var(--tr-s2);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.desafio-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  margin: 0;
+  font-size: var(--tr-t-lg);
+  font-weight: 600;
+}
+
+.desafio-numero {
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.desafio-tags {
+  display: flex;
+  gap: var(--tr-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+.desafio-corpo {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--tr-s3);
+  align-items: start;
+}
+
+.desafio-secao {
+  margin: 0 0 var(--tr-s2);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tr-graphite);
+}
+
+.desafio-enunciado {
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+}
+
+.desafio-enunciado p {
+  margin: 0 0 var(--tr-s4);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
+  line-height: 1.5;
+}
+
+.desafio-exemplos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+}
+
+.desafio-exemplos li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  font-size: var(--tr-t-sm);
+}
+
+.desafio-exemplos code {
+  color: var(--tr-read);
+  overflow-x: auto;
+}
+
+.desafio-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  min-inline-size: 0;
+}
+
+.desafio-editor-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tr-s3);
+}
+
+.desafio-editor-topo .desafio-secao {
+  margin: 0;
+}
+
+.desafio-estado {
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+.desafio-estado[data-rodando='sim'] {
+  color: var(--tr-read);
+}
+
+/* A linha do gutter que o passo atual está executando. */
+.editor-numeros span[data-atual='sim'] {
+  color: var(--tr-compare);
+}
+
+/* ── As vistas ────────────────────────────────────────────────────────────── */
+
+.desafio-vistas {
+  display: flex;
+  flex-direction: column;
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+}
+
+.desafio-painel {
+  padding: var(--tr-s2);
+  min-block-size: 260px;
+}
+
+.desafio-espera {
+  margin: 0;
+  padding: var(--tr-s5);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-sm);
+  font-style: italic;
+  text-align: center;
+}
+
+/**
+ * A régua de passos.
+ *
+ * É o controle mais importante da tela: arrastar reconstrói a estrutura no
+ * estado de qualquer instante. Fica logo abaixo das abas e acima do desenho,
+ * porque é dali que se olha para o desenho.
+ */
+.regua {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  padding: var(--tr-s1) var(--tr-s3);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-ink);
+  font-size: var(--tr-t-xs);
+}
+
+.regua-rotulo {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+.regua-controle {
+  flex: 1;
+  min-inline-size: 0;
+  accent-color: var(--tr-fio-vivo);
+}
+
+.regua-posicao {
+  display: flex;
+  gap: var(--tr-s2);
+  color: var(--tr-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.regua-linha {
+  color: var(--tr-graphite);
+  font-style: italic;
+}
+
+/* ── Estreito ─────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .desafio-corpo {
+    grid-template-columns: 1fr;
+  }
+
+  .memoria {
+    grid-template-columns: 1fr;
+  }
+}

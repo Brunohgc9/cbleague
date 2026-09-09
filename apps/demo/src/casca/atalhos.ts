@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 import type { Grupo } from './Inicio.js';
 
 /** Onde o produto pode estar. */
-export type Destino = 'inicio' | 'aprender' | 'competir';
+export type Destino = 'inicio' | 'aprender' | 'competir' | 'desafios';
 
 export interface Atalho {
   readonly tecla: string;
@@ -25,6 +25,12 @@ export const GRUPOS: readonly Grupo[] = [
     acoes: [
       { tecla: 'a', rotulo: 'catálogo de algoritmos', icone: '▤', papel: 'read' },
       { tecla: 'v', rotulo: 'ver a máquina executando', icone: '▶', papel: 'sorted' },
+    ],
+  },
+  {
+    nome: 'praticar',
+    acoes: [
+      { tecla: 'c', rotulo: 'resolver um problema', icone: '⌗', papel: 'read' },
     ],
   },
   {
@@ -48,6 +54,7 @@ export const GRUPOS: readonly Grupo[] = [
 const DESTINO_DA_TECLA: Readonly<Record<string, Destino>> = {
   a: 'aprender',
   v: 'aprender',
+  c: 'desafios',
   d: 'competir',
   m: 'competir',
   t: 'competir',

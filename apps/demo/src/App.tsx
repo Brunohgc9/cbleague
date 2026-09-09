@@ -15,7 +15,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import type { PerfilDeJogador } from '@cbleague/compete';
+import { DESAFIOS, type PerfilDeJogador } from '@cbleague/compete';
 
 import { Aprender } from './aprender/Aprender.js';
 import { Competicao } from './competicao/Competicao.js';
@@ -24,6 +24,9 @@ import { Flutuante } from './casca/Flutuante.js';
 import { Inicio } from './casca/Inicio.js';
 import { LinhaDeComando, type Comando } from './casca/LinhaDeComando.js';
 import { GRUPOS, destinoDe, useAtalhos, type Destino } from './casca/atalhos.js';
+import { useRota, type Rota } from './casca/rota.js';
+import { ListaDeDesafios } from './desafios/ListaDeDesafios.js';
+import { PaginaDeDesafio } from './desafios/PaginaDeDesafio.js';
 import { Entrada } from './conta/Entrada.js';
 import {
   carregarConta,
@@ -37,6 +40,8 @@ import '@cbleague/react/cbleague.css';
 import './casca/casca.css';
 import './casca/inicio.css';
 import './aprender/aprender.css';
+import './desafios/desafios.css';
+import '@cbleague/visual/visual.css';
 import './competicao/competicao.css';
 import './competicao/codigo.css';
 import './competicao/perfil.css';
@@ -46,6 +51,7 @@ import './conta/conta.css';
 const ABAS: readonly Aba[] = [
   { id: 'inicio', rotulo: 'início', tecla: '⌂' },
   { id: 'aprender', rotulo: 'aprender', tecla: 'a' },
+  { id: 'desafios', rotulo: 'desafios', tecla: 'c' },
   { id: 'competir', rotulo: 'competir', tecla: 'd' },
 ];
 
@@ -54,7 +60,7 @@ const TEMAS = ['storm', 'night', 'moon', 'day'];
 type Sobreposicao = 'nenhuma' | 'comando' | 'ajuda';
 
 export function App(): JSX.Element {
-  const [area, setArea] = useState<Destino>('inicio');
+  const [rota, irPara] = useRota();
   const [conta, setConta] = useState<PerfilDeJogador | null>(null);
   const [visitante, setVisitante] = useState(false);
   const [acessos, setAcessos] = useState<Acessos | null>(null);
@@ -80,11 +86,17 @@ export function App(): JSX.Element {
     salvarConta(perfil, total);
   };
 
-  const irPara = useCallback((destino: Destino) => setArea(destino), []);
-  const voltar = useCallback(() => setArea('inicio'), []);
+  // O atalho de teclado fala em 'destino'; o roteador fala em 'rota'. Esta e a
+  // unica traducao entre os dois, e ela mora aqui de proposito: o mapa de
+  // teclas nao precisa saber que existe hash na URL.
+  const irParaDestino = useCallback(
+    (destino: Destino) => irPara({ nome: destino } as Rota),
+    [irPara],
+  );
+  const voltar = useCallback(() => irPara({ nome: 'inicio' }), [irPara]);
 
   useAtalhos({
-    onDestino: irPara,
+    onDestino: irParaDestino,
     onComando: () => setSobre('comando'),
     onAjuda: () => setSobre('ajuda'),
     onVoltar: voltar,
@@ -93,11 +105,12 @@ export function App(): JSX.Element {
 
   const comandos: readonly Comando[] = useMemo(
     () => [
-      { nome: 'inicio', descricao: 'volta para a tela inicial', executar: () => setArea('inicio') },
-      { nome: 'aprender', descricao: 'catálogo e visualizador', executar: () => setArea('aprender') },
-      { nome: 'duelo', descricao: 'competição contra alguém', executar: () => setArea('competir') },
-      { nome: 'ranking', descricao: 'a tabela e os perfis', executar: () => setArea('competir') },
-      { nome: 'perfil', descricao: 'o seu perfil e conquistas', executar: () => setArea('competir') },
+      { nome: 'inicio', descricao: 'volta para a tela inicial', executar: () => irPara({ nome: 'inicio' }) },
+      { nome: 'aprender', descricao: 'catálogo e visualizador', executar: () => irPara({ nome: 'aprender' }) },
+      { nome: 'desafios', descricao: 'problemas para resolver', executar: () => irPara({ nome: 'desafios' }) },
+      { nome: 'duelo', descricao: 'competição contra alguém', executar: () => irPara({ nome: 'competir' }) },
+      { nome: 'ranking', descricao: 'a tabela e os perfis', executar: () => irPara({ nome: 'competir' }) },
+      { nome: 'perfil', descricao: 'o seu perfil e conquistas', executar: () => irPara({ nome: 'competir' }) },
       {
         // Tema desconhecido volta para `storm` em vez de sumir com a tela:
         // comando digitado errado não pode deixar o produto sem cor nenhuma.
@@ -126,7 +139,7 @@ export function App(): JSX.Element {
         onEntrar={(perfil) => {
           setConta(perfil);
           salvarConta(perfil, 0);
-          setArea('inicio');
+          irPara({ nome: 'inicio' });
         }}
         onVisitar={() => setVisitante(true)}
       />
@@ -134,7 +147,7 @@ export function App(): JSX.Element {
   }
 
   const nome = conta?.nome ?? 'visitante';
-  const modo: Modo = area === 'competir' ? 'partida' : 'aprendendo';
+  const modo: Modo = rota.nome === 'competir' ? 'partida' : 'aprendendo';
 
   const esquerda: readonly BlocoDeStatus[] = [
     { rotulo: 'conta', valor: `${nome} · local` },
@@ -156,24 +169,33 @@ export function App(): JSX.Element {
       <Casca
         tema={tema}
         abas={ABAS}
-        ativa={area}
-        onTrocar={(id) => setArea(id as Destino)}
+        ativa={rota.nome === 'desafio' ? 'desafios' : rota.nome}
+        onTrocar={(id) => irParaDestino(id as Destino)}
         modo={modo}
         blocos={esquerda}
         direita={direita}
       >
-        {area === 'inicio' && (
+        {rota.nome === 'inicio' && (
           <Inicio
             grupos={GRUPOS}
             legenda={`sessão de ${nome} — conta local, sem senha e sem e-mail`}
             onAcao={(tecla) => {
               const destino = destinoDe(tecla);
-              if (destino !== undefined) setArea(destino);
+              if (destino !== undefined) irParaDestino(destino);
             }}
           />
         )}
-        {area === 'aprender' && <Aprender />}
-        {area === 'competir' && (
+        {rota.nome === 'aprender' && <Aprender />}
+
+        {rota.nome === 'desafios' && (
+          <ListaDeDesafios
+            desafios={DESAFIOS}
+            onAbrir={(id) => irPara({ nome: 'desafio', id })}
+          />
+        )}
+
+        {rota.nome === 'desafio' && <AbrirDesafio id={rota.id} onVoltar={() => irPara({ nome: 'desafios' })} />}
+        {rota.nome === 'competir' && (
           <Competicao
             key={conta?.id ?? 'visitante'}
             {...(conta !== null ? { conta } : {})}
@@ -193,7 +215,7 @@ export function App(): JSX.Element {
             legenda="a mesma tabela que monta a tela inicial — não existe uma segunda lista"
             onAcao={(tecla) => {
               const destino = destinoDe(tecla);
-              if (destino !== undefined) setArea(destino);
+              if (destino !== undefined) irParaDestino(destino);
               setSobre('nenhuma');
             }}
           />
@@ -201,4 +223,34 @@ export function App(): JSX.Element {
       )}
     </>
   );
+}
+
+/**
+ * Resolve o id da rota num desafio.
+ *
+ * Id que não existe — link velho, ou alguém editando a URL na mão — devolve um
+ * aviso com caminho de volta, e não uma tela branca. É o caso mais provável de
+ * alguém chegar aqui por link compartilhado.
+ */
+function AbrirDesafio({
+  id,
+  onVoltar,
+}: {
+  readonly id: string;
+  readonly onVoltar: () => void;
+}): JSX.Element {
+  const desafio = DESAFIOS.find((d) => d.id === id);
+  if (desafio === undefined) {
+    return (
+      <div className="desafios">
+        <p className="diagnostico" role="alert">
+          <span aria-hidden="true">●</span> não existe desafio com o id <code>{id}</code>
+        </p>
+        <button type="button" className="botao botao-discreto" onClick={onVoltar}>
+          ← ver a lista
+        </button>
+      </div>
+    );
+  }
+  return <PaginaDeDesafio desafio={desafio} onVoltar={onVoltar} />;
 }
