@@ -488,6 +488,40 @@ function montarPlana(classe: Classe, porque: string, vertices: readonly Vertice[
   };
 }
 
+/* ── A porta para outras linguagens ───────────────────────────────────────── */
+
+/**
+ * Classifica um grafo que veio de qualquer lugar.
+ *
+ * A fotografia de heap é **uma** fonte de vértices e arestas, não a única. Um
+ * programa em C#, C, Java ou Python roda no juiz, emite um trace com os verbos
+ * `node` e `link`, e chega aqui com o mesmo par de listas. Daqui para baixo o
+ * classificador não sabe — nem precisa saber — de onde o grafo veio.
+ *
+ * É isto que faz a inferência ser da **plataforma**, e não do JavaScript: o
+ * caminho por `acorn` (ADR-011) é o atalho que serve o browser em tempo real; o
+ * caminho por trace serve todas as linguagens, e é o mesmo julgamento.
+ */
+export function classificarGrafo(
+  vertices: readonly Vertice[],
+  arestas: readonly Aresta[],
+  familia: Familia,
+): Inferencia {
+  const ids = vertices.map((v) => v.id);
+  const m = medir(ids, arestas);
+  const { classe, porque } = decidir(m, ids, arestas, familia);
+
+  return {
+    classe,
+    familia,
+    confianca: confiancaDe(vertices.length, arestas.length),
+    porque,
+    vertices,
+    arestas,
+    metricas: { nos: vertices.length, arestas: arestas.length, ...m },
+  };
+}
+
 /* ── A entrada ────────────────────────────────────────────────────────────── */
 
 const INDETERMINADA: Inferencia = {

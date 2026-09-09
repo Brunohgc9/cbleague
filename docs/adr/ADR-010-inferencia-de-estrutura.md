@@ -100,3 +100,45 @@ fraca, nunca chutada com cara de certeza. Uma tela que afirma "isto é uma
 - Ghiya & Hendren, *Is it a Tree, a DAG, or a Cyclic Graph?*, POPL '96 — [dl.acm.org/doi/10.1145/237721.237724](https://dl.acm.org/doi/10.1145/237721.237724)
 - Aftandilian et al., *Heapviz: interactive heap visualization for program understanding and debugging* — [dl.acm.org/doi/10.1145/1879211.1879222](https://dl.acm.org/doi/10.1145/1879211.1879222)
 - *Shape-analysis driven memory graph visualization*, ICPC '22 — [dl.acm.org/doi/10.1145/3524610.3527913](https://dl.acm.org/doi/10.1145/3524610.3527913)
+
+---
+
+## Adendo (2026-09-09) — o caminho de todas as linguagens
+
+A primeira implementação lia a memória de um programa **JavaScript**
+instrumentado com `acorn` (ADR-011). Isso deixou a inferência parecendo um
+recurso do JavaScript, e ela não é — nem podia ser, num produto que promete
+seis linguagens e depois SQL e Docker.
+
+A correção não exigiu classificador novo. O trace da ADR-003 **já carregava** o
+que era preciso, sem que ninguém tivesse planejado isso:
+
+| Verbo do trace | Vira |
+|---|---|
+| `node` | um vértice |
+| `link` (com `slot`) | uma aresta, e o campo que a criou |
+| `unlink`, `drop` | a remoção |
+| `push` / `pop` | entrada e saída de quadro — a recursão |
+
+Então o classificador passou a receber **vértices e arestas**, e não uma
+fotografia de heap. A fotografia virou uma das fontes; o trace é a outra. Daqui
+para baixo nada sabe de onde o grafo veio, e é isso que faz a inferência ser da
+plataforma.
+
+**A detecção de coleção também sobreviveu à mudança, e sem ler nome nenhum.** No
+heap, a pergunta era "o valor do campo era um array?". No trace, é "o mesmo par
+(origem, campo) apareceu mais de uma vez?" — porque um campo que guarda uma
+referência liga uma vez, e uma lista de vizinhos liga várias. Mesma resposta,
+outra evidência.
+
+**Verificado com os traces que já existiam no repositório**, emitidos por
+`dotnet run` e por `gcc`, sem uma linha de JavaScript envolvida: a inserção em
+BST em C# é classificada como árvore binária, e o backtracking de Subsets como
+recursão em árvore.
+
+### O que continua diferente, e precisa ser dito na tela
+
+Em JavaScript a estrutura aparece **enquanto se digita**, porque o programa roda
+no browser. Nas outras cinco, aparece **depois de rodar**, porque o programa roda
+no juiz. É a diferença entre tempo real e um clique de distância — não entre ter
+e não ter.

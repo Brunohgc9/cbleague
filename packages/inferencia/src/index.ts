@@ -13,7 +13,7 @@
 export { fotografar, comoTexto, LIMITES_PADRAO } from './heap.js';
 export type { Heap, NoDoHeap, Campo, Especie, Primitivo, LimitesDaFoto } from './heap.js';
 
-export { inferir } from './forma.js';
+export { inferir, classificarGrafo } from './forma.js';
 export type { Inferencia, Classe, Familia, Vertice, Aresta } from './forma.js';
 
 export { inferirRecursao } from './recursao.js';
@@ -23,6 +23,8 @@ export type { ResultadoDaInstrumentacao } from './instrumentar.js';
 
 export { executar } from './executar.js';
 export { melhorForma } from './melhor.js';
+
+export { inferirDoTrace, eventosDePilhaDoTrace } from './deTrace.js';
 export type { MelhorForma } from './melhor.js';
 export type { Execucao, Instante, OpcoesDeExecucao } from './executar.js';
 export type {
