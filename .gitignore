@@ -18,3 +18,6 @@ emitters/c/exemplo.exe
 # folha de contato dos sprites: gerada por scripts/folha.mjs
 apps/demo/public/folha.html
 .scratch/
+
+# worktrees dos agentes em paralelo
+.claude/worktrees/
