@@ -17,6 +17,12 @@ export { inferir } from './forma.js';
 export type { Inferencia, Classe, Familia, Vertice, Aresta } from './forma.js';
 
 export { inferirRecursao } from './recursao.js';
+
+export { instrumentar } from './instrumentar.js';
+export type { ResultadoDaInstrumentacao } from './instrumentar.js';
+
+export { executar } from './executar.js';
+export type { Execucao, Instante, OpcoesDeExecucao } from './executar.js';
 export type {
   InferenciaDeRecursao,
   ClasseDeRecursao,

@@ -62,6 +62,16 @@ export interface Aresta {
   readonly para: string;
   /** O campo que criou a aresta. Aparece na tela como rótulo da seta. */
   readonly porCampo: string;
+  /**
+   * A aresta saiu de dentro de uma coleção — `no.vizinhos.push(outro)` — e não
+   * de um campo que guarda **uma** referência — `no.prox = outro`.
+   *
+   * É a diferença entre "este nó tem uma lista de ligações" e "este nó tem o
+   * próximo". Ninguém guarda o único sucessor de uma lista circular dentro de
+   * um array, e é isso que impede um triângulo de vizinhos de ser lido como
+   * lista. Não olha nome nenhum: olha se o valor do campo era uma coleção.
+   */
+  readonly viaColecao: boolean;
 }
 
 export interface Inferencia {
@@ -215,18 +225,21 @@ function decidir(
     //   dois campos → ida por um, volta pelo outro: ligação dupla;
     //   três ou mais → é grafo, e nenhum apelido salva.
     const campos = new Set(arestas.map((a) => a.porCampo));
+    // Lista, simples ou dupla, guarda **uma** referencia por campo. Se as
+    // arestas sairam de colecoes, o autor modelou vizinhanca, nao sucessao.
+    const deColecao = arestas.some((a) => a.viaColecao);
 
     // Com dois nós, ligação dupla e ciclo de dois são o **mesmo desenho**.
     // Não há como decidir, então não se decide: cai em grafo, e a confiança
     // baixa já avisa a tela para não afirmar o nome.
-    if (campos.size === 2 && vertices.length >= 3 && ehCaminhoDuplo(vertices, arestas)) {
+    if (!deColecao && campos.size === 2 && vertices.length >= 3 && ehCaminhoDuplo(vertices, arestas)) {
       return {
         classe: 'lista-dupla',
         porque: 'ida por um campo, volta por outro, e os nós formam um caminho',
       };
     }
 
-    if (campos.size === 1 && m.maxGrauDeSaida <= 1 && m.maxGrauDeEntrada <= 1) {
+    if (!deColecao && campos.size === 1 && m.maxGrauDeSaida <= 1 && m.maxGrauDeEntrada <= 1) {
       return {
         classe: 'lista-circular',
         porque: 'um ponteiro por nó, sempre o mesmo campo, e o último volta ao primeiro',
@@ -289,7 +302,7 @@ function porReferencia(heap: Heap): Candidata | null {
 
         // Ponteiro direto para um nó do mesmo tipo: `no.prox = outro`.
         if (doGrupo.has(alvo.id)) {
-          arestas.push({ de: String(id), para: String(alvo.id), porCampo: campo.chave });
+          arestas.push({ de: String(id), para: String(alvo.id), porCampo: campo.chave, viaColecao: false });
           continue;
         }
 
@@ -299,7 +312,7 @@ function porReferencia(heap: Heap): Candidata | null {
         if (alvo.especie === 'array' || alvo.especie === 'conjunto') {
           for (const item of alvo.campos) {
             if (item.alvo !== null && doGrupo.has(item.alvo)) {
-              arestas.push({ de: String(id), para: String(item.alvo), porCampo: campo.chave });
+              arestas.push({ de: String(id), para: String(item.alvo), porCampo: campo.chave, viaColecao: true });
             }
           }
         }
@@ -332,7 +345,7 @@ function chavesDeAdjacencia(no: NoDoHeap, heap: Heap): Aresta[] | null {
       // Aresta para objeto não é adjacência por valor — isso é o caso 1.
       if (item.alvo !== null) return null;
       if (item.valor === undefined) continue;
-      arestas.push({ de: campo.chave, para: String(item.valor), porCampo: campo.chave });
+      arestas.push({ de: campo.chave, para: String(item.valor), porCampo: campo.chave, viaColecao: true });
     }
   }
 
@@ -364,10 +377,35 @@ function porAdjacencia(heap: Heap): { vertices: string[]; arestas: Aresta[] } | 
 
 const ehPrimitivo = (c: { alvo: number | null }): boolean => c.alvo === null;
 
-function plana(heap: Heap): Inferencia | null {
-  const raiz = heap.raizes[0] === undefined ? undefined : heap.nos.get(heap.raizes[0]);
-  if (raiz === undefined) return null;
+/**
+ * A melhor forma plana no heap inteiro.
+ *
+ * Não basta olhar a raiz: a raiz é o **objeto de escopo** que o runner monta
+ * com as variáveis vivas, então uma matriz nunca está na raiz — está um nível
+ * abaixo, guardada numa variável. Varrer tudo e escolher a forma mais
+ * específica é o que faz `const dp = [[…]]` ser reconhecido como matriz em vez
+ * de "um dicionário chamado dp".
+ *
+ * A ordem de preferência é a ordem da especificidade: matriz diz mais que
+ * sequência, que diz mais que mapa.
+ */
+const RANQUE: Readonly<Record<string, number>> = { matriz: 3, sequencia: 2, mapa: 1 };
 
+function plana(heap: Heap): Inferencia | null {
+  let melhor: Inferencia | null = null;
+  for (const no of heap.nos.values()) {
+    const candidata = planaDoNo(no, heap);
+    if (candidata === null) continue;
+    const r = RANQUE[candidata.classe] ?? 0;
+    const rMelhor = melhor === null ? -1 : (RANQUE[melhor.classe] ?? 0);
+    if (r > rMelhor || (r === rMelhor && candidata.vertices.length > (melhor?.vertices.length ?? 0))) {
+      melhor = candidata;
+    }
+  }
+  return melhor;
+}
+
+function planaDoNo(raiz: NoDoHeap, heap: Heap): Inferencia | null {
   const vertices = raiz.campos.map((c, i) => ({
     id: String(i),
     rotulo: c.alvo === null ? textoCurto(c.valor) : '⟨obj⟩',
