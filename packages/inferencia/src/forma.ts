@@ -361,10 +361,28 @@ function porAdjacencia(heap: Heap): { vertices: string[]; arestas: Aresta[] } | 
     if (arestas === null || arestas.length === 0) continue;
 
     const chaves = new Set(no.campos.map((c) => c.chave));
-    // A prova de que é adjacência e não um dicionário qualquer: pelo menos um
-    // destino é também uma chave. Sem isso, `{ frutas: ['maçã'] }` viraria grafo.
-    const fecha = arestas.some((a) => chaves.has(a.para));
-    if (!fecha) continue;
+
+    /**
+     * A prova de que é adjacência, e não um dicionário qualquer.
+     *
+     * "Pelo menos um destino é chave" foi a primeira regra e era fraca demais.
+     * Ela transformava **agrupar anagramas** em grafo: o dicionário vai de
+     * `"aet"` para `["eat","tea","ate"]`, e basta uma palavra que já esteja em
+     * ordem alfabética — `"act"` — para ela ser igual à própria chave. Uma
+     * coincidência em seis, e o classificador anunciava um grafo que não existe.
+     *
+     * Num grafo de verdade **quase todo** destino é vértice, porque destino é
+     * vértice por definição — o diamante `{a:[b,c], b:[d], c:[d], d:[]}` fecha
+     * em 100%. O agrupamento de anagramas fecha em 33%, mesmo contando `"los"`
+     * e `"amor"`, que por acaso já estão em ordem alfabética.
+     *
+     * Então a régua é **proporção**, e só ela. Exigir também "dois destinos
+     * distintos" foi a primeira tentativa e derrubava grafo pequeno legítimo:
+     * `{a:['b'], b:[], z:[]}` é um grafo de três vértices e uma aresta, e a
+     * contagem de coincidências não sabe disso. A proporção sabe.
+     */
+    const dentro = arestas.filter((a) => chaves.has(a.para)).length;
+    if (dentro / arestas.length < 0.6) continue;
 
     const vertices = [...new Set([...chaves, ...arestas.map((a) => a.para)])];
     if (melhor === null || vertices.length > melhor.vertices.length) melhor = { vertices, arestas };
