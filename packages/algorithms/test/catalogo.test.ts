@@ -239,9 +239,16 @@ describe('a timeline', () => {
     linha.avancarTempo(5000);
     expect(linha.index).toBeLessThan(trace.events.length);
 
+    const parou = linha.index;
     const resposta = linha.responder(linha.predicaoPendente?.answer ?? 0);
     expect(resposta.correta).toBe(true);
+    // Responder destrava esta pergunta, não a lição inteira: o `seek` seguinte
+    // anda e para na próxima. É o que faz a aula ter mais de um momento de
+    // decisão, em vez de uma pergunta de cortesia no começo.
     linha.seek(trace.events.length);
+    expect(linha.index).toBeGreaterThan(parou);
+
+    avancarAte(linha, trace.events.length);
     expect(linha.index).toBe(trace.events.length);
   });
 

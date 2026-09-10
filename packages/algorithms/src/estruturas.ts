@@ -8,6 +8,7 @@
  * desenho, o vocabulário estaria errado.
  */
 import { Tracer } from '@cbleague/core';
+import { Roteiro, porqueBinario } from './roteiro.js';
 import type { Algoritmo } from './tipos.js';
 
 // ── árvore binária de busca ────────────────────────────────────────────────
@@ -33,6 +34,7 @@ export const bstInsert: Algoritmo<number[]> = {
 
   executar(entrada = [50, 30, 70, 20, 40, 60, 80, 35]) {
     const t = new Tracer({ algo: 'bst-insert', title: 'Inserção em BST', source: FONTE_BST, input: entrada });
+    const r = new Roteiro(t);
     t.group('arvore', 'tree', 'árvore');
 
     interface No {
@@ -66,19 +68,25 @@ export const bstInsert: Algoritmo<number[]> = {
         t.point('atual', atual.id);
         t.mark(atual.id, 'active');
         t.cost('comparações', 1);
-        const menor = t.branch(`${valor} < ${atual.valor}`, valor < atual.valor);
-        t.unmark(atual.id, 'active');
 
-        if (ordem === 3) {
-          t.predict({
-            q: `${valor} vai para a esquerda ou para a direita de ${atual.valor}?`,
-            options: ['esquerda', 'direita'],
-            answer: menor ? 0 : 1,
-            whyWrong: menor
-              ? ['', `${valor} é menor que ${atual.valor}, e menor sempre desce pela esquerda`]
-              : [`${valor} é maior que ${atual.valor}, e maior desce pela direita`, ''],
-          });
-        }
+        // A pergunta vem **antes** do `branch`. O `branch` é o evento que
+        // revela o caminho escolhido; perguntar depois dele seria pedir para a
+        // pessoa adivinhar uma coisa que a tela já contou.
+        const desceEsquerda = valor < atual.valor;
+        r.perguntar('lado', {
+          q: `${valor} vai para a esquerda ou para a direita de ${atual.valor}?`,
+          options: ['esquerda', 'direita'],
+          answer: desceEsquerda ? 0 : 1,
+          whyWrong: porqueBinario(
+            desceEsquerda ? 0 : 1,
+            desceEsquerda
+              ? `${valor} é menor que ${atual.valor}, e menor sempre desce pela esquerda`
+              : `${valor} é maior que ${atual.valor}, e maior desce pela direita`,
+          ),
+        });
+
+        const menor = t.branch(`${valor} < ${atual.valor}`, desceEsquerda);
+        t.unmark(atual.id, 'active');
 
         if (menor) {
           t.line(4);
@@ -151,6 +159,7 @@ export const dfs: Algoritmo = {
   executar(entrada) {
     const g = ((entrada as unknown as EntradaDeGrafo) ?? GRAFO_PADRAO) as EntradaDeGrafo;
     const t = new Tracer({ algo: 'dfs', title: 'DFS', source: FONTE_DFS, input: g as never });
+    const r = new Roteiro(t);
 
     t.group('g', 'graph', 'grafo');
     for (const no of g.nos) t.node(`g/${no}`, { group: 'g', label: no, value: no });
@@ -183,7 +192,23 @@ export const dfs: Algoritmo = {
         t.cost('arestas percorridas', 1);
 
         t.line(4);
-        const novo = t.branch(`${w} não visitado`, !visitados.has(w));
+
+        // O ponto de decisão do DFS: a busca desce por esta aresta ou ignora?
+        // É onde mora a diferença entre percorrer um grafo e girar em círculo.
+        const inedito = !visitados.has(w);
+        r.perguntar('desce', {
+          q: `a busca desce para ${w} agora?`,
+          options: ['desce', 'ignora'],
+          answer: inedito ? 0 : 1,
+          whyWrong: porqueBinario(
+            inedito ? 0 : 1,
+            inedito
+              ? `${w} ainda não está escuro: nunca foi visitado, então a busca desce`
+              : `${w} já está escuro — visitar de novo faria a busca girar em círculo`,
+          ),
+        });
+
+        const novo = t.branch(`${w} não visitado`, inedito);
         if (novo) {
           t.mark(`g/${w}`, 'frontier');
           t.line(5);
@@ -227,6 +252,7 @@ export const reverseList: Algoritmo<number[]> = {
 
   executar(entrada = [1, 2, 3, 4, 5]) {
     const t = new Tracer({ algo: 'lc206-reverse-list', title: 'Reverse Linked List', source: FONTE_REVERSE, input: entrada });
+    const r = new Roteiro(t);
     t.group('lista', 'list', 'lista');
 
     entrada.forEach((valor, i) => {
@@ -253,24 +279,43 @@ export const reverseList: Algoritmo<number[]> = {
       t.line(5);
       t.point('proximo', proximo === null ? null : `n${proximo}`);
 
+      // O ponto de decisão da reversão não é um `if`: é para onde a seta de
+      // `atual` vai apontar. Errar aqui é perder a lista inteira, e é o erro
+      // clássico — por isso a pergunta vem antes do religamento, não depois.
+      r.perguntar('religa', {
+        q: `a seta de ${entrada[atual]} vai passar a apontar para onde?`,
+        options: ['para trás, o anterior', 'para a frente, o próximo'],
+        answer: 0,
+        whyWrong: [
+          '',
+          'apontar para a frente é o que a lista já fazia — reverter é justamente virar essa seta',
+        ],
+      });
+
       t.line(6);
       t.unlink(`n${atual}`, 'next');
       if (anterior !== null) t.link(`n${atual}`, `n${anterior}`, 'next');
       t.cost('ponteiros religados', 1);
 
-      if (atual === 1) {
-        t.predict({
-          q: 'depois de religar, para onde `atual` vai?',
-          options: ['para o próximo guardado', 'para o anterior'],
-          answer: 0,
-          whyWrong: ['', '`anterior` acabou de receber `atual` — voltar para ele seria andar em círculo'],
-        });
-      }
-
       t.unmark(`n${atual}`, 'active');
       t.mark(`n${atual}`, 'sorted');
       t.line(7);
       anterior = atual;
+
+      // O segundo ponto de decisão é a condição do laço. Ela parece óbvia até
+      // a pessoa reparar que quem manda parar é `atual`, e não `anterior`.
+      r.perguntar('continua', {
+        q: 'o laço faz mais uma volta?',
+        options: ['faz', 'para aqui'],
+        answer: proximo === null ? 1 : 0,
+        whyWrong: porqueBinario(
+          proximo === null ? 1 : 0,
+          proximo === null
+            ? '`proximo` é nulo: não sobrou nó nenhum à frente, e o laço para'
+            : 'ainda existe um nó guardado em `proximo` — o laço vai até `atual` ser nulo',
+        ),
+      });
+
       t.line(8);
       atual = proximo;
     }
@@ -307,6 +352,7 @@ export const twoSum: Algoritmo<number[]> = {
   executar(entrada = [2, 7, 11, 15, 3, 6]) {
     const alvo = 9;
     const t = new Tracer({ algo: 'lc1-two-sum', title: 'Two Sum', source: FONTE_TWOSUM, input: entrada });
+    const r = new Roteiro(t);
     const nums = t.array('nums', entrada, `nums (alvo = ${alvo})`);
     t.group('visto', 'hashmap', 'visto');
 
@@ -325,16 +371,20 @@ export const twoSum: Algoritmo<number[]> = {
       const falta = alvo - valor;
       t.say(`${valor} precisa de ${falta} para chegar em ${alvo}.`, 2);
 
-      if (i === 1) {
-        t.predict({
-          q: `${falta} já está no mapa?`,
-          options: ['sim', 'não'],
-          answer: visto.has(falta) ? 0 : 1,
-          whyWrong: visto.has(falta)
-            ? ['', 'o mapa guarda tudo que ficou para trás — e o complemento está lá']
-            : ['o mapa só tem o que já passou, e esse valor ainda não apareceu', ''],
-        });
-      }
+      // O ponto de decisão do two sum: a consulta ao mapa acerta ou não. É a
+      // pergunta que faz a pessoa perceber que o mapa só contém o passado.
+      const achou = visto.has(falta);
+      r.perguntar('complemento', {
+        q: `${falta} já está no mapa?`,
+        options: ['sim', 'não'],
+        answer: achou ? 0 : 1,
+        whyWrong: porqueBinario(
+          achou ? 0 : 1,
+          achou
+            ? 'o mapa guarda tudo que ficou para trás — e o complemento está lá'
+            : 'o mapa só tem o que já passou, e esse valor ainda não apareceu',
+        ),
+      });
 
       t.line(5);
       t.cost('consultas ao mapa', 1);
@@ -384,6 +434,7 @@ export const lcs: Algoritmo<string[]> = {
     const a = entrada[0] ?? 'ABCB';
     const b = entrada[1] ?? 'BDCA';
     const t = new Tracer({ algo: 'lcs', title: 'LCS', source: FONTE_LCS, input: entrada });
+    const r = new Roteiro(t);
 
     t.group('dp', 'matrix', `dp — "${a}" × "${b}"`, { rows: a.length + 1, cols: b.length + 1 });
     const dp: number[][] = [];
@@ -405,6 +456,21 @@ export const lcs: Algoritmo<string[]> = {
         t.mark(`dp/${i},${j}`, 'active');
         const iguais = a[i - 1] === b[j - 1];
         t.cost('células preenchidas', 1);
+
+        // O ponto de decisão da programação dinâmica: **de quais vizinhas** a
+        // célula vai ler. Quem entende isso entende DP; quem só decora a
+        // fórmula trava na primeira variação do problema.
+        r.perguntar('vizinha', {
+          q: `de onde dp[${i}][${j}] vai tirar o valor?`,
+          options: ['da diagonal, mais 1', 'do maior entre cima e esquerda'],
+          answer: iguais ? 0 : 1,
+          whyWrong: porqueBinario(
+            iguais ? 0 : 1,
+            iguais
+              ? `"${a[i - 1]}" e "${b[j - 1]}" são a mesma letra: ela entra na subsequência e a diagonal cresce 1`
+              : `"${a[i - 1]}" e "${b[j - 1]}" são letras diferentes: nada entra, e a célula herda o melhor vizinho`,
+          ),
+        });
 
         if (t.branch(`${a[i - 1]} == ${b[j - 1]}`, iguais)) {
           t.line(5);
