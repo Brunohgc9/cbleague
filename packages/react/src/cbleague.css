@@ -530,3 +530,34 @@
   font-family: var(--tr-font-prose);
   font-size: var(--tr-t-md);
 }
+
+/**
+ * O bisel de pixel art da célula.
+ *
+ * A célula era um retângulo de canto arredondado com fio fino — o vocabulário
+ * de outro produto. Agora ela é um **bloco**: canto reto, luz em cima e à
+ * esquerda, sombra embaixo e à direita, exatamente a convenção de iluminação
+ * que `@cbleague/pixel` aplica em todo sprite.
+ *
+ * A cor sai de `currentColor`, que o papel semântico já define no `<g>`. Então
+ * a célula comparando fica âmbar com bisel âmbar, a ordenada fica verde com
+ * bisel verde, e nenhuma cor nova entra no sistema para isso acontecer.
+ */
+.cbleague-no-luz {
+  fill: currentColor;
+  opacity: 0.55;
+}
+
+.cbleague-no-sombra {
+  fill: var(--tr-ink);
+  opacity: 0.45;
+}
+
+/* Sem papel, o bloco é matéria neutra: a luz vem do fio, não de uma cor. */
+.cbleague-no[data-papel='idle'] .cbleague-no-luz,
+.cbleague-no:not([data-papel]) .cbleague-no-luz {
+  fill: var(--tr-fio);
+  opacity: 1;
+}
+
+/* Quem pede menos movimento continua vendo o volume — bisel não é animação. */

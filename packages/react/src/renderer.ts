@@ -44,6 +44,9 @@ function definir(elemento: Element, atributos: Record<string, string | number>):
 interface Desenhado {
   readonly g: SVGGElement;
   readonly corpo: SVGElement;
+  /** As duas faixas do bisel: luz em cima e a esquerda, sombra embaixo e a direita. */
+  readonly luz: SVGPathElement | null;
+  readonly sombra: SVGPathElement | null;
   readonly valor: SVGTextElement;
   readonly slot: SVGTextElement | null;
   readonly selo: SVGPathElement | null;
@@ -176,10 +179,31 @@ export class RendererSvg {
   private criarNo(no: SceneNode): Desenhado {
     const g = criar('g', { class: 'cbleague-no', 'data-id': no.id, 'data-forma': no.shape });
 
+    /**
+     * Canto reto, nao arredondado.
+     *
+     * O `rx: 4` que estava aqui era o vocabulário de outro produto. Terminal
+     * tem canto reto, e pixel art tem canto reto por definição — não existe
+     * arredondamento numa grade de pixels inteiros.
+     */
     const corpo =
       no.shape === 'circle'
         ? criar('circle', { class: 'cbleague-no-corpo' })
-        : criar('rect', { class: 'cbleague-no-corpo', rx: 4 });
+        : criar('rect', { class: 'cbleague-no-corpo' });
+
+    /**
+     * O bisel de pixel art.
+     *
+     * Duas faixas em L: luz em cima e à esquerda, sombra embaixo e à direita.
+     * É a **mesma convenção de iluminação** dos sprites de `@cbleague/pixel` —
+     * luz vindo de cima e da esquerda, sempre —, e é o que faz a célula do
+     * vetor parecer a mesma matéria que o escudo de rank e o bloco da torre,
+     * em vez de um retângulo desenhado por outra pessoa.
+     *
+     * Só no bloco. Círculo é nó de grafo, e nó de grafo não é peça de jogo.
+     */
+    const luz = no.shape === 'circle' ? null : criar('path', { class: 'cbleague-no-luz' });
+    const sombra = no.shape === 'circle' ? null : criar('path', { class: 'cbleague-no-sombra' });
 
     const valor = criar('text', { class: 'cbleague-no-valor', 'text-anchor': 'middle' });
 
@@ -194,14 +218,18 @@ export class RendererSvg {
     // Selo de "concluído": a segunda pista do verde, para quem não vê verde.
     const selo = criar('path', { class: 'cbleague-no-selo', d: 'M0 0 l4 4 l7 -8' });
 
-    g.append(corpo, valor, selo);
+    // O bisel entra logo depois do corpo e antes do texto: ele e a superficie,
+    // nao um enfeite por cima do valor.
+    g.append(corpo);
+    if (luz !== null && sombra !== null) g.append(luz, sombra);
+    g.append(valor, selo);
     if (slot !== null) g.append(slot);
 
-    return { g, corpo, valor, slot, selo, papel: null, forma: no.shape };
+    return { g, corpo, luz, sombra, valor, slot, selo, papel: null, forma: no.shape };
   }
 
   private atualizarNo(desenhado: Desenhado, no: SceneNode): void {
-    const { g, corpo, valor, slot, selo } = desenhado;
+    const { g, corpo, luz, sombra, valor, slot, selo } = desenhado;
 
     if (desenhado.papel !== no.role) {
       definir(g, { 'data-papel': no.role });
@@ -216,7 +244,29 @@ export class RendererSvg {
     if (no.shape === 'circle') {
       definir(corpo, { cx: no.x + no.w / 2, cy: no.y + no.h / 2, r: Math.max(2, no.w / 2) });
     } else {
-      definir(corpo, { x: no.x, y: no.y, width: Math.max(1, no.w), height: Math.max(1, no.h) });
+      const w = Math.max(1, no.w);
+      const h = Math.max(1, no.h);
+      definir(corpo, { x: no.x, y: no.y, width: w, height: h });
+
+      // A espessura acompanha a celula: 3px numa celula de 56 e a proporcao que
+      // le como bisel; a mesma medida numa celula de 16 viraria borda grossa.
+      const e = Math.max(2, Math.min(4, Math.round(Math.min(w, h) / 16)));
+      const x = no.x;
+      const y = no.y;
+
+      // Dois "L" que se encaixam: o de cima-esquerda recebe a luz, o de
+      // baixo-direita recebe a sombra. Juntos formam a moldura inteira, sem
+      // sobrepor — é assim que um bloco de pixel art ganha volume sem gradiente.
+      if (luz !== null) {
+        definir(luz, {
+          d: `M${x} ${y + h} L${x} ${y} L${x + w} ${y} L${x + w - e} ${y + e} L${x + e} ${y + e} L${x + e} ${y + h - e} Z`,
+        });
+      }
+      if (sombra !== null) {
+        definir(sombra, {
+          d: `M${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} L${x + e} ${y + h - e} L${x + w - e} ${y + h - e} L${x + w - e} ${y + e} Z`,
+        });
+      }
     }
 
     const centroX = no.x + no.w / 2;
