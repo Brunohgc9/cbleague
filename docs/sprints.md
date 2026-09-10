@@ -249,3 +249,115 @@ um emissor — que é o que a ADR-003 já previu.
 - Myller et al., *Extending the Engagement Taxonomy* — [cs.joensuu.fi/pages/int/pub/myller09.pdf](http://cs.joensuu.fi/pages/int/pub/myller09.pdf)
 - *Gamification enhances student intrinsic motivation, perceptions of autonomy and relatedness, but minimal impact on competency* — [link.springer.com/article/10.1007/s11423-023-10337-7](https://link.springer.com/article/10.1007/s11423-023-10337-7)
 - Zeng et al., *Exploring the impact of gamification on students' academic performance* (BJET, 2024) — [bera-journals.onlinelibrary.wiley.com/doi/full/10.1111/bjet.13471](https://bera-journals.onlinelibrary.wiley.com/doi/full/10.1111/bjet.13471)
+
+---
+
+# Revisão de 09/09 — o que o teste em tela mostrou
+
+## Estado
+
+| Sprint | Estado |
+|---|---|
+| S2.1 arnês dos desafios | **feita** |
+| S0 editor de verdade (fora do plano original) | **feita** — botão de rodar, CodeMirror, 6 linguagens |
+| S0 inferência poliglota (fora do plano original) | **feita** — classificador lê trace, não só heap |
+| S1 aprender sobe de nível | **pendente** |
+| S3 inferir o algoritmo | **pendente** |
+| S2.2 biblioteca 8 → 40 | **pendente** |
+| S4 competição só de código | **pendente** |
+| S5 identidade e progressão | **pendente** |
+| S6 polimento de jogo | **pendente** |
+
+## O bug que estava desligando o produto inteiro
+
+Os três painéis — estrutura, memória, pilha — ficavam **mudos com uma solução
+correta na tela**. A causa não era sutil:
+
+> Um exercício no estilo LeetCode só **declara** a função. Ninguém escreve a
+> chamada.
+
+Sem chamada, nada executa. A mesma solução de Duas Somas dá **1 instante sem
+chamada e 8 com**. Com um instante não existe linha do tempo, não existe
+estrutura e não existe régua.
+
+A execução ao vivo passou a chamar a função com o **primeiro exemplo do
+enunciado** — a mesma entrada que a pessoa está lendo do lado.
+
+## O problema da competição não é a duração
+
+O dono do produto disse duas vezes que oito minutos para um problema só não
+funciona. A leitura errada seria encurtar. **O problema não é o tempo — é que
+não acontece nada durante ele.** Oito minutos com um único evento de pontuação
+no fim não é uma partida; é uma prova com plateia.
+
+A correção, em três camadas:
+
+**1. O placar se move por caso de teste, não por submissão.**
+Cada caso que passa pontua na hora. Um problema com dez casos vira dez eventos
+de placar em vez de um. O adversário vê subir. É a mudança que faz mais
+diferença, e ela **não muda a duração**.
+
+**2. Escada de micro-problemas para o modo curto.**
+Cinco problemas de 60 a 90 segundos, cada um valendo mais que o anterior.
+Cabem numa partida de cinco minutos e dão cinco batidas.
+
+**3. Duelo de otimização.**
+Recebe código correto e lento; ganha quem baixar a classe de complexidade. O
+juiz é a medição empírica de Big O que a ADR-006 já exige. Curto por natureza,
+e ninguém mais tem.
+
+### A ideia que só existe porque a inferência existe
+
+**Durante a partida, você vê a estrutura do adversário se montando ao lado da
+sua.** Sem o código dele — o contrato proíbe mandar o código do adversário ao
+cliente, e continua proibido. Mas *"ele construiu um hash map e você está com
+dois laços aninhados"* é uma classificação, não é código.
+
+É tensão e é aula ao mesmo tempo, e é a única coisa aqui que nenhum concorrente
+consegue copiar sem construir o classificador antes.
+
+## Cortar, na S4
+
+Os **19 problemas de múltipla escolha** e a frente "decisão rápida". Medem
+reconhecimento, não competência. Tudo vira código.
+
+## O que a S1 ganhou de escopo
+
+Além do que já estava:
+
+- **Os quadradinhos do vetor viram pixel art.** Hoje são retângulos com fio, de
+  outro vocabulário. A célula é um sprite, o ponteiro é um sprite.
+- **O código exibido precisa ser código de verdade, e em várias linguagens.**
+  Hoje é pseudocódigo em português. A mesma lição deve poder ser lida em C#, C,
+  C++, Java, Python ou JavaScript — a pessoa aprende o algoritmo na linguagem
+  em que ela vai escrevê-lo.
+
+## Sobre usar o Gemini — a decisão, e por que ela mudou
+
+Recusei duas vezes, e nas duas o argumento era: **a classificação não deve
+depender de rede, e uma chave no frontend é pública.** As duas coisas continuam
+verdadeiras.
+
+Mas o pedido mudou de forma, e agora ele é legítimo:
+
+> identificar, em tempo real, na linguagem que a pessoa escolheu, qual algoritmo
+> e qual estrutura ela está usando — **só para exibir**, nunca para corrigir.
+
+Isso é outra coisa. O classificador determinístico responde **estrutura** e
+**recursão** para qualquer linguagem que emita trace. Ele **não** responde
+"isto é uma busca em largura", e não responde nada em linguagem sem emissor —
+C++, Java e Python ainda não têm.
+
+Então a IA entra como **segunda camada**, com estas regras:
+
+| Regra | Por quê |
+|---|---|
+| Roda **no backend**, com a chave em variável de ambiente | chave em frontend é chave pública, sem exceção |
+| Só **nomeia e explica**; nunca decide veredito | é a ADR-009: sinal de IA não pune |
+| O determinístico vence quando os dois falam | evidência mede, modelo opina |
+| A tela **rotula** que aquilo é opinião de IA | o aluno tem que saber o que é medido e o que é palpite |
+| Fora do caminho crítico: se cair, a tela continua | rede não pode derrubar a aula |
+
+Vira `ADR-014`, e a implementação entra na S3, junto com a inferência de
+algoritmo determinística — as duas respondem a mesma pergunta por caminhos
+diferentes, e é bom que se contradigam em público quando discordarem.
