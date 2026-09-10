@@ -7,11 +7,13 @@
  *   diferencia os algoritmos: selection compara muito e troca pouco, bubble faz
  *   as duas coisas, insertion troca em cadeia. Com dois contadores a pessoa vê;
  *   com um, decora.
- * - a **predição fica na primeira decisão não óbvia**, nunca no primeiro passo
- *   (ninguém tem base ainda) nem numa repetição (a quinta comparação idêntica
- *   não ensina nada).
+ * - a predição fica **em todo ponto de decisão** — a comparação que decide a
+ *   troca e a passada que decide se o laço continua. Quem cuida de a quinta
+ *   comparação idêntica não virar pergunta é o `Roteiro`, com orçamento por
+ *   tipo; o algoritmo não escolhe a dedo em qual iteração perguntar.
  */
 import { Tracer } from '@cbleague/core';
+import { Roteiro, porqueBinario } from './roteiro.js';
 import type { Algoritmo } from './tipos.js';
 
 const FONTE_BUBBLE = `
@@ -25,6 +27,25 @@ função bubbleSort(a):
     a[n-1-i] está no lugar final
     se não trocou: já está ordenado
 `.trim();
+
+/**
+ * As três respostas plausíveis para "quantas comparações nesta passada?".
+ *
+ * A certa é `n-1-i`; os enganos são "todas, sempre" e "uma a menos por engano
+ * de fronteira" — os dois erros que de fato aparecem em prova. Se os números
+ * colidirem (array curto), devolve `undefined` e a pergunta não é feita: uma
+ * pergunta com duas opções iguais não mede nada.
+ */
+function comparacoesPossiveis(
+  n: number,
+  i: number,
+): { readonly opcoes: readonly string[]; readonly certa: number } | undefined {
+  const certa = n - 1 - i;
+  const candidatos = [certa, n - 1, certa - 1].filter((v) => v >= 0);
+  const distintos = [...new Set(candidatos)].sort((x, y) => x - y);
+  if (distintos.length < 2) return undefined;
+  return { opcoes: distintos.map(String), certa: distintos.indexOf(certa) };
+}
 
 export const bubbleSort: Algoritmo<number[]> = {
   id: 'bubble-sort',
@@ -42,6 +63,7 @@ export const bubbleSort: Algoritmo<number[]> = {
       source: FONTE_BUBBLE,
       input: entrada,
     });
+    const r = new Roteiro(t);
     const a = t.array('a', entrada, 'a');
     const n = a.length;
 
@@ -51,6 +73,26 @@ export const bubbleSort: Algoritmo<number[]> = {
     for (let i = 0; i < n - 1; i++) {
       t.line(2);
       t.inv(i === 0 ? 'ainda não há nada garantido no fim' : `os ${i} maiores já estão no fim`);
+
+      // O segundo ponto de decisão: o laço interno encolhe a cada passada, e é
+      // disso que sai o n²/2. Perguntar o tamanho da passada é perguntar a
+      // complexidade sem usar a palavra complexidade.
+      if (i >= 1) {
+        const alternativas = comparacoesPossiveis(n, i);
+        if (alternativas !== undefined) {
+          r.perguntar('tamanho-da-passada', {
+            q: `quantas comparações esta passada vai fazer?`,
+            options: alternativas.opcoes,
+            answer: alternativas.certa,
+            whyWrong: alternativas.opcoes.map((_, k) =>
+              k === alternativas.certa
+                ? ''
+                : `o fim já tem ${i} valor(es) no lugar: a passada só percorre até ali, ${n - 1 - i} comparações`,
+            ),
+          });
+        }
+      }
+
       let trocou = false;
 
       for (let j = 0; j < n - 1 - i; j++) {
@@ -59,19 +101,20 @@ export const bubbleSort: Algoritmo<number[]> = {
         const c = a.cmp(j, j + 1);
         t.cost('comparações');
 
-        // A primeira comparação já foi vista; a segunda ainda é decidível pela
-        // tela e já exige entender a regra. É onde a aposta ensina.
-        if (i === 0 && j === 1) {
-          t.predict({
-            q: `${a.peek(j)} e ${a.peek(j + 1)} vão trocar?`,
-            options: ['sim', 'não'],
-            answer: c > 0 ? 0 : 1,
-            whyWrong:
-              c > 0
-                ? ['', 'o da esquerda é MAIOR, e bubble sempre troca quando isso acontece']
-                : ['bubble só troca quando o da esquerda é MAIOR que o da direita', ''],
-          });
-        }
+        // O ponto de decisão do bubble sort é este e só este: os dois valores
+        // estão na tela e a regra decide sozinha. Perguntar aqui é perguntar
+        // exatamente o que o algoritmo está prestes a fazer.
+        r.perguntar('troca', {
+          q: `${a.peek(j)} e ${a.peek(j + 1)} vão trocar?`,
+          options: ['sim', 'não'],
+          answer: c > 0 ? 0 : 1,
+          whyWrong: porqueBinario(
+            c > 0 ? 0 : 1,
+            c > 0
+              ? 'o da esquerda é MAIOR, e bubble sempre troca quando isso acontece'
+              : 'bubble só troca quando o da esquerda é MAIOR que o da direita',
+          ),
+        });
 
         t.line(5);
         if (t.branch('a[j] > a[j+1]', c > 0)) {
@@ -128,6 +171,7 @@ export const insertionSort: Algoritmo<number[]> = {
       source: FONTE_INSERTION,
       input: entrada,
     });
+    const r = new Roteiro(t);
     const a = t.array('a', entrada, 'a');
 
     a.mark(0, 'sorted');
@@ -147,6 +191,21 @@ export const insertionSort: Algoritmo<number[]> = {
         a.point('j', j);
         const maior = a.cmpValor(j, chave) > 0;
         t.cost('comparações');
+
+        // O ponto de decisão do insertion sort: a chave continua descendo ou
+        // já achou o lugar? É a pergunta que separa "empurra" de "insere".
+        r.perguntar('desloca', {
+          q: `chave ${chave} contra ${a.peek(j)}: desloca mais um, ou a chave para aqui?`,
+          options: ['desloca mais um', 'a chave para aqui'],
+          answer: maior ? 0 : 1,
+          whyWrong: porqueBinario(
+            maior ? 0 : 1,
+            maior
+              ? `${a.peek(j)} ainda é maior que ${chave}, então ele anda uma casa para a direita`
+              : `${a.peek(j)} já não é maior que ${chave} — o prefixo ordenado acabou aqui`,
+          ),
+        });
+
         if (!t.branch('a[j] > chave', maior)) break;
 
         t.line(6);

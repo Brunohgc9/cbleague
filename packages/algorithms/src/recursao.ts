@@ -15,6 +15,7 @@
  * retorno. Qualquer linguagem que emita esses dois eventos ganha as três vistas.
  */
 import { Tracer } from '@cbleague/core';
+import { Roteiro, porqueBinario } from './roteiro.js';
 import type { Algoritmo } from './tipos.js';
 
 const FONTE_SUBSETS = `
@@ -48,6 +49,7 @@ export const subsets: Algoritmo<number[]> = {
       input: entrada,
     });
 
+    const r = new Roteiro(t);
     const nums = t.array('nums', entrada, 'nums');
     t.group('atual', 'stack', 'atual (o caminho)');
     t.group('saida', 'array', 'resultado');
@@ -77,18 +79,21 @@ export const subsets: Algoritmo<number[]> = {
       registrarSaida(caminho);
       t.cost('subconjuntos', 1);
 
-      if (profundidade === 1 && inicio === 1) {
-        t.predict({
-          q: 'quantos subconjuntos esta chamada ainda vai gerar abaixo dela?',
-          options: ['1', '2', '4'],
-          answer: 1,
-          whyWrong: [
-            'ela já gerou o próprio caminho; ainda faltam os ramos que descem dela',
-            '',
-            'cada elemento restante dobra, mas só restam elementos depois de `inicio`',
-          ],
-        });
-      }
+      // Primeiro ponto de decisão: esta chamada ainda desce, ou é folha? É a
+      // condição do laço, e é o que separa quem enxerga a árvore de quem só vê
+      // uma função se chamando.
+      const eFolha = inicio >= nums.length;
+      r.perguntar('folha', {
+        q: 'esta chamada ainda desce, ou já é folha?',
+        options: ['ainda desce', 'é folha'],
+        answer: eFolha ? 1 : 0,
+        whyWrong: porqueBinario(
+          eFolha ? 1 : 0,
+          eFolha
+            ? '`inicio` já passou do fim de `nums`: não sobrou elemento para escolher'
+            : `ainda há ${nums.length - inicio} elemento(s) depois de \`inicio\`, e cada um abre um ramo`,
+        ),
+      });
 
       for (let i = inicio; i < nums.length; i++) {
         t.line(8);
@@ -107,6 +112,19 @@ export const subsets: Algoritmo<number[]> = {
 
         t.line(10);
         backtrack(i + 1, profundidade + 1);
+
+        // Segundo ponto de decisão — e o único que é a assinatura do
+        // backtracking. Todo mundo entende "escolhe" e "explora"; é o
+        // **desfazer** que some da cabeça de quem está aprendendo.
+        r.perguntar('desfaz', {
+          q: `a chamada voltou. O caminho [${caminho.join(',')}] fica como está?`,
+          options: ['fica', `desfaz e volta a [${caminho.slice(0, -1).join(',')}]`],
+          answer: 1,
+          whyWrong: [
+            'se o caminho ficasse, o próximo ramo herdaria uma escolha que não é dele',
+            '',
+          ],
+        });
 
         t.line(11);
         t.drop(`atual/${caminho.length - 1}`);
@@ -152,6 +170,7 @@ export const fibMemo: Algoritmo<number> = {
 
   executar(entrada = 6) {
     const t = new Tracer({ algo: 'fib-memo', title: 'Fibonacci com memo', source: FONTE_FIB, input: entrada });
+    const r = new Roteiro(t);
     t.group('memo', 'hashmap', 'memo');
 
     const memo = new Map<number, number>();
@@ -173,24 +192,28 @@ export const fibMemo: Algoritmo<number> = {
 
       t.line(5);
       const guardado = memo.get(n);
+
+      // O ponto de decisão da memoização: desce a árvore de novo, ou o memo
+      // devolve na hora? É a diferença entre O(2ⁿ) e O(n), e ela é visível na
+      // tela — os nós já guardados estão no mapa ao lado.
+      r.perguntar('memo', {
+        q: `fib(${n}): desce a árvore ou o memo já responde?`,
+        options: ['desce a árvore', 'o memo responde'],
+        answer: guardado !== undefined ? 1 : 0,
+        whyWrong: porqueBinario(
+          guardado !== undefined ? 1 : 0,
+          guardado !== undefined
+            ? `fib(${n}) já está no mapa: descer de novo seria refazer trabalho pronto`
+            : `fib(${n}) ainda não foi calculado — não há o que o memo devolva`,
+        ),
+      });
+
       if (t.branch('n está em memo', guardado !== undefined)) {
         t.mark(`memo/${n}`, 'sorted');
         t.cost('acertos do memo', 1);
         t.say(`fib(${n}) já estava no memo: devolve ${guardado} sem descer de novo.`, 2);
         t.pop(frame, guardado as number);
         return guardado as number;
-      }
-
-      if (n === entrada - 1) {
-        t.predict({
-          q: `quando fib(${n}) for pedido de novo, o que acontece?`,
-          options: ['a árvore desce tudo outra vez', 'volta do memo, sem descer'],
-          answer: 1,
-          whyWrong: [
-            'é justamente isso que o memo evita — o segundo pedido não desce',
-            '',
-          ],
-        });
       }
 
       t.line(6);

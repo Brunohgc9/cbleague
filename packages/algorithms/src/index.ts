@@ -5,6 +5,8 @@
  * número que decide se um catálogo cresce ou trava no décimo item.
  */
 export * from './tipos.js';
+export { Roteiro, porqueBinario, ORCAMENTO_PADRAO } from './roteiro.js';
+export type { Pergunta } from './roteiro.js';
 export { bubbleSort, insertionSort } from './ordenacao.js';
 export { subsets, fibMemo } from './recursao.js';
 export { bstInsert, dfs, reverseList, twoSum, lcs } from './estruturas.js';
