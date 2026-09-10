@@ -288,3 +288,106 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── O editor do desafio ──────────────────────────────────────────────────── */
+
+/**
+ * Por que `editor-desafio` e não `editor`.
+ *
+ * `.editor` já existia em `competicao/codigo.css`, com
+ * `grid-template-columns: 40px minmax(0, 1fr)` — a grade de gutter do editor
+ * simples da partida. O CodeMirror caiu dentro da coluna de 40px e passou a
+ * renderizar **um caractere por linha**. Não deu erro nenhum: só ficou errado.
+ *
+ * É a quarta colisão de nome de classe deste projeto. A lição está anotada em
+ * `docs/plano-frontend-cbleague.md`: CSS global de aplicação precisa de
+ * prefixo, e enquanto não houver um, cada tela escopa o próprio.
+ */
+.editor-desafio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  overflow: hidden;
+}
+
+/* O fio acende quando o teclado está aqui — a única moldura colorida do
+   LazyVim, e ela existe para dizer onde o foco está. */
+.editor-desafio:focus-within {
+  border-color: var(--tr-fio-vivo);
+}
+
+.editor-desafio-cm {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+/**
+ * O editor cru, enquanto o CodeMirror carrega ou quando ele falha.
+ *
+ * Não é fallback decorativo: o CodeMirror entra por `import()` dinâmico, e numa
+ * rede ruim isso demora. Quem chegou para resolver o problema tem que conseguir
+ * escrever no primeiro segundo, sem cor de sintaxe se for preciso.
+ */
+.editor-desafio-texto {
+  min-block-size: 260px;
+  padding: var(--tr-s2);
+  border: 0;
+  background: transparent;
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  line-height: 1.55;
+  resize: vertical;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.editor-desafio-texto:focus {
+  outline: none;
+}
+
+.editor-desafio-recado {
+  margin: 0;
+  padding: var(--tr-s1) var(--tr-s2);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+  font-style: italic;
+}
+
+.desafio-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2);
+}
+
+.desafio-acoes .botao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s2);
+}
+
+.botao-submeter {
+  border-color: var(--tr-sorted);
+  color: var(--tr-sorted);
+}
+
+.botao-submeter:hover:not(:disabled) {
+  background: var(--tr-sorted);
+  color: var(--tr-ink);
+}
+
+.desafio-atalho {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

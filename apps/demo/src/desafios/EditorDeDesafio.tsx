@@ -107,12 +107,12 @@ export function EditorDeDesafio({
   }, [linhaAtual, estado]);
 
   return (
-    <div className="editor" data-editor={estado}>
-      <div className="editor-cm" ref={hospedeiro} />
+    <div className="editor-desafio" data-editor={estado}>
+      <div className="editor-desafio-cm" ref={hospedeiro} />
 
       {estado !== 'pronto' && (
         <textarea
-          className="editor-texto"
+          className="editor-desafio-texto"
           value={valor}
           spellCheck={false}
           autoCapitalize="off"
@@ -129,7 +129,7 @@ export function EditorDeDesafio({
       )}
 
       {estado === 'falhou' && (
-        <p className="editor-recado" role="status">
+        <p className="editor-desafio-recado" role="status">
           o editor completo não carregou — você continua escrevendo aqui, sem cor de sintaxe
         </p>
       )}
