@@ -91,6 +91,25 @@
   --tr-ghost: var(--tn-bg-highlight);
   --tr-error: var(--tn-red1);
 
+  /* ── Sintaxe: os papéis do código ─────────────────────────────────────────
+   * O editor é a única superfície do produto onde a cor mora **no texto**, e
+   * não num elemento desenhado. Por isso ela precisa de nomes próprios: um
+   * componente nunca escreve `--tn-magenta`, escreve "palavra-chave". Trocar o
+   * tema continua sendo redefinir `--tn-*`, e a sintaxe acompanha sozinha.
+   * O mapeamento é o do tokyonight, para o editor da tela ser o mesmo editor
+   * que a pessoa já usa fora daqui.                                          */
+  --tr-sintaxe-palavra: var(--tn-magenta);
+  --tr-sintaxe-texto: var(--tn-green);
+  --tr-sintaxe-numero: var(--tn-orange);
+  --tr-sintaxe-comentario: var(--tn-comment);
+  --tr-sintaxe-funcao: var(--tn-blue);
+  --tr-sintaxe-tipo: var(--tn-cyan);
+  --tr-sintaxe-campo: var(--tn-green1);
+  --tr-sintaxe-operador: var(--tn-blue5);
+  --tr-sintaxe-nome: var(--tn-fg);
+  --tr-sintaxe-pontuacao: var(--tn-fg-dark);
+  --tr-sintaxe-invalido: var(--tn-red1);
+
   /* ── Rampas de sprite ──────────────────────────────────────────────────────
    * Cinco degraus por material, gerados de um matiz do tokyonight. A sombra
    * puxa para o **fundo do tema**, nunca para o preto; a luz clareia em HSL e
