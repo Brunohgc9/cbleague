@@ -1,36 +1,39 @@
 /**
  * Um problema, uma página.
  *
- * Enunciado à esquerda, editor à direita, e embaixo **um** painel por vez —
- * estrutura, memória ou pilha. Mostrar os três juntos foi a primeira ideia e
- * era ruim: três desenhos densos competindo pela mesma atenção viram ruído, e
- * a pessoa acaba não olhando nenhum.
+ * Enunciado à esquerda, editor à direita, e as vistas da execução embaixo.
  *
- * ── O que a régua de passos faz ────────────────────────────────────────────
- * Ela é o produto. Arrastar volta a estrutura ao estado de qualquer instante
- * da execução, e é aí que "a estrutura sendo construída" deixa de ser uma
- * frase e vira uma coisa que se vê. Em repouso ela fica no fim, que é o
- * resultado; quem quiser ver o processo puxa para trás.
+ * ══ Duas coisas acontecem com o código, e só uma é automática ══════════════
+ *
+ * A **análise de estrutura** roda sozinha, 400 ms depois da última tecla
+ * (`useInferencia`). É o produto: a estrutura aparecendo enquanto se escreve é
+ * o que faz "achei que tinha feito uma árvore" virar uma coisa visível. Ela
+ * desenha, não julga — por isso pode ser contínua.
+ *
+ * O **veredito dos casos de teste** é explícito: botão, ou `Ctrl+Enter`
+ * (`useTestes`). Julgamento a cada tecla ensina a escrever para agradar o
+ * teste, e enche a tela de reprovação em código pela metade.
+ *
+ * ⚠ Automatize a análise à vontade. O veredito, não — já foi assim, e mudou
+ * por isso. O porquê inteiro está em `useTestes.ts`.
  *
  * ── O que esta tela nunca faz ──────────────────────────────────────────────
  * Perguntar qual estrutura a pessoa vai usar. O enunciado é o enunciado; o
  * resto é descoberto do que o código construiu (ADR-010).
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { inferir, melhorForma } from '@cbleague/inferencia';
-import { Estrutura, Memoria, Pilha } from '@cbleague/visual';
 import type { DesafioDeCodigo } from '@cbleague/compete';
 
+import { BarraDeLinguagem } from './BarraDeLinguagem.js';
+import { EditorDeDesafio } from './EditorDeDesafio.js';
+import { Enunciado } from './Enunciado.js';
+import { PainelDeTestes } from './PainelDeTestes.js';
+import { VistasDaExecucao } from './VistasDaExecucao.js';
+import { LINGUAGEM_PADRAO, esqueleto, linguagemDe, type IdDeLinguagem } from './linguagens.js';
 import { useInferencia } from './useInferencia.js';
-
-type Painel = 'estrutura' | 'memoria' | 'pilha';
-
-const PAINEIS: readonly { id: Painel; rotulo: string; dica: string }[] = [
-  { id: 'estrutura', rotulo: 'estrutura', dica: 'o que o seu código construiu' },
-  { id: 'memoria', rotulo: 'memória', dica: 'variáveis e objetos' },
-  { id: 'pilha', rotulo: 'pilha', dica: 'as chamadas' },
-];
+import { useLinhaDoTempo } from './useLinhaDoTempo.js';
+import { useTestes } from './useTestes.js';
 
 export interface PaginaDeDesafioProps {
   readonly desafio: DesafioDeCodigo;
@@ -38,39 +41,39 @@ export interface PaginaDeDesafioProps {
 }
 
 export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JSX.Element {
-  const [codigo, setCodigo] = useState(desafio.assinatura);
-  const [painel, setPainel] = useState<Painel>('estrutura');
-  const [passo, setPasso] = useState<number | null>(null);
+  const [linguagem, setLinguagem] = useState<IdDeLinguagem>(LINGUAGEM_PADRAO);
 
-  const { execucao, erro, rodando } = useInferencia(codigo);
+  // Um rascunho por linguagem: trocar a aba e voltar não pode apagar o que a
+  // pessoa escreveu. Ausente significa "ainda é o esqueleto gerado".
+  const [rascunhos, setRascunhos] = useState<Partial<Record<IdDeLinguagem, string>>>({});
+  useEffect(() => setRascunhos({}), [desafio.id]);
 
-  const instantes = execucao?.instantes ?? [];
+  const codigo = rascunhos[linguagem] ?? esqueleto(desafio, linguagem);
+  const escolhida = linguagemDe(linguagem);
+  const aoVivo = escolhida.instrumentavel;
 
-  /**
-   * O instante de repouso não é o último — é o mais expressivo.
-   *
-   * Numa solução de LeetCode a estrutura interessante é local de uma função, e
-   * quando o programa termina aquele quadro já morreu. Parar no fim mostraria a
-   * matriz que veio de presente no enunciado, e não o grafo que a pessoa montou
-   * para resolvê-lo.
-   */
-  const melhor = useMemo(() => (execucao === null ? null : melhorForma(execucao)), [execucao]);
+  const testes = useTestes(desafio);
 
-  // `null` na régua significa "me leve ao instante que importa": assim cada
-  // execução nova reposiciona sozinha, em vez de ficar num índice que já não
-  // quer dizer a mesma coisa.
-  const indice =
-    passo === null
-      ? (melhor?.indice ?? Math.max(0, instantes.length - 1))
-      : Math.min(passo, instantes.length - 1);
-  const instante = instantes[indice];
+  // A análise ao vivo só existe onde a instrumentação existe (ADR-011). Passar
+  // vazio nas outras cinco desliga o Worker — melhor que mostrar o erro de um
+  // parser de JavaScript tentando ler C#.
+  const { execucao, erro, rodando } = useInferencia(aoVivo ? codigo : '');
+  const tempo = useLinhaDoTempo(execucao);
 
-  const inferencia = useMemo(
-    () => (instante === undefined ? null : inferir(instante.heap)),
-    [instante],
-  );
+  const escrever = (novo: string): void => {
+    setRascunhos((antes) => ({ ...antes, [linguagem]: novo }));
+    tempo.irPara(null);
+  };
 
-  const linhas = codigo.split('\n');
+  const trocarLinguagem = (id: IdDeLinguagem): void => {
+    setLinguagem(id);
+    tempo.irPara(null);
+    testes.limpar();
+  };
+
+  const rodarVisiveis = (): void => {
+    if (aoVivo && !testes.rodando) testes.disparar(codigo, 'visiveis');
+  };
 
   return (
     <article className="desafio-pagina">
@@ -93,52 +96,59 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
       </header>
 
       <div className="desafio-corpo">
-        <section className="desafio-enunciado">
-          <h2 className="desafio-secao">enunciado</h2>
-          <p>{desafio.enunciado}</p>
-
-          <h2 className="desafio-secao">exemplos</h2>
-          <ul className="desafio-exemplos">
-            {desafio.casos
-              .filter((c) => c.oculto !== true)
-              .slice(0, 3)
-              .map((caso, i) => (
-                <li key={i}>
-                  <code>{JSON.stringify(caso.entrada).slice(1, -1)}</code>
-                  <span aria-hidden="true">→</span>
-                  <code>{JSON.stringify(caso.esperado)}</code>
-                </li>
-              ))}
-          </ul>
-        </section>
+        <Enunciado desafio={desafio} />
 
         <section className="desafio-editor">
           <header className="desafio-editor-topo">
             <h2 className="desafio-secao">seu código</h2>
             <span className="desafio-estado" data-rodando={rodando ? 'sim' : 'nao'}>
-              {rodando ? 'analisando…' : `${instantes.length} instantes · ${execucao?.ms ?? 0}ms`}
+              {!aoVivo && 'análise ao vivo só em JavaScript'}
+              {aoVivo && rodando && 'analisando…'}
+              {aoVivo &&
+                !rodando &&
+                `${tempo.instantes.length} instantes · ${execucao?.ms ?? 0}ms`}
             </span>
           </header>
 
-          <div className="editor">
-            <div className="editor-numeros" aria-hidden="true">
-              {linhas.map((_, i) => (
-                <span key={i} data-atual={instante?.linha === i + 1 ? 'sim' : 'nao'}>
-                  {i + 1}
-                </span>
-              ))}
-            </div>
-            <textarea
-              className="editor-texto"
-              value={codigo}
-              spellCheck={false}
-              aria-label="seu código"
-              onChange={(e) => {
-                setCodigo(e.target.value);
-                setPasso(null);
-              }}
-            />
+          <BarraDeLinguagem atual={linguagem} onTrocar={trocarLinguagem} />
+
+          <EditorDeDesafio
+            valor={codigo}
+            onChange={escrever}
+            onRodar={rodarVisiveis}
+            linguagem={linguagem}
+            linhaAtual={tempo.instante?.linha}
+            rotulo={`sua solução para ${desafio.titulo}`}
+          />
+
+          <div className="desafio-acoes">
+            <button
+              type="button"
+              className="botao"
+              disabled={!aoVivo || testes.rodando}
+              onClick={rodarVisiveis}
+            >
+              {testes.rodando && testes.alcance === 'visiveis' ? 'rodando…' : 'rodar'}
+              <kbd className="desafio-atalho">Ctrl+↵</kbd>
+            </button>
+
+            <button
+              type="button"
+              className="botao botao-submeter"
+              disabled={!aoVivo || testes.rodando}
+              onClick={() => testes.disparar(codigo, 'todos')}
+            >
+              {testes.rodando && testes.alcance === 'todos' ? 'submetendo…' : 'submeter'}
+              <kbd className="desafio-atalho">com os ocultos</kbd>
+            </button>
           </div>
+
+          <PainelDeTestes
+            resultado={testes.resultado}
+            alcance={testes.alcance}
+            rodando={testes.rodando}
+            desligado={!aoVivo}
+          />
 
           {erro !== undefined && (
             <p className="diagnostico" role="alert">
@@ -148,73 +158,12 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
         </section>
       </div>
 
-      <section className="desafio-vistas">
-        <div className="frentes" role="tablist" aria-label="o que mostrar">
-          {PAINEIS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="tab"
-              className="frente"
-              data-ativa={painel === p.id ? 'sim' : 'nao'}
-              aria-selected={painel === p.id}
-              onClick={() => setPainel(p.id)}
-            >
-              {p.rotulo}
-              <span className="frente-dica">{p.dica}</span>
-            </button>
-          ))}
-        </div>
-
-        {instantes.length > 1 && (
-          <div className="regua">
-            <label className="regua-rotulo" htmlFor="regua-passo">
-              passo
-            </label>
-            <input
-              id="regua-passo"
-              type="range"
-              min={0}
-              max={instantes.length - 1}
-              value={indice}
-              className="regua-controle"
-              onChange={(e) => setPasso(Number(e.target.value))}
-            />
-            <span className="regua-posicao">
-              {indice + 1}/{instantes.length}
-              {instante !== undefined && <span className="regua-linha">linha {instante.linha}</span>}
-            </span>
-            {passo !== null && (
-              <button type="button" className="botao botao-discreto" onClick={() => setPasso(null)}>
-                voltar ao instante principal
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className="desafio-painel">
-          {painel === 'estrutura' &&
-            (inferencia === null ? (
-              <p className="desafio-espera">escreva algo que construa uma estrutura</p>
-            ) : (
-              <Estrutura inferencia={inferencia} />
-            ))}
-
-          {painel === 'memoria' &&
-            (instante === undefined ? (
-              <p className="desafio-espera">nada na memória ainda</p>
-            ) : (
-              <Memoria heap={instante.heap} quadro={instante.funcao} />
-            ))}
-
-          {painel === 'pilha' &&
-            (execucao === null ? (
-              <p className="desafio-espera">nenhuma chamada ainda</p>
-            ) : (
-              <Pilha recursao={execucao.recursao} />
-            ))}
-        </div>
-      </section>
+      <VistasDaExecucao
+        execucao={execucao}
+        tempo={tempo}
+        aoVivo={aoVivo}
+        rotuloDaLinguagem={escolhida.rotulo}
+      />
     </article>
   );
 }
