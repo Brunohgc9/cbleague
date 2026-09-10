@@ -57,7 +57,22 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
   // A análise ao vivo só existe onde a instrumentação existe (ADR-011). Passar
   // vazio nas outras cinco desliga o Worker — melhor que mostrar o erro de um
   // parser de JavaScript tentando ler C#.
-  const { execucao, erro, rodando } = useInferencia(aoVivo ? codigo : '');
+  /**
+   * O primeiro exemplo do enunciado vira a chamada da execucao ao vivo.
+   *
+   * Sem isso a funcao so era **declarada** e nunca chamada — nenhum exercicio
+   * de LeetCode escreve a chamada —, entao nada executava e os tres paineis
+   * ficavam mudos com uma solucao correta na tela.
+   *
+   * E o exemplo do enunciado, e nao um valor inventado, porque e a entrada que
+   * a pessoa esta lendo do lado: o desenho passa a ser sobre o caso que ela ja
+   * tem na cabeca.
+   */
+  const exemplo = desafio.casos.find((caso) => caso.oculto !== true) ?? desafio.casos[0];
+  const chamada =
+    exemplo === undefined ? undefined : { funcao: desafio.funcao, argumentos: exemplo.entrada };
+
+  const { execucao, erro, rodando } = useInferencia(aoVivo ? codigo : '', chamada);
   const tempo = useLinhaDoTempo(execucao);
 
   const escrever = (novo: string): void => {

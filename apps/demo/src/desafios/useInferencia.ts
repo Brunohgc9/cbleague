@@ -12,6 +12,17 @@
  * 3. **Mantém o último desenho válido.** Enquanto a sintaxe está quebrada, o
  *    diagnóstico aparece e a estrutura **fica** — piscar para vazio a cada
  *    parêntese aberto é o que faz uma tela dessas ser insuportável.
+ *
+ * ── E o quarto, que faltava e quebrava tudo ────────────────────────────────
+ * **A solução precisa ser chamada.** Um exercício no estilo LeetCode só
+ * **declara** uma função; ninguém escreve a chamada. Sem ela o programa não
+ * executa nada — a memória fica vazia, a pilha fica vazia, e a estrutura
+ * responde `indeterminada` para sempre, por mais certa que a solução esteja.
+ *
+ * Foi exatamente o que aconteceu: os três painéis ficavam mudos com um código
+ * correto na tela. Então a execução ao vivo passa o **primeiro exemplo do
+ * enunciado** como argumento. É a mesma entrada que a pessoa está lendo do lado,
+ * o que faz o desenho ser sobre o caso que ela tem na cabeça.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Execucao } from '@cbleague/inferencia';
@@ -26,7 +37,14 @@ export interface EstadoDaInferencia {
 
 const ESPERA_MS = 400;
 
-export function useInferencia(codigo: string, entrada?: string): EstadoDaInferencia {
+export interface Chamada {
+  /** Nome da função que o exercício pede. */
+  readonly funcao: string;
+  /** Argumentos do primeiro exemplo do enunciado. */
+  readonly argumentos: readonly unknown[];
+}
+
+export function useInferencia(codigo: string, chamada?: Chamada): EstadoDaInferencia {
   const [estado, setEstado] = useState<EstadoDaInferencia>({
     execucao: null,
     erro: undefined,
@@ -71,12 +89,17 @@ export function useInferencia(codigo: string, entrada?: string): EstadoDaInferen
       worker.current?.postMessage({
         serie: serie.current,
         codigo,
-        opcoes: entrada === undefined ? {} : { entrada },
+        opcoes:
+          chamada === undefined
+            ? {}
+            : { entrada: chamada.funcao, argumentos: chamada.argumentos },
       });
     }, ESPERA_MS);
 
     return () => window.clearTimeout(id);
-  }, [codigo, entrada]);
+    // `chamada` é um objeto novo a cada render do pai; comparar pelo conteúdo
+    // evita disparar o Worker de novo a cada tecla por causa da identidade.
+  }, [codigo, chamada?.funcao, JSON.stringify(chamada?.argumentos ?? null)]);
 
   return estado;
 }
