@@ -206,6 +206,33 @@ export function CBLeaguePlayer({
         <Predicao pergunta={pendente} resposta={resposta} onResponder={responder} />
       )}
 
+      {/**
+       * A parada de cadência, quando não há pergunta para fazer.
+       *
+       * O motor para a cada quatro passos automáticos (P1). Quando existe uma
+       * predição ali, ela é a ação pedida e aparece acima. Quando não existe, a
+       * reprodução parava **em silêncio** — e pausa muda é pior que não parar:
+       * parece travamento, e não exige nada de ninguém.
+       *
+       * Então a parada se anuncia e pede o clique. É o mínimo do princípio: a
+       * pessoa não fica assistindo. E é anúncio para leitor de tela também,
+       * porque quem não vê a barra também não pode achar que travou.
+       */}
+      {pendente === undefined && timeline.pedindoAcao && (
+        <div className="cbleague-cadencia" role="status">
+          <span className="cbleague-cadencia-texto">
+            quatro passos rodaram — continue quando quiser
+          </span>
+          <button
+            type="button"
+            className="cbleague-botao cbleague-botao-principal"
+            onClick={() => timeline.play()}
+          >
+            continuar
+          </button>
+        </div>
+      )}
+
       <Controles timeline={timeline} travado={timeline.blockedByPrediction} />
 
       <Anunciador texto={descreverPasso(estado, timeline.evento)} />

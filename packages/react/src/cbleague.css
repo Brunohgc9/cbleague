@@ -503,3 +503,30 @@
     transition-duration: var(--tr-quick) !important;
   }
 }
+
+/**
+ * A parada de cadência.
+ *
+ * Aparece quando o motor parou pelos quatro passos do P1 e não havia predição
+ * para pedir no lugar. Fica onde a predição ficaria, com o mesmo peso, porque é
+ * a mesma coisa: o momento em que o produto exige uma ação de quem assiste.
+ *
+ * O traço à esquerda é âmbar — a mesma cor de "comparando" — porque é o mesmo
+ * papel: **atenção pedida aqui**.
+ */
+.cbleague-cadencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tr-s3);
+  padding: var(--tr-s2) var(--tr-s3);
+  border-inline-start: 2px solid var(--tr-compare);
+  background: var(--tr-ink);
+}
+
+.cbleague-cadencia-texto {
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+}
