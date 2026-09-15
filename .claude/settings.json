@@ -1,0 +1,10 @@
+{
+  "_comentario": "Roteia o Claude Code pelo OmniRoute local, no combo VSCombo. A chave de API NAO fica aqui: vai em .claude/settings.local.json, que e ignorado pelo git. Env e lida uma vez na largada — mudou, reinicie o claude.",
+  "model": "combo/VSCombo",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "combo/VSCombo",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}

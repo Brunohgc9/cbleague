@@ -21,3 +21,6 @@ apps/demo/public/folha.html
 
 # worktrees dos agentes em paralelo
 .claude/worktrees/
+
+# chave do OmniRoute e ajustes pessoais do Claude Code — nunca commitar
+.claude/settings.local.json
