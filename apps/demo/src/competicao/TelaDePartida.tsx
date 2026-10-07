@@ -1,10 +1,15 @@
 /**
- * A tela de partida — serve ao duelo e à torre.
+ * A tela de partida — serve aos três modos.
  *
- * Não há duas telas: há uma, que muda o que destaca. O duelo mostra os cartões
- * lado a lado com a fileira de casos; a torre mostra as torres. O motor é o
- * mesmo, a HUD é a mesma, e é por isso que a torre custou uma seção e não um
- * aplicativo.
+ * Não há três telas: há uma, que muda o que destaca. O duelo mostra os cartões
+ * lado a lado com a fileira de casos; a torre mostra as torres; a caça troca o
+ * editor por código numerado. O motor é o mesmo, a HUD é a mesma, e é por isso
+ * que cada modo novo custou um painel e não um aplicativo.
+ *
+ * O painel de ação chega **de fora**, por `acao`. A arena cuida do relógio, do
+ * placar e do registro; o que a pessoa faz para pontuar é problema de quem
+ * montou a partida. Sem isso, esta tela teria um `switch` por modo e cresceria
+ * um ramo a cada modalidade — que é como uma tela vira três disfarçadas de uma.
  *
  * ── O que mudou aqui, e por quê ───────────────────────────────────────────
  *
@@ -20,26 +25,29 @@
  * só criaria arredondamento sem mudar nada do que aparece na tela.
  */
 import { useEffect, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import {
   MODOS,
   assistente,
   classificar,
   contasDaPartida,
   type ContasDaPartida,
-  type DesafioDeCodigo,
   type Partida,
 } from '@cbleague/compete';
 
+import { FimDaPartida } from './FimDaPartida.js';
 import { CartaoDeCompetidor, Registro, Torre, formatarTempo } from './pecas.js';
-import { PainelDeDesafio } from './PainelDeDesafio.js';
 
 const VELOCIDADES = [1, 2, 8] as const;
 
 export interface TelaDePartidaProps {
   readonly partida: Partida;
-  /** O problema da partida. Um só, do começo ao fim — é o que a SPEC-002 pede. */
-  readonly desafio: DesafioDeCodigo;
+  /**
+   * O painel onde se pontua: editor no duelo e na torre, código numerado na
+   * caça. Recebe `redesenhar` para avisar a arena de que o placar mudou — o
+   * relógio é daqui.
+   */
+  readonly acao: (redesenhar: () => void) => ReactNode;
   readonly onSair: () => void;
   readonly onRevanche: () => void;
   /**
@@ -54,7 +62,7 @@ export interface TelaDePartidaProps {
 
 export function TelaDePartida({
   partida,
-  desafio,
+  acao,
   onSair,
   onRevanche,
   onFim,
@@ -215,84 +223,12 @@ export function TelaDePartida({
           <Registro eventos={partida.registro} nomes={nomes} />
         </section>
 
-        <aside className="arena-acao">
-          <PainelDeDesafio
-            desafio={desafio}
-            bloqueado={partida.terminou}
-            espera={espera}
-            onSubmeter={(aprovados) => {
-              const resposta = partida.submeter(aprovados);
-              forcarDesenho((n) => n + 1);
-              return resposta;
-            }}
-            onDesistir={() => {
-              partida.desistir();
-              forcarDesenho((n) => n + 1);
-            }}
-          />
-        </aside>
+        <aside className="arena-acao">{acao(() => forcarDesenho((n) => n + 1))}</aside>
       </div>
 
       {contas !== null && (
         <FimDaPartida contas={contas} onRevanche={onRevanche} onSair={onSair} />
       )}
-    </div>
-  );
-}
-
-function FimDaPartida({
-  contas,
-  onRevanche,
-  onSair,
-}: {
-  readonly contas: ContasDaPartida;
-  readonly onRevanche: () => void;
-  readonly onSair: () => void;
-}): JSX.Element {
-  return (
-    <div className="fim" role="dialog" aria-label="resultado da partida">
-      <div className="fim-caixa" data-venceu={contas.voceVenceu ? 'sim' : 'nao'}>
-        <span className="fim-selo">
-          {contas.voceVenceu ? 'vitória' : `${contas.posicao}º lugar`}
-        </span>
-        <h2 className="fim-titulo">
-          {contas.vencedor === null ? 'empate' : `${contas.vencedor.perfil.nome} venceu`}
-        </h2>
-
-        <div className="fim-rating">
-          <span className="fim-delta" data-sinal={contas.rating.delta >= 0 ? 'mais' : 'menos'}>
-            {contas.rating.delta >= 0 ? '+' : ''}
-            {contas.rating.delta}
-          </span>
-          <span className="fim-rating-texto">
-            rating {Math.round(contas.rating.antes.rating)} →{' '}
-            <strong>{Math.round(contas.rating.depois.rating)}</strong>
-            <br />
-            confiança do sistema: {contas.rating.confianca}%
-          </span>
-        </div>
-
-        <ol className="fim-classificacao">
-          {contas.classificacao.map((competidor, i) => (
-            <li key={competidor.perfil.id} data-voce={competidor.perfil.ehBot ? 'nao' : 'sim'}>
-              <span>{i + 1}º</span>
-              <span>{competidor.perfil.nome}</span>
-              <span className="fim-pontos">
-                {competidor.casosPassados}/{competidor.totalDeCasos}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="fim-botoes">
-          <button type="button" className="botao botao-grande" onClick={onRevanche}>
-            revanche
-          </button>
-          <button type="button" className="botao" onClick={onSair}>
-            voltar ao lobby
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

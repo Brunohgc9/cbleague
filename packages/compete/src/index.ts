@@ -12,6 +12,8 @@ export * from './desafios.js';
 export * from './jogadores.js';
 export * from './conquistas.js';
 export * from './eventos.js';
+export * from './caca.js';
+export * from './cacaDePartida.js';
 export * from './partida.js';
 export * from './resultado.js';
 export * from './ia.js';

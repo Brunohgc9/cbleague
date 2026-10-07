@@ -58,7 +58,7 @@
 | C7 | Piloto automático para demonstrar em sala | feito |
 | C8 | **Tirar as perguntas rápidas** — só código | **feito** — os 19 quizzes foram apagados |
 | C9 | "Oito minutos dá para resolver um código só" | **feito** — a duração virou **teto**: quem passa todos os casos encerra na hora, e o placar anda a cada caso durante o caminho |
-| C10 | "Não está tendo competição real" | **em curso** — fatias A e B entregues; falta caça ao bug (C) e a estrutura do adversário (D) |
+| C10 | "Não está tendo competição real" | **em curso** — fatias A, B e C entregues; falta a estrutura do adversário (D) |
 
 ### 1.4 Identidade e progressão
 

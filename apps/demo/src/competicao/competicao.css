@@ -619,3 +619,155 @@
   }
   .torre-bloco { transition-duration: 60ms; }
 }
+
+/* ── caça ao bug ──────────────────────────────────────────────────────────── */
+
+/* O painel inteiro é leitura. Não há campo de texto, não há botão de rodar, e
+ * a única coisa que a pessoa faz é apontar. A tela precisa parecer isso. */
+.caca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  min-inline-size: 0;
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel);
+  box-shadow: var(--tr-shadow);
+}
+
+.caca-topo { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.caca-passo { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
+.caca-titulo { margin: 0; flex: 1; font-size: var(--tr-t-lg); }
+.caca-linguagem { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
+.caca-regra { margin: 0; font-family: var(--tr-font-prose); font-size: var(--tr-t-md); color: var(--tr-graphite-light); }
+
+/* O código. A grade de 8px vale aqui também: a numeração ocupa uma coluna
+ * fixa para o olho descer pela borda esquerda sem reancorar a cada linha. */
+.caca-codigo {
+  margin: 0;
+  padding: var(--tr-s2) 0;
+  list-style: none;
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  overflow-x: auto;
+}
+
+.caca-linha { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: stretch; }
+
+.caca-numero {
+  padding-inline-end: var(--tr-s2);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  color: var(--tr-fio-vivo);
+  text-align: end;
+  user-select: none;
+}
+
+.caca-texto {
+  display: block;
+  padding-inline: var(--tr-s2);
+  /* `border: 0` antes da borda de estado: o <button> da linha herda borda em
+   * todos os lados e cada linha de código virava uma caixa. */
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-sm);
+  line-height: 1.6;
+  white-space: pre;
+  color: var(--tr-chalk);
+}
+
+/* A linha clicável é botão de verdade: foco por teclado e `Enter` de graça.
+ * Reset do botão aqui porque ele tem que parecer uma linha de código, não um
+ * controle — mas continuar sendo um controle para quem navega sem mouse. */
+.caca-texto-botao {
+  inline-size: 100%;
+  margin: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.caca-codigo[data-escolhendo='sim'] .caca-texto-botao:hover:not(:disabled),
+.caca-texto-botao:focus-visible {
+  background: var(--tr-panel-2);
+  border-inline-start-color: var(--tr-compare);
+  outline: none;
+}
+
+.caca-linha[data-estado='achada'] .caca-texto {
+  background: var(--tr-panel-2);
+  border-inline-start-color: var(--tr-sorted);
+}
+
+/* Linha já descartada some do caminho sem sumir da tela: ela continua sendo
+ * parte do programa que a pessoa está lendo. */
+.caca-linha[data-estado='descartada'] .caca-texto { opacity: 0.45; cursor: not-allowed; }
+
+/* A trilha dos três achados. É o P4 em miniatura: o apoio existe enquanto a
+ * pessoa precisa saber onde está, e some quando o código fecha. */
+.caca-trilha { display: flex; gap: var(--tr-s3); margin: 0; padding: 0; list-style: none; }
+.caca-trilha li { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
+.caca-trilha li[data-feito='sim'] { color: var(--tr-sorted); }
+
+.caca-pergunta { margin: 0; font-size: var(--tr-t-md); }
+.caca-pergunta[data-travada='sim'] { color: var(--tr-graphite-light); }
+.caca-espera { font-family: var(--tr-font-mono); color: var(--tr-write); }
+
+.caca-casos { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+
+.caca-caso-botao {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: var(--tr-s2);
+  align-items: baseline;
+  inline-size: 100%;
+  padding: 4px var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  text-align: start;
+  color: var(--tr-chalk);
+}
+
+button.caca-caso-botao { cursor: pointer; }
+button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visible { border-color: var(--tr-compare); outline: none; }
+.caca-caso-indice { color: var(--tr-fio-vivo); font-variant-numeric: tabular-nums; }
+.caca-caso-esperado { color: var(--tr-read); }
+.caca-caso[data-estado='quebrado'] .caca-caso-botao { border-color: var(--tr-sorted); }
+.caca-caso[data-estado='descartado'] .caca-caso-botao { opacity: 0.45; cursor: not-allowed; }
+
+.caca-causas { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+.caca-causa {
+  display: flex;
+  gap: var(--tr-s2);
+  align-items: flex-start;
+  inline-size: 100%;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.45;
+  text-align: start;
+  color: var(--tr-chalk);
+  cursor: pointer;
+}
+
+.caca-causa:hover:not(:disabled), .caca-causa:focus-visible { border-color: var(--tr-compare); outline: none; }
+.caca-causa-letra { font-family: var(--tr-font-mono); color: var(--tr-fio-vivo); }
+.caca-causa[data-estado='descartada'] { opacity: 0.45; cursor: not-allowed; }
+
+.caca-vazia { gap: 6px; }
+.caca-vazia h3 { margin: 0; font-size: var(--tr-t-md); }
+.caca-vazia p { margin: 0; font-family: var(--tr-font-prose); color: var(--tr-graphite-light); }

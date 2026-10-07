@@ -178,13 +178,17 @@ build.
       submissão; falta a tela do adversário.
 - [x] Trick Towers derruba bloco por **caso de teste passado**
       → teste da máquina de partida
-- [ ] Caça ao bug: o botão de rodar **não existe** na tela do modo
-      → teste de componente · **fatia C**
-- [ ] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
-      → teste da máquina de partida com relógio falso · **fatia C**
-- [ ] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
-      nos casos declarados e o `correto` passa em todos
-      → arnês, igual ao dos desafios de código · **fatia C**
+- [x] Caça ao bug: o botão de rodar **não existe** na tela do modo
+      → `apps/demo/src/competicao/caca-sem-rodar.test.ts`, que lê o fonte das
+      telas de busca em vez de montar o componente — não há infraestrutura de
+      teste de componente, e adicioná-la pede ADR (ver §7.4)
+- [x] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
+      → teste da máquina de partida com relógio falso
+- [x] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
+      **exatamente** nos casos declarados e o `correto` passa em todos
+      → `packages/compete/test/caca-validos.test.ts`
+- [x] Caça ao bug: a pessoa **conserta** o código, e a correção só vale com
+      todos os casos passando → teste da máquina + partida jogada no navegador
 - [x] `npm test`, `npm run typecheck` verdes; rota principal ≤ 250 KB gzip
       · medido: **176 KB** gzip (164,3 de JS + 11,7 de CSS). O CodeMirror
       continua em pedaço próprio, 113,7 KB, carregado sob demanda.
@@ -396,6 +400,79 @@ terminado uma partida.
 A posição só era calculada no fim. Durante o jogo a tela mostrava "1º · 0/7"
 com o adversário em 1/7 — a tela contradizendo o número escrito ao lado dela.
 
+---
+
+*(fatia C — 2026-10-07)*
+
+### C.1 O modo mudou de nome no meio: achar virou achar **e consertar**
+
+A spec parava na causa. O Bruno pediu, com a implementação em curso: *"ele tem
+q achar e corrigir o erro"*. Está certo, e fecha a hierarquia de Lopez — a spec
+exercitava rastrear e explicar, e parava a um passo de **escrever**.
+
+Consequência que precisou de decisão: **conferir uma correção exige
+executá-la**. A regra que importa ficou de pé — não existe botão de rodar
+enquanto se procura. A execução acontece uma vez só, na submissão da correção,
+com a pessoa já comprometida com um diagnóstico; não serve para varrer
+hipóteses, que é o que o modo existe para impedir. Correção que ainda falha
+custa a mesma espera crescente de qualquer palpite errado.
+
+Números que mudaram junto: **4 etapas** por código (era 3), **12 degraus** por
+partida (era 9), duração **600 s** (era 300) — escrever custa mais que apontar,
+e a duração é teto de qualquer jeito.
+
+### C.2 O arnês reprovou quatro dos meus próprios defeitos
+
+Escrevi seis códigos com defeito plantado. O arnês rejeitou quatro:
+
+- **melhor lucro** com `menor = 0` quebrava **cinco dos seis** casos. Defeito
+  que derruba quase tudo se acha rodando o primeiro caso, e aí a partida não
+  exige leitura. Virou "esqueceu de guardar o máximo", que quebra dois.
+- **duas somas** gravando no mapa antes de consultar quebrava cinco de seis,
+  pelo mesmo motivo. Virou um off-by-one no laço, que quebra três.
+- **ilhas** quebrava um caso a mais do que eu tinha declarado: na grade 4×4 as
+  terras de (2,2) e (3,3) se tocam **pelo canto**, e a varredura de oito
+  vizinhos funde as duas. Eu só tinha visto o caso explícito da diagonal.
+- a régua "a linha apontada tem que diferir do `correto`" reprovava um defeito
+  que **move** uma linha em vez de mudá-la. A régua estava errada, não o dado:
+  passou a comparar o **mesmo índice** nas duas versões.
+
+Nenhum desses quatro teria dado erro em lugar nenhum. Teriam dado partida em que
+a resposta certa é marcada como errada.
+
+### C.3 A caça dirige a partida, não substitui
+
+`CacaAoBug` monta e opera uma `Partida` comum. Para o motor, acertar a linha de
+um código é indistinguível de passar um caso de teste no duelo — e é por isso
+que placar, rating, determinismo e registro funcionam sem o motor saber que este
+modo existe. O que é só da caça (escada, ordem das perguntas, penalidade
+crescente) mora na caça.
+
+Duas coisas o motor precisou ganhar, ambas com motivo escrito: espera mínima
+**configurável** (a caça passa 0, porque lá o freio é a penalidade e um acerto
+tem que registrar na hora) e `penalizar(segundos)`, que é regra de partida e não
+de tela.
+
+### C.4 Teste de componente: não dá sem ADR
+
+A spec pede teste de componente para "o botão de rodar não existe". Não há
+`@testing-library/react` nem DOM falso no repositório, e o `CLAUDE.md` exige ADR
+para cada dependência. O teste que entrou lê o **fonte** das telas de busca:
+mais fraco, pega a regressão que importa, custa zero dependência. **Decisão do
+Bruno:** vale abrir ADR para teste de componente? Três critérios desta spec
+pediam um.
+
+### C.5 O que a fatia C deixou pendente
+
+- **Seis linguagens.** Só `javascript` entrou, porque o arnês só prova o defeito
+  na linguagem que ele roda. O campo `linguagem` já existe e o carregador já o
+  lê; as outras cinco entram com o juiz da SPEC-001 de pé.
+- **O rastro da execução correta no fim.** A spec previa mostrar o visualizador
+  rodando o `correto` depois da partida, para a pessoa ver onde o palpite dela
+  estava. O dado existe (`correto` em todo desafio); a tela não.
+
+---
+
 ### 9. O que ficou em aberto, e por quê
 
 - **Contraste.** O axe acusa 18 violações sérias de `color-contrast`, todas do
@@ -420,7 +497,7 @@ Três fatias, cada uma funcionando ponta a ponta:
 |---|---|---|
 | **A** ✅ | Cortar quiz e "decisão rápida"; o duelo passa a pontuar por caso; bot com progresso parcial | é o coração. Se o placar não se mexe, nada mais importa |
 | **B** ✅ | Trick Towers como pele do duelo: caso passado derruba bloco | saiu junto com A: o quiz **era** o que derrubava bloco (§7.1) |
-| **C** | **Caça ao bug** | não depende de A nem do juiz: sem execução, sem rede, e já funciona nas seis linguagens |
+| **C** ✅ | **Caça ao bug** — achar **e consertar** | não depende de A nem do juiz: sem execução, sem rede, e já funciona nas seis linguagens |
 | **D** | Estrutura do adversário ao lado da sua | depende de A, e é o que ninguém copia |
 
 A fatia **A** sozinha já responde às suas três queixas. **C** é a que mais

@@ -19,12 +19,14 @@ import {
   aplicarResultado,
   chanceDeVitoria,
   compararRanks,
+  criarCaca,
   criarPartida,
   criarSorte,
   janelaDeBusca,
   procurarOponentes,
   rankDoRating,
   sementeLegivel,
+  type CacaAoBug,
   type ContasDaPartida,
   type DesafioDeCodigo,
   type Modo,
@@ -33,6 +35,8 @@ import {
 
 import { Avatar, Medalhas, RankBadge } from './pecas.js';
 import { TelaDePerfil } from './TelaDePerfil.js';
+import { PainelDeCaca } from './PainelDeCaca.js';
+import { PainelDeDesafio } from './PainelDeDesafio.js';
 import { TelaDePartida } from './TelaDePartida.js';
 
 type Area = 'lobby' | 'ranking';
@@ -53,9 +57,12 @@ interface Busca {
  */
 interface EmJogo {
   readonly motor: Partida;
-  readonly desafio: DesafioDeCodigo;
   readonly modo: Modo;
   readonly oponentes: readonly PerfilDeJogador[];
+  /** Duelo e torre: o problema que se escreve. */
+  readonly desafio?: DesafioDeCodigo;
+  /** Caça: a máquina que dirige a escada de códigos com defeito. */
+  readonly caca?: CacaAoBug;
 }
 
 /**
@@ -66,6 +73,12 @@ interface EmJogo {
  * uma exceção na cara de quem clicou em "procurar partida".
  */
 const DESAFIOS_DE_PARTIDA = DESAFIOS.filter((d) => d.casos.length >= MINIMO_DE_CASOS);
+
+/** Identidade da partida, para o React saber quando remontar a arena. */
+function chaveDaPartida(partida: EmJogo): string {
+  const conteudo = partida.caca?.escada.map((c) => c.id).join('+') ?? partida.desafio?.id ?? '';
+  return `${partida.modo}:${conteudo}:${partida.motor.duracaoMaxima}`;
+}
 
 /** `5` ou `4–5`, conforme os problemas do catálogo. */
 function faixaDeTorre(): string {
@@ -141,20 +154,28 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
 
   const começar = (modo: Modo, oponentes: readonly PerfilDeJogador[]): void => {
     const semente = (Date.now() ^ (oponentes.length * 2654435761)) >>> 0;
-    const sorte = criarSorte(semente);
-    const desafio = sorte.escolher(DESAFIOS_DE_PARTIDA);
 
-    setPartida({
-      motor: criarPartida({
+    if (modo === 'caca') {
+      // A caça monta o próprio motor: ela precisa da escada de códigos para
+      // saber quantos degraus a partida tem, e sem espera mínima entre
+      // palpites. Quem sabe disso é a máquina, não esta tela.
+      const caca = criarCaca({ semente, voce: perfil, oponentes });
+      setPartida({ motor: caca.partida, caca, modo, oponentes });
+    } else {
+      const desafio = criarSorte(semente).escolher(DESAFIOS_DE_PARTIDA);
+      setPartida({
+        motor: criarPartida({
+          modo,
+          semente,
+          competidores: [perfil, ...oponentes],
+          totalDeCasos: desafio.casos.length,
+        }),
+        desafio,
         modo,
-        semente,
-        competidores: [perfil, ...oponentes],
-        totalDeCasos: desafio.casos.length,
-      }),
-      desafio,
-      modo,
-      oponentes,
-    });
+        oponentes,
+      });
+    }
+
     setBusca(null);
     setPerfilAberto(null);
   };
@@ -179,12 +200,31 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   if (partida !== null) {
     return (
       <TelaDePartida
-        /* `key` pelo objeto do motor: na revanche o motor é outro, e sem a
-           chave o React reaproveitaria o estado do editor e do relógio da
-           partida anterior. */
-        key={partida.desafio.id + String(partida.motor.duracaoMaxima)}
+        /* `key` pelo identificador da partida: na revanche o motor é outro, e
+           sem a chave o React reaproveitaria o estado do editor e dos palpites
+           da partida anterior. */
+        key={chaveDaPartida(partida)}
         partida={partida.motor}
-        desafio={partida.desafio}
+        acao={(redesenhar) =>
+          partida.caca !== undefined ? (
+            <PainelDeCaca jogo={partida.caca} onMudou={redesenhar} />
+          ) : partida.desafio !== undefined ? (
+            <PainelDeDesafio
+              desafio={partida.desafio}
+              bloqueado={partida.motor.terminou}
+              espera={partida.motor.espera}
+              onSubmeter={(aprovados) => {
+                const resposta = partida.motor.submeter(aprovados);
+                redesenhar();
+                return resposta;
+              }}
+              onDesistir={() => {
+                partida.motor.desistir();
+                redesenhar();
+              }}
+            />
+          ) : null
+        }
         onFim={registrarResultado}
         onSair={() => setPartida(null)}
         onRevanche={() => começar(partida.modo, partida.oponentes)}
@@ -308,10 +348,7 @@ function Lobby({
   readonly onAceitar: (modo: Modo, oponentes: readonly PerfilDeJogador[]) => void;
   readonly onAbrirPerfil: (perfil: PerfilDeJogador) => void;
 }): JSX.Element {
-  // `caca` fica de fora até a fatia C da SPEC-002: o modo existe no tipo, mas
-  // não existe desafio de caça ao bug ainda, e um cartão que abre uma tela
-  // vazia é pior do que um cartão que não está lá.
-  const modos: readonly Modo[] = ['duelo', 'torres'];
+  const modos: readonly Modo[] = ['duelo', 'torres', 'caca'];
 
   return (
     <>

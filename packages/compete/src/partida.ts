@@ -55,7 +55,15 @@ import type { PerfilDeJogador } from './jogadores.js';
 /** `caca` entra na fatia C; o tipo já existe para a tela não mudar de forma. */
 export type Modo = 'duelo' | 'torres' | 'caca';
 
-/** Quanto tempo depois de uma submissão a próxima é aceita. */
+/**
+ * Quanto tempo depois de uma submissão a próxima é aceita, por padrão.
+ *
+ * O duelo precisa deste piso: sem ele, submeter vira força bruta contra os
+ * casos, e o modo mede velocidade de clique em vez de leitura. A **caça ao
+ * bug** passa `0` de propósito — lá o freio é a penalidade crescente por
+ * palpite errado, e um palpite **certo** tem que registrar na hora, senão o
+ * placar some justamente no momento em que a pessoa acertou.
+ */
 export const ESPERA_ENTRE_SUBMISSOES = 5;
 
 /**
@@ -91,8 +99,11 @@ export const MODOS: Record<Modo, PresetDeModo> = {
   },
   caca: {
     nome: 'Caça ao bug',
-    resumo: 'O código já está escrito e está errado. Ache o defeito sem compilar.',
-    duracao: 300,
+    resumo: 'O código já está escrito e está errado. Ache o defeito e conserte — sem rodar para procurar.',
+    // 10 min, e não 5: a quarta etapa é **escrever a correção**, que custa mais
+    // que apontar. Como a duração é teto, quem fecha os três códigos antes
+    // encerra a partida de qualquer jeito.
+    duracao: 600,
     jogadores: 2,
     torre: false,
   },
@@ -182,6 +193,8 @@ export interface ConfiguracaoDaPartida {
   readonly duracaoMaxima?: number;
   /** Só vale nos modos com torre; o padrão sai de `alturaDeTorre`. */
   readonly alturaDaTorre?: number;
+  /** Piso entre submissões. `0` entrega o freio a quem chama (ver a constante). */
+  readonly esperaEntreSubmissoes?: number;
   /**
    * Cronogramas dos adversários, em segundos, já prontos — um por adversário.
    *
@@ -205,6 +218,8 @@ interface Interno {
   resolvidoEm: number | null;
   /** `-Infinity` antes da primeira submissão. */
   ultimaSubmissao: number;
+  /** Segundo a partir do qual uma penalidade deixa de valer. */
+  liberadoEm: number;
 }
 
 /**
@@ -242,6 +257,7 @@ export class Partida {
   readonly modo: Modo;
   readonly totalDeCasos: number;
   readonly duracaoMaxima: number;
+  readonly esperaEntreSubmissoes: number;
   /**
    * Altura inicial da torre; 0 nos modos sem torre.
    *
@@ -269,6 +285,7 @@ export class Partida {
     this.modo = config.modo;
     this.totalDeCasos = config.totalDeCasos;
     this.duracaoMaxima = config.duracaoMaxima ?? preset.duracao;
+    this.esperaEntreSubmissoes = config.esperaEntreSubmissoes ?? ESPERA_ENTRE_SUBMISSOES;
 
     this.alturaDaTorre = preset.torre
       ? (config.alturaDaTorre ?? alturaDeTorre(config.totalDeCasos))
@@ -363,8 +380,24 @@ export class Partida {
     return this.competidores[0] as Interno;
   }
 
+  /**
+   * Castiga quem está jogando: ele só pode submeter daqui a `segundos`.
+   *
+   * Existe para a caça ao bug, onde o freio é a penalidade crescente por
+   * palpite errado (10 s, 20 s, 40 s) — sem ela, clicar em todas as linhas
+   * ganha a partida, e o modo mede velocidade de clique em vez de leitura.
+   *
+   * Fica no motor, e não na tela, porque é **regra de partida**: uma tela que
+   * se policia sozinha é uma tela que o próximo cliente não policia.
+   */
+  penalizar(segundos: number): void {
+    if (this.fim !== null || segundos <= 0) return;
+    this.eu.liberadoEm = Math.max(this.eu.liberadoEm, this.segundo + segundos);
+  }
+
   private esperaDe(quem: Interno): number {
-    return Math.max(0, Math.ceil(ESPERA_ENTRE_SUBMISSOES - (this.segundo - quem.ultimaSubmissao)));
+    const porPiso = quem.ultimaSubmissao + this.esperaEntreSubmissoes;
+    return Math.max(0, Math.ceil(Math.max(porPiso, quem.liberadoEm) - this.segundo));
   }
 
   private passoDosBots(): void {
@@ -473,6 +506,7 @@ function nascer(perfil: PerfilDeJogador, totalDeCasos: number, torre: number): I
     vivo: true,
     resolvidoEm: null,
     ultimaSubmissao: Number.NEGATIVE_INFINITY,
+    liberadoEm: Number.NEGATIVE_INFINITY,
   };
 }
 
