@@ -177,9 +177,9 @@ build.
 - [ ] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
       → teste da máquina de partida com relógio falso
 - [ ] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
-      nos casos declarados e o  passa em todos
+      nos casos declarados e o `correto` passa em todos
       → arnês, igual ao dos desafios de código
-- [ ] Unknown command: "test"
+- [ ] `npm test`, `npm run typecheck` verdes; rota principal ≤ 250 KB gzip
 
 
 Did you mean this?
