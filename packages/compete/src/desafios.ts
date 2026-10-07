@@ -12,7 +12,14 @@
  * que digita a solução na tela para demonstrar a mecânica sem depender de
  * alguém codar ao vivo na frente de uma sala.
  */
-import type { Dificuldade } from './problemas.js';
+
+/**
+ * Mora aqui porque aqui é o único lugar que atribui dificuldade a alguma coisa.
+ * Antes vivia no catálogo de quizzes; o catálogo morreu junto com a "decisão
+ * rápida" (SPEC-002) e a dificuldade ficou de pé, agora como propriedade do
+ * desafio de código.
+ */
+export type Dificuldade = 'facil' | 'medio' | 'dificil';
 
 export type Comparador = 'exato' | 'conjunto';
 

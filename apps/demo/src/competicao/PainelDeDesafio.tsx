@@ -10,17 +10,27 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { assistente, type DesafioDeCodigo, type ResultadoDaSubmissao, type RevisaoDeCodigo } from '@cbleague/compete';
+import { assistente, type DesafioDeCodigo, type RespostaDeSubmissao, type RevisaoDeCodigo } from '@cbleague/compete';
 
 import { EditorDeCodigo } from './EditorDeCodigo.js';
 import { executar, type ResultadoDaExecucao } from './executor.js';
 
 export interface PainelDeDesafioProps {
-  readonly desafio: DesafioDeCodigo | null;
+  /**
+   * O problema da partida. **Nunca nulo**: é um problema do começo ao fim.
+   *
+   * Antes a partida sorteava um desafio novo a cada acerto, e o painel tinha um
+   * estado vazio com um botão "sortear". Isso vinha do quiz, onde a rodada era
+   * a unidade; aqui a unidade é o **caso de teste**, e trocar de problema no
+   * meio jogaria fora o placar que a pessoa acabou de construir.
+   */
+  readonly desafio: DesafioDeCodigo;
   readonly bloqueado: boolean;
-  readonly onSortear: () => void;
-  readonly onSubmeter: (aprovados: number, total: number) => ResultadoDaSubmissao;
-  readonly onPular: () => void;
+  /** Segundos até a próxima submissão ser aceita. 0 = liberada. */
+  readonly espera: number;
+  /** Devolve o que o motor respondeu — inclusive a recusa por espera. */
+  readonly onSubmeter: (aprovados: number) => RespostaDeSubmissao;
+  readonly onDesistir: () => void;
 }
 
 /**
@@ -33,26 +43,24 @@ const VELOCIDADE_DO_PILOTO = 4;
 export function PainelDeDesafio({
   desafio,
   bloqueado,
-  onSortear,
+  espera,
   onSubmeter,
-  onPular,
+  onDesistir,
 }: PainelDeDesafioProps): JSX.Element {
-  const [codigo, setCodigo] = useState('');
+  const [codigo, setCodigo] = useState(desafio.assinatura);
   const [execucao, setExecucao] = useState<ResultadoDaExecucao | null>(null);
   const [rodando, setRodando] = useState(false);
   const [pilotando, setPilotando] = useState(false);
-  const [submissao, setSubmissao] = useState<ResultadoDaSubmissao | null>(null);
-  const [ultimoDesafio, setUltimoDesafio] = useState<DesafioDeCodigo | null>(null);
+  const [submissao, setSubmissao] = useState<RespostaDeSubmissao | null>(null);
   const [revisao, setRevisao] = useState<RevisaoDeCodigo | null>(null);
   const pilotoRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (desafio === null) return;
     setCodigo(desafio.assinatura);
     setExecucao(null);
     setSubmissao(null);
     setRevisao(null);
-  }, [desafio?.id, desafio?.assinatura, desafio]);
+  }, [desafio.id, desafio.assinatura]);
 
   useEffect(
     () => () => {
@@ -62,7 +70,6 @@ export function PainelDeDesafio({
   );
 
   const rodar = async (codigoParaRodar = codigo): Promise<ResultadoDaExecucao | null> => {
-    if (desafio === null) return null;
     setRodando(true);
 
     const resultado = await executar({
@@ -85,21 +92,16 @@ export function PainelDeDesafio({
    * escreve devagar. Depois de submeter, a mesma análise vira aula.
    */
   const revisar = (codigoSubmetido: string): void => {
-    if (desafio === null) return;
     setRevisao(assistente.revisarCodigo(codigoSubmetido, desafio));
   };
 
   const submeter = (resultado: ResultadoDaExecucao): void => {
-    // Guarda o desafio antes de submeter: o motor limpa `desafioAtual` no
-    // acerto, e sem isto a tela apagaria os testes verdes no exato segundo em
-    // que eles são a coisa mais interessante da demonstração.
-    setUltimoDesafio(desafio);
-    setSubmissao(onSubmeter(resultado.aprovados, resultado.total));
+    setSubmissao(onSubmeter(resultado.aprovados));
   };
 
   /** Digita a solução de referência e submete. Só para demonstração. */
   const pilotoAutomatico = (): void => {
-    if (desafio === null || pilotando) return;
+    if (pilotando) return;
 
     setPilotando(true);
     setExecucao(null);
@@ -119,88 +121,15 @@ export function PainelDeDesafio({
 
         void rodar(alvo).then((resultado) => {
           setPilotando(false);
-          if (resultado === null || resultado.aprovados !== resultado.total) return;
+          if (resultado === null) return;
           revisar(alvo);
+          // Submete mesmo com casos faltando: é assim que a demonstração mostra
+          // o placar subindo em degraus, que é o ponto da mecânica nova.
           submeter(resultado);
         });
       }
     }, 16);
   };
-
-  if (desafio === null) {
-    return (
-      <section className="desafio desafio-vazio">
-        <div>
-          <h3>modo código</h3>
-          <p>
-            Aqui você <strong>escreve o algoritmo</strong>. O código roda contra casos de teste
-            num Web Worker — laço infinito não trava a tela, ele é interrompido de fora.
-          </p>
-        </div>
-
-        {submissao !== null && (
-          <p className="problema-retorno" data-correta={submissao.correta ? 'sim' : 'nao'}>
-            <strong>{submissao.correta ? `+${submissao.pontos} pontos` : 'ainda não'}</strong>{' '}
-            {submissao.explicacao}
-          </p>
-        )}
-
-        {execucao !== null && ultimoDesafio !== null && (
-          <div className="testes" data-tudo={execucao.aprovados === execucao.total ? 'sim' : 'nao'}>
-            <p className="testes-resumo">
-              <strong>{ultimoDesafio.titulo}</strong> · {execucao.aprovados}/{execucao.total} casos
-              em {execucao.duracaoMs}ms
-            </p>
-            <ul className="testes-lista">
-              {execucao.casos.map((caso) => (
-                <li key={caso.indice} data-passou={caso.passou ? 'sim' : 'nao'}>
-                  <span className="testes-marca" aria-hidden="true">
-                    {caso.passou ? '✓' : '×'}
-                  </span>
-                  <code className="testes-entrada">
-                    ({caso.entrada}){caso.oculto ? ' · oculto' : ''}
-                  </code>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-
-        {revisao !== null && (
-          <div className="revisao" data-alvo={revisao.dentroDoAlvo ? 'sim' : 'nao'}>
-            <header className="revisao-topo">
-              <span className="revisao-marca">IA · {revisao.origem}</span>
-              <span className="revisao-complexidade">
-                {revisao.complexidadeEstimada}
-                <span className="revisao-alvo">alvo {revisao.complexidadeAlvo}</span>
-              </span>
-            </header>
-            <p className="revisao-veredito">{revisao.veredito}</p>
-            <ul className="revisao-lista">
-              {revisao.observacoes.map((observacao, i) => (
-                <li key={i} data-tipo={observacao.tipo}>
-                  <span className="revisao-icone" aria-hidden="true">
-                    {observacao.tipo === 'elogio' ? '✓' : observacao.tipo === 'alerta' ? '!' : '→'}
-                  </span>
-                  <span>
-                    {observacao.texto}
-                    {observacao.linha !== undefined && (
-                      <span className="revisao-linha"> (linha {observacao.linha})</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <button type="button" className="botao botao-grande" onClick={onSortear} disabled={bloqueado}>
-          sortear desafio de código
-        </button>
-      </section>
-    );
-  }
 
   const visiveis = execucao?.casos.filter((caso) => !caso.oculto || execucao.aprovados > 0) ?? [];
 
@@ -248,9 +177,12 @@ export function PainelDeDesafio({
               submeter(resultado);
             });
           }}
-          disabled={rodando || pilotando || bloqueado}
+          /* A espera aparece **no botão**, não só numa mensagem depois do
+             clique: trava que só se descobre tentando é trava que irrita. */
+          disabled={rodando || pilotando || bloqueado || espera > 0}
+          title={espera > 0 ? `a próxima submissão abre em ${espera}s` : 'manda para o juiz da partida'}
         >
-          submeter
+          {espera > 0 ? `submeter em ${espera}s` : 'submeter'}
         </button>
 
         <button
@@ -263,8 +195,14 @@ export function PainelDeDesafio({
           piloto automático
         </button>
 
-        <button type="button" className="botao botao-discreto" onClick={onPular} disabled={pilotando}>
-          pular
+        <button
+          type="button"
+          className="botao botao-discreto"
+          onClick={onDesistir}
+          disabled={pilotando || bloqueado}
+          title="entrega a partida"
+        >
+          desistir
         </button>
       </div>
 
@@ -300,12 +238,87 @@ export function PainelDeDesafio({
         </div>
       )}
 
-      {submissao !== null && (
-        <p className="problema-retorno" data-correta={submissao.correta ? 'sim' : 'nao'}>
-          <strong>{submissao.correta ? `+${submissao.pontos} pontos` : 'ainda não'}</strong>{' '}
-          {submissao.explicacao}
-        </p>
+      {submissao !== null && <RetornoDaSubmissao resposta={submissao} />}
+
+      {/* A revisão aparece **aqui**, depois da submissão, e não no meio da
+          escrita. Assistente que comenta enquanto a pessoa digita ensina a
+          esperar a dica em vez de pensar — e numa competição entrega vantagem
+          a quem escreve devagar. */}
+      {revisao !== null && (
+        <div className="revisao" data-alvo={revisao.dentroDoAlvo ? 'sim' : 'nao'}>
+          <header className="revisao-topo">
+            <span className="revisao-marca">IA · {revisao.origem}</span>
+            <span className="revisao-complexidade">
+              {revisao.complexidadeEstimada}
+              <span className="revisao-alvo">alvo {revisao.complexidadeAlvo}</span>
+            </span>
+          </header>
+          <p className="revisao-veredito">{revisao.veredito}</p>
+          <ul className="revisao-lista">
+            {revisao.observacoes.map((observacao, i) => (
+              <li key={i} data-tipo={observacao.tipo}>
+                <span className="revisao-icone" aria-hidden="true">
+                  {observacao.tipo === 'elogio' ? '✓' : observacao.tipo === 'alerta' ? '!' : '→'}
+                </span>
+                <span>
+                  {observacao.texto}
+                  {observacao.linha !== undefined && (
+                    <span className="revisao-linha"> (linha {observacao.linha})</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
+  );
+}
+
+/**
+ * O retorno de uma submissão, na voz que o P1 pede.
+ *
+ * Nenhuma das frases diz "errado". Submeter e não avançar é informação — o
+ * placar não caiu, o tempo andou — e é o que o texto conta. Punir aqui faria a
+ * pessoa parar de submeter, que é justamente a ação que a partida precisa que
+ * ela repita.
+ */
+function RetornoDaSubmissao({ resposta }: { readonly resposta: RespostaDeSubmissao }): JSX.Element {
+  if (!resposta.aceita) {
+    const texto =
+      resposta.motivo === 'esperando'
+        ? `a próxima submissão abre em ${resposta.faltam}s`
+        : resposta.motivo === 'fora'
+          ? 'sua torre caiu — esta partida acabou para você'
+          : 'a partida já terminou';
+
+    return (
+      <p className="problema-retorno" data-correta="nao" role="status">
+        <strong>não enviada</strong> {texto}
+      </p>
+    );
+  }
+
+  if (resposta.resolveu) {
+    return (
+      <p className="problema-retorno" data-correta="sim" role="status">
+        <strong>
+          {resposta.passados}/{resposta.total}
+        </strong>{' '}
+        todos os casos passaram.
+      </p>
+    );
+  }
+
+  return (
+    <p className="problema-retorno" data-correta={resposta.avancou ? 'sim' : 'nao'} role="status">
+      <strong>
+        {resposta.passados}/{resposta.total}
+      </strong>{' '}
+      {resposta.avancou
+        ? `o placar subiu. Faltam ${resposta.total - resposta.passados}.`
+        : 'o placar não caiu — ele guarda a sua melhor submissão. Faltam ' +
+          `${resposta.total - resposta.passados}.`}
+    </p>
   );
 }

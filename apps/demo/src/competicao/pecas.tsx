@@ -10,9 +10,9 @@ import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo, medalha } f
 import {
   conquistasDe,
   rankDoRating,
-  type Competidor,
+  type EstadoDoCompetidor,
   type EventoAtivo,
-  type LinhaDoLog,
+  type EventoDaPartida,
   type PerfilDeJogador,
 } from '@cbleague/compete';
 
@@ -81,6 +81,10 @@ export function Medalhas({
         <span
           key={conquista.id}
           className="medalha"
+          /* `role="img"`: `aria-label` em `span` sem papel é proibido pela
+             ARIA, e o axe acusa como violação séria. A medalha é uma imagem
+             desenhada, então o papel certo existe — faltava declará-lo. */
+          role="img"
           data-raridade={conquista.raridade}
           data-cor={conquista.cor}
           title={`${conquista.nome} — ${conquista.descricao}`}
@@ -110,12 +114,13 @@ export function Torre({
   altura,
   destaque,
 }: {
-  readonly competidor: Competidor;
+  readonly competidor: EstadoDoCompetidor;
   readonly altura: number;
   readonly destaque?: boolean;
 }): JSX.Element {
+  const dePe = competidor.blocosDePe ?? 0;
   const blocos = Array.from({ length: altura }, (_, i) => i);
-  const perigo = competidor.blocos <= 3 && competidor.vivo;
+  const perigo = dePe <= 3 && competidor.vivo;
 
   return (
     <div
@@ -129,23 +134,21 @@ export function Torre({
           .slice()
           .reverse()
           .map((indice) => {
-            const dePe = indice < competidor.blocos;
-            const noTopo = indice === competidor.blocos - 1;
+            const inteiro = indice < dePe;
+            const noTopo = indice === dePe - 1;
             return (
               <span
                 key={indice}
                 className="torre-bloco"
-                data-de-pe={dePe ? 'sim' : 'nao'}
+                data-de-pe={inteiro ? 'sim' : 'nao'}
                 data-topo={noTopo ? 'sim' : 'nao'}
                 style={{ ['--indice' as string]: String(indice) }}
               >
                 {/* O bloco do topo racha quando a torre esta perto de cair, e o
                     que ja caiu aparece partido. A distancia de uma partida o
                     jogador le a forma antes de ler a cor. */}
-                {dePe && <Sprite desenho={perigo && noTopo ? BLOCO_RACHADO : BLOCO_INTEIRO} escala={2} />}
-                {!dePe && noTopo === false && indice === competidor.blocos && (
-                  <Sprite desenho={BLOCO_CAINDO} escala={2} />
-                )}
+                {inteiro && <Sprite desenho={perigo && noTopo ? BLOCO_RACHADO : BLOCO_INTEIRO} escala={2} />}
+                {!inteiro && indice === dePe && <Sprite desenho={BLOCO_CAINDO} escala={2} />}
               </span>
             );
           })}
@@ -154,32 +157,43 @@ export function Torre({
       <div className="torre-base">
         <Avatar perfil={competidor.perfil} />
         <span className="torre-nome">{competidor.perfil.nome}</span>
-        <span className="torre-blocos">
-          {competidor.vivo ? `${competidor.blocos}/${altura}` : 'caiu'}
-        </span>
+        <span className="torre-blocos">{competidor.vivo ? `${dePe}/${altura}` : 'caiu'}</span>
       </div>
-      {competidor.escudo && <span className="torre-escudo">escudo ◫</span>}
     </div>
   );
 }
 
+/**
+ * O cartão de um competidor — e o lugar onde o placar **se mexe**.
+ *
+ * A fileira de casos é o coração da SPEC-002: cada quadradinho é um caso de
+ * teste, e ele acende quando passa. Um número subindo de 3 para 4 passa
+ * desapercebido no meio de uma partida; quatro quadrados acesos de sete não.
+ *
+ * O que o cartão **não** mostra: a entrada do caso, o esperado, e o código.
+ * Ele recebe contagem, e contagem é tudo que ele tem para mostrar.
+ */
 export function CartaoDeCompetidor({
   competidor,
   lider,
   escondido,
   posicao,
 }: {
-  readonly competidor: Competidor;
+  readonly competidor: EstadoDoCompetidor;
   readonly lider: boolean;
   readonly escondido: boolean;
   readonly posicao: number;
 }): JSX.Element {
+  const oculto = escondido && competidor.perfil.ehBot;
+  const casos = Array.from({ length: competidor.totalDeCasos }, (_, i) => i);
+
   return (
     <div
       className="competidor"
       data-voce={competidor.perfil.ehBot ? 'nao' : 'sim'}
       data-lider={lider ? 'sim' : 'nao'}
       data-vivo={competidor.vivo ? 'sim' : 'nao'}
+      data-fechou={competidor.resolvidoEm !== null ? 'sim' : 'nao'}
     >
       <span className="competidor-posicao">{posicao}º</span>
       <Avatar perfil={competidor.perfil} />
@@ -193,12 +207,31 @@ export function CartaoDeCompetidor({
 
       <span className="competidor-numeros">
         <span className="competidor-pontos">
-          {escondido && competidor.perfil.ehBot ? '???' : competidor.pontos.toLocaleString('pt-BR')}
+          {oculto ? '?' : competidor.casosPassados}
+          <small>/{competidor.totalDeCasos}</small>
+        </span>
+        <span
+          className="competidor-casos"
+          role="img"
+          aria-label={
+            oculto
+              ? 'placar escondido pelo nevoeiro'
+              : `${competidor.casosPassados} de ${competidor.totalDeCasos} casos passando`
+          }
+        >
+          {casos.map((i) => (
+            <span
+              key={i}
+              className="caso-pino"
+              data-passou={!oculto && i < competidor.casosPassados ? 'sim' : 'nao'}
+              data-oculto={oculto ? 'sim' : 'nao'}
+            />
+          ))}
         </span>
         <span className="competidor-detalhe">
-          {escondido && competidor.perfil.ehBot
+          {oculto
             ? 'nevoeiro'
-            : `${competidor.resolvidos} ok · ${competidor.erros} erro`}
+            : `${competidor.tentativas} ${competidor.tentativas === 1 ? 'submissão' : 'submissões'}`}
         </span>
       </span>
     </div>
@@ -224,31 +257,63 @@ export function FaixaDeEvento({ ativo }: { readonly ativo: EventoAtivo | null })
   );
 }
 
-const ICONE_DO_LOG: Record<LinhaDoLog['tipo'], string> = {
-  acerto: '✓',
-  erro: '×',
-  evento: '◆',
-  ataque: '↯',
-  eliminado: '☠',
-  fim: '■',
+const ICONE_DO_EVENTO: Record<EventoDaPartida['tipo'], string> = {
   inicio: '▸',
+  'caso-passou': '✓',
+  submissao: '↵',
+  'bloco-caiu': '↯',
+  caiu: '☠',
+  fim: '■',
 };
 
-export function Registro({ linhas }: { readonly linhas: readonly LinhaDoLog[] }): JSX.Element {
-  const ultimas = linhas.slice(-9).reverse();
+/**
+ * O registro lê o **mesmo** fluxo de eventos que o motor produz.
+ *
+ * Antes existia um `LinhaDoLog` separado, com um `texto` já escrito pelo motor.
+ * Duas fontes para a mesma coisa é como o registro e o placar discordam: o
+ * texto diz uma coisa, o número diz outra, e a pessoa não sabe em qual acreditar.
+ * Agora o motor emite fato e a tela escreve a frase.
+ */
+export function Registro({
+  eventos,
+  nomes,
+}: {
+  readonly eventos: readonly EventoDaPartida[];
+  /** id → nome, para o registro não repetir o id cru na tela. */
+  readonly nomes: ReadonlyMap<string, string>;
+}): JSX.Element {
+  const frase = (evento: EventoDaPartida): string => {
+    const quem = (id: string) => nomes.get(id) ?? id;
+
+    switch (evento.tipo) {
+      case 'inicio':
+        return 'partida começou';
+      case 'caso-passou':
+        return `${quem(evento.quem)} passou o caso ${evento.indice} de ${evento.total}`;
+      case 'submissao':
+        return evento.avancou
+          ? `${quem(evento.quem)} submeteu e avançou`
+          : `${quem(evento.quem)} submeteu sem avançar`;
+      case 'bloco-caiu':
+        return `${quem(evento.quem)} perdeu um bloco — restam ${evento.restantes}`;
+      case 'caiu':
+        return `${quem(evento.quem)} ficou sem torre`;
+      case 'fim':
+        return `fim: ${evento.motivo}`;
+    }
+  };
+
+  const ultimas = eventos.slice(-9).reverse();
 
   return (
     <ol className="registro" aria-label="registro da partida">
-      {ultimas.map((linha, i) => (
-        <li key={`${linha.em}-${i}-${linha.texto}`} className="registro-linha" data-tipo={linha.tipo}>
-          <span className="registro-tempo">{formatarTempo(linha.em)}</span>
+      {ultimas.map((evento, i) => (
+        <li key={`${evento.em}-${i}-${evento.tipo}`} className="registro-linha" data-tipo={evento.tipo}>
+          <span className="registro-tempo">{formatarTempo(evento.em)}</span>
           <span className="registro-icone" aria-hidden="true">
-            {ICONE_DO_LOG[linha.tipo]}
+            {ICONE_DO_EVENTO[evento.tipo]}
           </span>
-          <span className="registro-texto">
-            {linha.autor !== undefined && <strong>{linha.autor} </strong>}
-            {linha.texto}
-          </span>
+          <span className="registro-texto">{frase(evento)}</span>
         </li>
       ))}
     </ol>

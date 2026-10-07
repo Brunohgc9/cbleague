@@ -92,41 +92,74 @@ describe('plano de estudo', () => {
     expect(plano[0]?.acao.length).toBeGreaterThan(20);
   });
 
-  it('a partida alimenta o plano com o que aconteceu de verdade', () => {
-    const partida = criarPartida('rapida', VOCE, [JOGADORES[13]!], 2026);
+  it('o desempenho por padrão alimenta o plano', () => {
+    // O motor novo não guarda desempenho por padrão — isso virou
+    // responsabilidade de quem acumula partidas, não da partida em curso. O
+    // contrato do assistente é só o mapa.
+    const plano = assistente.recomendarEstudo(
+      VOCE,
+      new Map([
+        ['grafo', { acertos: 0, erros: 4 }],
+        ['pilha', { acertos: 5, erros: 0 }],
+      ]),
+    );
 
-    const problema = partida.sortearProblema();
-    const errada = (problema.pergunta.resposta + 1) % problema.pergunta.opcoes.length;
-    partida.responder(errada);
-
-    expect(partida.desempenhoPorPadrao.size).toBeGreaterThan(0);
-    const plano = assistente.recomendarEstudo(VOCE, partida.desempenhoPorPadrao);
     expect(plano.length).toBeGreaterThan(0);
-    expect(problema.tags).toContain(plano[0]?.padrao);
+    expect(plano[0]?.padrao).toBe('grafo');
   });
 });
 
 describe('narração', () => {
+  const emPartida = (modo: 'duelo' | 'torres', torre?: number) =>
+    criarPartida({
+      modo,
+      semente: 7,
+      competidores: [VOCE, JOGADORES[0]!],
+      totalDeCasos: 7,
+      duracaoMaxima: 480,
+      ...(torre !== undefined ? { alturaDaTorre: torre } : {}),
+      cronogramas: [[]],
+    });
+
+  const falar = (partida: ReturnType<typeof emPartida>) =>
+    assistente.narrar(partida.placar, partida.registro, partida.agora);
+
   it('avisa quando a torre está prestes a cair', () => {
-    const partida = criarPartida('torres', VOCE, JOGADORES.slice(0, 3), 7);
-    partida.voce.blocos = 2;
+    const partida = emPartida('torres', 2);
 
-    const fala = assistente.narrar(partida.competidores, partida.log, partida.tempo);
-    expect(fala).toContain('2 bloco');
+    expect(falar(partida)).toContain('2 bloco');
   });
 
-  it('comenta o combo de quem está embalado', () => {
-    const partida = criarPartida('rapida', VOCE, [JOGADORES[10]!], 8);
-    partida.voce.combo = 4;
+  it('comenta o caso que acabou de passar, com o quanto falta', () => {
+    const partida = emPartida('duelo');
+    partida.submeter(3);
 
-    expect(assistente.narrar(partida.competidores, partida.log, partida.tempo)).toContain('4 acertos');
+    expect(falar(partida)).toContain('caso 3 de 7');
   });
 
-  it('nunca devolve texto vazio', () => {
-    const partida = criarPartida('maratona', VOCE, JOGADORES.slice(0, 7), 3);
-    for (let i = 0; i < 300; i += 10) {
-      partida.avancar(10);
-      expect(assistente.narrar(partida.competidores, partida.log, partida.tempo).length).toBeGreaterThan(10);
+  it('a submissão que não avançou é narrada sem repreender', () => {
+    // O P1 diz que errar abre a explicação, não que pune. A narração é o que a
+    // pessoa está lendo no momento em que erra.
+    const partida = emPartida('duelo');
+    partida.submeter(0);
+
+    const fala = falar(partida);
+    expect(fala).toContain('o placar não cai');
+    expect(fala.toLowerCase()).not.toMatch(/errou|falhou|perdeu/);
+  });
+
+  it('nunca devolve texto vazio ao longo da partida', () => {
+    const partida = criarPartida({
+      modo: 'duelo',
+      semente: 3,
+      competidores: [VOCE, JOGADORES[6]!],
+      totalDeCasos: 7,
+      duracaoMaxima: 480,
+    });
+
+    for (let i = 0; i < 400 && !partida.terminou; i += 10) {
+      partida.avancar(i);
+      expect(falar(partida).length).toBeGreaterThan(10);
     }
   });
 });

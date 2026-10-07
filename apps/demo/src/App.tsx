@@ -81,8 +81,18 @@ export function App(): JSX.Element {
     // Contagem e gravação ficam fora do updater: escrever no armazenamento
     // dentro de um `setState` é efeito colateral em função que precisa ser pura.
     const total = partidas + 1;
-    setConta(perfil);
     setPartidas(total);
+
+    // Visitante não vira conta por ter terminado uma partida.
+    //
+    // Isto não é só respeitar o "só olhar, sem conta": `<Competicao>` é
+    // chaveada pelo id da conta, então promover o visitante aqui **remontava**
+    // a competição no exato segundo em que a partida acabava — e a tela de
+    // resultado, com o rating e a classificação, ia embora antes de ser lida.
+    // Um defeito que não dava erro em lugar nenhum; só sumia com o resultado.
+    if (conta === null) return;
+
+    setConta(perfil);
     salvarConta(perfil, total);
   };
 

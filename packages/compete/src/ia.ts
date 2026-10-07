@@ -26,7 +26,7 @@
  */
 import type { DesafioDeCodigo } from './desafios.js';
 import type { PerfilDeJogador } from './jogadores.js';
-import type { Competidor, LinhaDoLog } from './partida.js';
+import type { EstadoDoCompetidor, EventoDaPartida } from './partida.js';
 
 export type Complexidade = 'O(1)' | 'O(log n)' | 'O(n)' | 'O(n log n)' | 'O(n²)' | 'O(n³)' | 'exponencial';
 
@@ -68,7 +68,11 @@ export interface AssistenteDeIA {
     desempenho: ReadonlyMap<string, { acertos: number; erros: number }>,
   ): readonly Recomendacao[];
   /** Comentário de partida. Nunca decide nada — só narra. */
-  narrar(competidores: readonly Competidor[], log: readonly LinhaDoLog[], segundos: number): string;
+  narrar(
+    placar: readonly EstadoDoCompetidor[],
+    registro: readonly EventoDaPartida[],
+    segundos: number,
+  ): string;
 }
 
 // ── análise estática ────────────────────────────────────────────────────────
@@ -267,33 +271,57 @@ export const assistenteHeuristico: AssistenteDeIA = {
     return recomendacoes.sort((a, b) => a.prioridade - b.prioridade).slice(0, 3);
   },
 
-  narrar(competidores, log, segundos) {
-    const vivos = competidores.filter((quem) => quem.vivo);
-    const ordenados = [...competidores].sort((a, b) => b.pontos - a.pontos);
+  // A narração passou a falar a língua do placar novo: casos que passaram,
+  // não pontos. "Lidera por 200" não dizia nada sobre o problema; "passou 5 de
+  // 7" diz exatamente onde o adversário está.
+  narrar(placar, registro, segundos) {
+    const vivos = placar.filter((quem) => quem.vivo);
+    const ordenados = [...placar].sort(
+      (a, b) => b.casosPassados - a.casosPassados || a.tentativas - b.tentativas,
+    );
     const lider = ordenados[0];
     const segundo = ordenados[1];
-    const eu = competidores[0];
+    const eu = placar[0];
 
-    if (eu !== undefined && eu.blocos > 0 && eu.blocos <= 3) {
-      return `A torre de ${eu.perfil.nome} está em ${eu.blocos} bloco(s). Um acerto do adversário encerra.`;
+    if (eu !== undefined && eu.blocosDePe !== undefined && eu.blocosDePe > 0 && eu.blocosDePe <= 3) {
+      return `A torre de ${eu.perfil.nome} está em ${eu.blocosDePe} bloco(s). Mais um caso do adversário encerra.`;
     }
 
-    if (eu !== undefined && eu.combo >= 3) {
-      return `${eu.combo} acertos seguidos — o multiplicador está trabalhando a favor de quem não errou ainda.`;
+    // Só os últimos 12 segundos: narração que comenta algo de dois minutos
+    // atrás soa como locutor que não está vendo o jogo.
+    //
+    // E dentro da janela a escolha é por **relevância**, não pelo último
+    // evento da lista. Toda submissão que avança empilha um `submissao` depois
+    // dos `caso-passou` dela; pegar o último faria a narração anunciar "houve
+    // uma submissão" justamente quando havia um caso novo para contar.
+    const janela = registro.filter((e) => segundos - e.em < 12);
+    const nome = (id: string) => placar.find((c) => c.perfil.id === id)?.perfil.nome ?? id;
+
+    const caiu = [...janela].reverse().find((e) => e.tipo === 'caiu');
+    if (caiu?.tipo === 'caiu') {
+      const quantos = vivos.length === 1 ? 'Resta 1' : `Restam ${vivos.length}`;
+      return `${nome(caiu.quem)} ficou sem torre. ${quantos} de pé.`;
     }
 
-    const ultimaEliminacao = [...log].reverse().find((linha) => linha.tipo === 'eliminado');
-    if (ultimaEliminacao !== undefined && segundos - ultimaEliminacao.em < 12) {
-      return `${ultimaEliminacao.texto}. Restam ${vivos.length} de pé.`;
+    const passou = [...janela].reverse().find((e) => e.tipo === 'caso-passou');
+    if (passou?.tipo === 'caso-passou') {
+      if (passou.total - passou.indice === 1) return `${nome(passou.quem)} está a um caso de fechar.`;
+      return `${nome(passou.quem)} passou o caso ${passou.indice} de ${passou.total}.`;
+    }
+
+    const parada = [...janela].reverse().find((e) => e.tipo === 'submissao' && !e.avancou);
+    if (parada?.tipo === 'submissao') {
+      // Sem tom de reprovação: o P1 diz que errar abre a explicação, e a
+      // narração é parte da tela que a pessoa está lendo quando erra.
+      return `${nome(parada.quem)} submeteu sem avançar — o placar não cai, o tempo é que anda.`;
     }
 
     if (lider !== undefined && segundo !== undefined) {
-      const diferenca = lider.pontos - segundo.pontos;
-      if (diferenca === 0) return 'Empate no placar. Quem acertar primeiro abre vantagem.';
-      if (diferenca < 200) {
-        return `${lider.perfil.nome} lidera por ${diferenca} — um problema difícil vira o jogo.`;
+      const diferenca = lider.casosPassados - segundo.casosPassados;
+      if (diferenca === 0) {
+        return `Empate em ${lider.casosPassados} de ${lider.totalDeCasos}. O próximo caso abre vantagem.`;
       }
-      return `${lider.perfil.nome} abriu ${diferenca} de vantagem.`;
+      return `${lider.perfil.nome} lidera ${lider.casosPassados} a ${segundo.casosPassados}.`;
     }
 
     return 'Partida começando.';

@@ -403,7 +403,6 @@
 
 .torre-nome { font-size: var(--tr-t-sm); }
 .torre-blocos { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
-.torre-escudo { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-read); }
 
 /* ── placar ──────────────────────────────────────────────────────────────── */
 
@@ -425,8 +424,49 @@
 .competidor-posicao { font-family: var(--tr-font-mono); font-size: var(--tr-t-lg); color: var(--tr-fio); }
 .competidor-identidade { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
 .competidor-nome { display: flex; gap: 8px; align-items: center; font-size: var(--tr-t-md); }
-.competidor-numeros { display: flex; flex-direction: column; align-items: flex-end; }
+.competidor-numeros { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .competidor-pontos { font-family: var(--tr-font-mono); font-variant-numeric: tabular-nums; font-size: var(--tr-t-lg); color: var(--tr-compare); }
+.competidor-pontos small { font-size: var(--tr-t-sm); color: var(--tr-graphite-light); }
+
+/* ── a fileira de casos ───────────────────────────────────────────────────── */
+
+/* O placar que se mexe.
+ *
+ * Um pino por caso de teste. Ele acende quando o caso passa, e é isto que faz
+ * oito minutos de código terem o que acontecer durante eles — um número subindo
+ * de 3 para 4 passa desapercebido; um pino acendendo no meio da fileira não.
+ *
+ * O quadrado é 8px num grid de 8px, canto de 4px, borda sólida de 2px na cor do
+ * estado, zero blur. Mesmo vocabulário do resto do produto. */
+.competidor-casos { display: flex; gap: 3px; }
+
+.caso-pino {
+  inline-size: 8px;
+  block-size: 8px;
+  border: var(--tr-border) solid var(--tr-graphite);
+  border-radius: 2px;
+  background: transparent;
+  /* Spring curta com impacto: o pino cresce um pouco além do tamanho e volta,
+   * para a acesa ser lida de longe. Nada de 200ms com ease-in-out. */
+  transition:
+    background-color 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.caso-pino[data-passou='sim'] {
+  background: var(--tr-sorted);
+  border-color: var(--tr-sorted);
+  transform: scale(1.15);
+}
+
+/* O nevoeiro esconde o placar do bot sem esconder quantos casos existem: a
+ * pessoa continua sabendo o tamanho do problema, só não sabe onde o outro está. */
+.caso-pino[data-oculto='sim'] { border-style: dashed; }
+
+/* Fechou todos: a borda do cartão passa a dizer isso, porque no instante em que
+ * alguém fecha a partida termina e o olho precisa ir para o cartão certo. */
+.competidor[data-fechou='sim'] { border-color: var(--tr-sorted); }
 
 /* ── registro ────────────────────────────────────────────────────────────── */
 
@@ -446,11 +486,14 @@
 .registro-linha { display: grid; grid-template-columns: 48px 18px minmax(0, 1fr); gap: 8px; font-size: var(--tr-t-sm); }
 .registro-tempo { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-fio); }
 .registro-icone { font-family: var(--tr-font-mono); }
-.registro-linha[data-tipo='acerto'] .registro-icone { color: var(--tr-sorted); }
-.registro-linha[data-tipo='erro'] .registro-icone { color: var(--tr-swap); }
-.registro-linha[data-tipo='ataque'] .registro-icone { color: var(--tr-write); }
-.registro-linha[data-tipo='evento'] { color: var(--tr-compare); }
-.registro-linha[data-tipo='eliminado'] { color: var(--tr-swap); }
+/* Os tipos são os do motor: o registro lê o mesmo fluxo de eventos que o placar.
+ * Antes havia um `LinhaDoLog` com texto pronto, e duas fontes para o mesmo fato
+ * é como o registro e o placar discordam na tela. */
+.registro-linha[data-tipo='caso-passou'] .registro-icone { color: var(--tr-sorted); }
+.registro-linha[data-tipo='submissao'] .registro-icone { color: var(--tr-compare); }
+.registro-linha[data-tipo='bloco-caiu'] .registro-icone { color: var(--tr-write); }
+.registro-linha[data-tipo='caiu'] { color: var(--tr-swap); }
+.registro-linha[data-tipo='fim'] { color: var(--tr-compare); }
 
 /* ── problema ────────────────────────────────────────────────────────────── */
 
@@ -473,18 +516,11 @@
 .problema-titulo { margin: 0; flex: 1; font-size: var(--tr-t-lg); }
 .problema-dificuldade { font-size: var(--tr-t-xs); letter-spacing: 0.1em; text-transform: uppercase; }
 .problema-enunciado { margin: 0; font-family: var(--tr-font-prose); font-size: var(--tr-t-md); line-height: 1.5; }
-.problema-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.problema-tags li { padding: 2px 8px; border: 1px solid var(--tr-fio); border-radius: var(--tr-radius); font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-light); }
-.problema-pergunta { margin: 0; font-size: var(--tr-t-md); font-weight: 600; }
-.problema-opcoes { display: flex; flex-direction: column; gap: 8px; }
-
-.botao-opcao { display: flex; gap: 10px; align-items: center; inline-size: 100%; text-align: start; }
-.botao-opcao-letra { font-family: var(--tr-font-mono); color: var(--tr-fio); }
-.botao-opcao[data-escolhida='sim'] { border-color: var(--tr-read); }
-
-.problema-vazio { align-items: flex-start; }
-.problema-chamada h3 { margin: 0 0 6px; font-size: var(--tr-t-md); }
-.problema-chamada p { margin: 0; font-family: var(--tr-font-prose); font-size: var(--tr-t-md); color: var(--tr-graphite-light); }
+/* `.problema-pergunta`, `.problema-opcoes`, `.botao-opcao*`, `.problema-tags`,
+ * `.problema-vazio` e `.problema-chamada` saíram junto com a "decisão rápida"
+ * (SPEC-002). Eram a múltipla escolha e a tela de "sortear problema" — e CSS de
+ * componente que não existe mais é o que faz a próxima pessoa achar que o quiz
+ * ainda está lá em algum lugar. */
 
 .problema-retorno {
   margin: 0;

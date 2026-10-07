@@ -36,6 +36,12 @@ body {
   min-block-size: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  /* A coluna implícita de um grid é `auto`, e `auto` cresce com o conteúdo. A
+   * barra de abas tem largura de conteúdo maior que 360px, então a coluna
+   * esticava para 409px e **o documento inteiro** ganhava rolagem horizontal —
+   * mesmo com `overflow-x: auto` na barra, porque a barra nunca era obrigada a
+   * encolher. `minmax(0, 1fr)` é o que prende a coluna à largura disponível. */
+  grid-template-columns: minmax(0, 1fr);
   background: var(--tr-panel);
 }
 
@@ -50,6 +56,10 @@ body {
 .bufferline {
   display: flex;
   align-items: stretch;
+  /* Item de grid nasce com `min-inline-size: auto`, que o impede de encolher
+   * abaixo do próprio conteúdo. Sem o zero aqui, a coluna presa de `.casca`
+   * não adiantaria: a barra estouraria a coluna em vez de rolar por dentro. */
+  min-inline-size: 0;
   min-block-size: var(--tr-bufferline);
   background: var(--tr-ink);
   border-block-end: var(--tr-border) solid var(--tr-fio);

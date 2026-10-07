@@ -9,10 +9,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import {
+  DESAFIOS,
   JOGADORES,
+  MINIMO_DE_CASOS,
   MODOS,
   Partida,
   VOCE,
+  alturaDeTorre,
   aplicarResultado,
   chanceDeVitoria,
   compararRanks,
@@ -22,9 +25,10 @@ import {
   procurarOponentes,
   rankDoRating,
   sementeLegivel,
+  type ContasDaPartida,
+  type DesafioDeCodigo,
   type Modo,
   type PerfilDeJogador,
-  type ResultadoFinal,
 } from '@cbleague/compete';
 
 import { Avatar, Medalhas, RankBadge } from './pecas.js';
@@ -40,6 +44,37 @@ interface Busca {
   readonly pronta: boolean;
 }
 
+/**
+ * Uma partida em jogo é o motor **mais** o problema dela.
+ *
+ * O motor não escolhe o problema: ele recebe quantos casos existem e conta. Quem
+ * escolhe é esta tela, uma vez, no começo — a SPEC-002 pede um problema por
+ * partida, do começo ao fim.
+ */
+interface EmJogo {
+  readonly motor: Partida;
+  readonly desafio: DesafioDeCodigo;
+  readonly modo: Modo;
+  readonly oponentes: readonly PerfilDeJogador[];
+}
+
+/**
+ * Problemas que servem a uma partida: os que têm casos suficientes.
+ *
+ * O motor recusa menos de seis — abaixo disso o placar tem poucos degraus e a
+ * partida volta a ser tudo-ou-nada. Filtrar aqui é o que evita o motor jogar
+ * uma exceção na cara de quem clicou em "procurar partida".
+ */
+const DESAFIOS_DE_PARTIDA = DESAFIOS.filter((d) => d.casos.length >= MINIMO_DE_CASOS);
+
+/** `5` ou `4–5`, conforme os problemas do catálogo. */
+function faixaDeTorre(): string {
+  const alturas = DESAFIOS_DE_PARTIDA.map((d) => alturaDeTorre(d.casos.length));
+  const menor = Math.min(...alturas);
+  const maior = Math.max(...alturas);
+  return menor === maior ? String(menor) : `${menor}–${maior}`;
+}
+
 export interface CompeticaoProps {
   /** A conta local, quando existe. Sem ela, joga-se como visitante. */
   readonly conta?: PerfilDeJogador;
@@ -51,7 +86,7 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   const [perfil, setPerfil] = useState<PerfilDeJogador>(conta ?? VOCE);
   const [area, setArea] = useState<Area>('lobby');
   const [busca, setBusca] = useState<Busca | null>(null);
-  const [partida, setPartida] = useState<Partida | null>(null);
+  const [partida, setPartida] = useState<EmJogo | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [perfilAberto, setPerfilAberto] = useState<PerfilDeJogador | null>(null);
   const resultadoTratado = useRef<Partida | null>(null);
@@ -75,12 +110,12 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   }, [busca, perfil]);
 
   /** Quando a partida termina, o rating do perfil acompanha. */
-  const registrarResultado = (resultado: ResultadoFinal): void => {
-    if (resultadoTratado.current === partida) return;
-    resultadoTratado.current = partida;
+  const registrarResultado = (contas: ContasDaPartida): void => {
+    if (resultadoTratado.current === partida?.motor) return;
+    resultadoTratado.current = partida?.motor ?? null;
 
-    const mudanca = compararRanks(perfil.rating.rating, resultado.rating.depois.rating);
-    const meu = resultado.classificacao.find((quem) => quem.perfil.id === perfil.id);
+    const mudanca = compararRanks(perfil.rating.rating, contas.rating.depois.rating);
+    const meu = contas.classificacao.find((quem) => quem.perfil.id === perfil.id);
 
     // O cálculo acontece **fora** do updater do `setState`.
     //
@@ -88,9 +123,12 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
     // desenvolvimento, e um efeito colateral lá dentro gravou duas partidas
     // para cada partida jogada. Sintoma clássico, e some assim que a gravação
     // sai de dentro da atualização de estado.
-    const atualizado = aplicarResultado(perfil, resultado.voceVenceu, resultado.rating.depois, {
-      maiorCombo: meu?.maiorCombo ?? 0,
-      resolvidos: meu?.resolvidos ?? 0,
+    const atualizado = aplicarResultado(perfil, contas.voceVenceu, contas.rating.depois, {
+      // "Resolvido" agora quer dizer fechou todos os casos; placar parcial não
+      // conta como problema resolvido no perfil, por mais perto que tenha ido.
+      resolvidos: meu?.resolvidoEm !== null && meu !== undefined ? 1 : 0,
+      torresDerrubadas:
+        partida?.modo === 'torres' && contas.voceVenceu ? contas.classificacao.length - 1 : 0,
     });
 
     setPerfil(atualizado);
@@ -98,12 +136,25 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
 
     if (mudanca.subiu) setAviso(`promoção: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
     else if (mudanca.desceu) setAviso(`rebaixamento: ${mudanca.de.rotulo} → ${mudanca.para.rotulo}`);
-    else setAviso(`+${resultado.rating.delta} de rating`);
+    else setAviso(`${contas.rating.delta >= 0 ? '+' : ''}${contas.rating.delta} de rating`);
   };
 
   const começar = (modo: Modo, oponentes: readonly PerfilDeJogador[]): void => {
     const semente = (Date.now() ^ (oponentes.length * 2654435761)) >>> 0;
-    setPartida(criarPartida(modo, perfil, oponentes, semente));
+    const sorte = criarSorte(semente);
+    const desafio = sorte.escolher(DESAFIOS_DE_PARTIDA);
+
+    setPartida({
+      motor: criarPartida({
+        modo,
+        semente,
+        competidores: [perfil, ...oponentes],
+        totalDeCasos: desafio.casos.length,
+      }),
+      desafio,
+      modo,
+      oponentes,
+    });
     setBusca(null);
     setPerfilAberto(null);
   };
@@ -111,9 +162,9 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   /**
    * Desafio direto: sem fila e sem pareamento.
    *
-   * O desafiado entra garantido; as vagas restantes de maratona e Trick Towers
-   * são preenchidas por rating, porque uma maratona de oito com sete cadeiras
-   * vazias não é modalidade nenhuma.
+   * O desafiado entra garantido; as vagas restantes do Trick Towers são
+   * preenchidas por rating, porque uma torre de quatro com três lugares vazios
+   * não é modalidade nenhuma.
    */
   const desafiar = (modo: Modo, oponente: PerfilDeJogador): void => {
     const vagas = MODOS[modo].jogadores - 2;
@@ -128,15 +179,15 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   if (partida !== null) {
     return (
       <TelaDePartida
-        partida={partida}
+        /* `key` pelo objeto do motor: na revanche o motor é outro, e sem a
+           chave o React reaproveitaria o estado do editor e do relógio da
+           partida anterior. */
+        key={partida.desafio.id + String(partida.motor.duracaoMaxima)}
+        partida={partida.motor}
+        desafio={partida.desafio}
         onFim={registrarResultado}
         onSair={() => setPartida(null)}
-        onRevanche={() =>
-          começar(
-            partida.config.modo,
-            partida.config.oponentes,
-          )
-        }
+        onRevanche={() => começar(partida.modo, partida.oponentes)}
       />
     );
   }
@@ -215,7 +266,17 @@ function PerfilDoJogador({
       <div className="perfil-dados">
         <span className="perfil-nome">{perfil.nome}</span>
         <RankBadge rating={perfil.rating.rating} />
-        <div className="perfil-barra" aria-label={`${rank.pontos} pontos de liga`}>
+        {/* `role="progressbar"` e não só `aria-label`: num `div` sem papel o
+            rótulo é proibido pela ARIA, e aqui o papel diz mais — o leitor de
+            tela ganha o valor e a escala, não só a frase. */}
+        <div
+          className="perfil-barra"
+          role="progressbar"
+          aria-valuenow={rank.pontos}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${rank.pontos} pontos de liga`}
+        >
           <span style={{ inlineSize: `${rank.pontos}%` }} />
         </div>
         <span className="perfil-numeros">
@@ -247,7 +308,10 @@ function Lobby({
   readonly onAceitar: (modo: Modo, oponentes: readonly PerfilDeJogador[]) => void;
   readonly onAbrirPerfil: (perfil: PerfilDeJogador) => void;
 }): JSX.Element {
-  const modos: readonly Modo[] = ['rapida', 'maratona', 'torres'];
+  // `caca` fica de fora até a fatia C da SPEC-002: o modo existe no tipo, mas
+  // não existe desafio de caça ao bug ainda, e um cartão que abre uma tela
+  // vazia é pior do que um cartão que não está lá.
+  const modos: readonly Modo[] = ['duelo', 'torres'];
 
   return (
     <>
@@ -267,7 +331,10 @@ function Lobby({
               </div>
               <div>
                 <dt>torre</dt>
-                <dd>{MODOS[modo].torre > 0 ? `${MODOS[modo].torre} blocos` : '—'}</dd>
+                {/* A altura sai do problema sorteado, não de um número fixo —
+                    ela precisa ser menor que o número de casos para a torre
+                    poder cair. Aqui mostramos a faixa que os problemas dão. */}
+                <dd>{MODOS[modo].torre ? `${faixaDeTorre()} blocos` : '—'}</dd>
               </div>
             </dl>
             <button

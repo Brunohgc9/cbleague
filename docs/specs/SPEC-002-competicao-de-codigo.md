@@ -151,41 +151,43 @@ build.
 
 ## 2. Como saberei que funcionou
 
-- [ ] Nenhum modo de competição apresenta pergunta de múltipla escolha
-      → `grep -rn "pergunta:" packages/compete/src` não retorna nada
-- [ ] Numa partida de duelo, o placar muda **pelo menos 3 vezes** antes de
+- [x] Nenhum modo de competição apresenta pergunta de múltipla escolha
+      → `grep -rn "opcoes\|resposta:" packages/compete/src apps/demo/src/competicao`
+      não acha estrutura de alternativa nenhuma
+      · *(a régua original era `grep "pergunta:"`, e ela dava falso-positivo no
+      parâmetro de `explicarErro` — que a fatia C vai usar justamente para
+      explicar a causa errada na caça ao bug)*
+- [x] Numa partida de duelo, o placar muda **pelo menos 3 vezes** antes de
       qualquer submissão final → teste da máquina de partida com relógio falso
-- [ ] Passar o caso 3 de 10 soma ponto na hora, sem submeter
+- [x] Passar o caso 3 de 10 soma ponto na hora, sem submeter
       → teste da máquina de partida
-- [ ] Quebrar um caso que já passava **não tira** ponto
+- [x] Quebrar um caso que já passava **não tira** ponto
       → teste: o placar é monotônico
-- [ ] Caso oculto pontua sem revelar entrada nem esperado
+- [x] Caso oculto pontua sem revelar entrada nem esperado
       → teste: o estado enviado ao cliente não contém `entrada` de caso oculto
-- [ ] Quem passa todos os casos **encerra a partida na hora**, sem esperar o
+- [x] Quem passa todos os casos **encerra a partida na hora**, sem esperar o
       relógio → teste da máquina de partida
-- [ ] O bot produz progresso **parcial** ao longo do tempo, não um salto no fim
+- [x] O bot produz progresso **parcial** ao longo do tempo, não um salto no fim
       → teste com semente fixa: o placar do bot tem ≥ 3 degraus
-- [ ] A mesma semente produz a mesma partida → teste de determinismo
-- [ ] O código do adversário **nunca** chega ao cliente
+- [x] A mesma semente produz a mesma partida → teste de determinismo
+- [x] O código do adversário **nunca** chega ao cliente
       → o teste automatizado que o `CLAUDE.md` já exige continua verde
 - [ ] A classe de estrutura do adversário aparece quando há evidência, e some
       quando não há → teste de componente com os dois casos
-- [ ] Trick Towers derruba bloco por **caso de teste passado**
+      · **fatia D.** O campo `estrutura` já existe no estado e é preenchido pela
+      submissão; falta a tela do adversário.
+- [x] Trick Towers derruba bloco por **caso de teste passado**
       → teste da máquina de partida
 - [ ] Caça ao bug: o botão de rodar **não existe** na tela do modo
-      → teste de componente
+      → teste de componente · **fatia C**
 - [ ] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
-      → teste da máquina de partida com relógio falso
+      → teste da máquina de partida com relógio falso · **fatia C**
 - [ ] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
       nos casos declarados e o `correto` passa em todos
-      → arnês, igual ao dos desafios de código
-- [ ] `npm test`, `npm run typecheck` verdes; rota principal ≤ 250 KB gzip
-
-
-Did you mean this?
-  npm test # Test a package
-To see a list of supported npm commands, run:
-  npm help,  verdes; rota principal ≤ 250 KB gzip
+      → arnês, igual ao dos desafios de código · **fatia C**
+- [x] `npm test`, `npm run typecheck` verdes; rota principal ≤ 250 KB gzip
+      · medido: **176 KB** gzip (164,3 de JS + 11,7 de CSS). O CodeMirror
+      continua em pedaço próprio, 113,7 KB, carregado sob demanda.
 
 ---
 
@@ -331,7 +333,82 @@ partida, dá sorteio.
 
 ## 7. O que só apareceu rodando
 
-*(preencher na mesma PR da implementação)*
+*(fatias A e B — 2026-10-06)*
+
+### 1. A fatia A não existe sem a B
+
+Era para a torre ficar para depois. Não dá: o quiz **era** o que derrubava
+bloco. Cortar o quiz sem reconstruir a torre deixaria o modo quebrado entre uma
+fatia e outra, então A e B saíram juntas. A ordem da spec continua certa como
+ordem de raciocínio — só não é separável como entrega.
+
+### 2. A torre de 14 blocos não podia cair
+
+O defeito mais caro, e só apareceu jogando: **o dano máximo que alguém consegue
+dar é o número de casos do problema**. Cada caso passado tira um bloco, e os
+casos acabam. Com 7 casos contra uma torre de 14, ninguém derruba ninguém — o
+modo virava um duelo com desenho de tijolo em volta, e terminava sempre por
+tempo.
+
+O 14 tinha sido calibrado para o quiz, que não tinha fim. Agora a altura sai do
+problema: `alturaDeTorre(casos) = max(3, ceil(casos × 0,7))`. Com 7 casos a torre
+tem 5, e passar 5 de 7 derruba as outras — que é o que o Trick Towers sempre foi.
+
+### 3. Quem acerta derruba; quem erra não cai
+
+A regra do modo precisou ser escrita, porque "errar derruba sua torre" seria o
+contrário do P1. Ficou: **o caso que você passa tira um bloco de cada
+adversário**. Punir o erro faria a pessoa parar de submeter com a torre baixa —
+exatamente quando ela mais precisa tentar.
+
+### 4. Dois eventos aleatórios morreram com o quiz
+
+"Pontuação dobrada" e "problema-relâmpago" multiplicavam **pontos**, e pontos
+deixaram de existir. Dobrar "casos passados" seria inventar casos que o código
+não passou. Foram cortados; sobraram seis. Há teste que falha se algum evento
+voltar a prometer pontos, multiplicador ou combo.
+
+### 5. Os eventos aleatórios não estão ligados ao motor novo
+
+Dívida declarada: o catálogo está correto e testado, mas `partida.ts` não sorteia
+evento nenhum. A regra "nunca nos 20 s finais", que o `eventos.ts` enuncia, hoje
+não é imposta por código nenhum — o teste que a cobria usava o motor antigo e
+caiu junto. Fatia própria.
+
+### 6. O rating saiu do motor
+
+`FimDePartida` não carrega rating: a partida sabe contar casos, não sabe o que é
+Glicko-2. As contas foram para `resultado.ts`, com a decisão que dá trabalho
+explicar — o placar do rating é o do **confronto direto** (1 / 0,5 / 0), não
+`casos/total`. Passar 6 de 7 contra quem passou 7 é derrota, e o rating precisa
+dizer isso, senão ele mede esforço em vez de resultado.
+
+### 7. Terminar partida como visitante apagava o resultado
+
+Defeito que não dava erro em lugar nenhum. `<Competicao>` é chaveada pelo id da
+conta; gravar o resultado promovia o visitante a conta, a chave mudava, o React
+remontava a competição — e a tela de resultado, com rating e classificação, ia
+embora no mesmo quadro em que aparecia. Visitante agora não vira conta por ter
+terminado uma partida.
+
+### 8. O placar não se reordenava durante a partida
+
+A posição só era calculada no fim. Durante o jogo a tela mostrava "1º · 0/7"
+com o adversário em 1/7 — a tela contradizendo o número escrito ao lado dela.
+
+### 9. O que ficou em aberto, e por quê
+
+- **Contraste.** O axe acusa 18 violações sérias de `color-contrast`, todas do
+  mesmo token: `--tr-graphite` (`#565f89`, o `comment` do tokyonight) usado como
+  texto secundário de interface, em 54 regras pelo app inteiro. Dá 2,35:1 contra
+  os 4,5:1 exigidos. É uma linha para corrigir — `--tr-graphite` passar a apontar
+  para um valor mais claro — mas muda o tom de **todo** o produto, e isso é
+  decisão de design, não de implementação. Fica para o Bruno decidir.
+  (As duas violações de `aria-prohibited-attr` foram corrigidas.)
+- **Cobertura medida.** `CLAUDE.md` exige ≥85% no motor e 100% em pontuação e
+  rating. Não há ferramenta de cobertura instalada, e instalar `@vitest/coverage-v8`
+  pede ADR. `resultado.ts` tem 22 testes escritos para cobrir cada ramo, mas o
+  número não está medido.
 
 ---
 
@@ -341,8 +418,8 @@ Três fatias, cada uma funcionando ponta a ponta:
 
 | Fatia | O que entrega | Por que nesta ordem |
 |---|---|---|
-| **A** | Cortar quiz e "decisão rápida"; o duelo passa a pontuar por caso; bot com progresso parcial | é o coração. Se o placar não se mexe, nada mais importa |
-| **B** | Trick Towers como pele do duelo: caso passado derruba bloco | reaproveita A inteira; é tela, não motor |
+| **A** ✅ | Cortar quiz e "decisão rápida"; o duelo passa a pontuar por caso; bot com progresso parcial | é o coração. Se o placar não se mexe, nada mais importa |
+| **B** ✅ | Trick Towers como pele do duelo: caso passado derruba bloco | saiu junto com A: o quiz **era** o que derrubava bloco (§7.1) |
 | **C** | **Caça ao bug** | não depende de A nem do juiz: sem execução, sem rede, e já funciona nas seis linguagens |
 | **D** | Estrutura do adversário ao lado da sua | depende de A, e é o que ninguém copia |
 

@@ -33,7 +33,7 @@ montando ao lado da sua**, sem nunca ver o código dele.
 
 ## 2. Estado atual — o que funciona, com evidência
 
-**30 commits, 314 testes verdes, typecheck limpo.** Publicado em
+**41 commits, 384 testes verdes, typecheck limpo.** Publicado em
 `github.com/Brunohgc9/trilho`.
 
 | Área | O que funciona | Verificado como |
@@ -42,7 +42,7 @@ montando ao lado da sua**, sem nunca ver o código dele.
 | **Aprender** | catálogo em árvore (neo-tree) com sprite por estrutura; player com predição a cada 4 passos e andaime que decai; células do vetor em pixel art com bisel | captura de tela |
 | **Desafios** | 8 problemas LeetCode, uma página cada; editor CodeMirror com 6 linguagens; **botão de rodar** e submeter; **estrutura, memória e pilha ao vivo** enquanto se digita | captura + teste de ponta a ponta |
 | **Inferência** | classifica lista, lista dupla, lista circular, árvore binária, árvore, DAG, grafo, matriz, sequência, mapa; detecta recursão linear, em árvore e mútua; conta subproblema **recalculado** (a lição de memoização) | 65 testes, incluindo traces reais de C# e C |
-| **Competição** | lobby, 3 modos, bots com Glicko-2, ranking com escudos e medalhas em pixel, perfil | funciona, mas está **errado de propósito** — ver §7 |
+| **Competição** | lobby, **2 modos só de código** (duelo e Trick Towers), placar **por caso de teste** que anda durante a partida, bots com progresso parcial determinístico, Glicko-2 pelo confronto direto, ranking e perfil | 63 testes de motor e rating + partida completa no navegador |
 | **Sprites** | logo, 9 escudos de rank, 10 medalhas, 8 ícones de estrutura, blocos de torre, herói, cenário — tudo SVG por grade de caracteres, colorido por token | folha de contato: `node scripts/folha.mjs` |
 
 ### O bug que estava desligando o produto (resolvido em 09/09)
@@ -93,7 +93,8 @@ packages/visual/        a biblioteca de front: Estrutura, Memoria, Pilha
 packages/pixel/         sprites por grade de caracteres → SVG
 packages/react/         o player de algoritmo (CBLeaguePlayer)
 packages/tokens/        tokyonight storm + rampas de sprite, tudo em --tr-*
-packages/compete/       Glicko-2, bots, desafios, conquistas, IA mock
+packages/compete/       motor de partida (placar por caso), Glicko-2, bots,
+                        desafios, conquistas, IA mock
 packages/algorithms/    o catálogo de algoritmos instrumentados
 emitters/               dotnet/ e c/ — programas que emitem trace em NDJSON
 docs/                   sprints, ADRs, estética, plano
@@ -223,7 +224,7 @@ toda recompensa cosmética tem que ser **legível como prova** do que a pessoa f
 | **1** | Aprender sobe de nível | **em curso** | ✅ predição a cada 4 passos · ✅ andaime que decai · ✅ célula em pixel art · ⬜ **código real nas 6 linguagens** (hoje é pseudocódigo em português) · ⬜ catálogo em rota por lição · ⬜ nível "mudar" para árvore e grafo · ⬜ Módulo 0 |
 | **3** | Inferir o **algoritmo** | pendente | BFS, DFS, busca binária, dois ponteiros, janela, DP, backtracking, guloso — pela assinatura da execução, não pelo código. Mais **ADR-014**: Gemini como segunda camada, no backend, lendo `GEMINI_API_KEY` do ambiente, rotulado como opinião, o determinístico vence quando os dois falam |
 | **2** | Biblioteca 8 → 40 | pendente | 3 por estrutura, 6 recursivos, 4 com memo vs. ingênuo; esqueleto nas 6 linguagens |
-| **4** | Competição só de código | pendente | **cortar** os 19 quizzes e a "decisão rápida". Placar **por caso de teste** (o problema não é a duração, é que nada acontece durante ela). Escada de micro-problemas. Duelo de otimização julgado por Big O empírico. **Estrutura do adversário ao lado da sua** |
+| **4** | Competição só de código | **em curso** | ✅ 19 quizzes e a "decisão rápida" **cortados** · ✅ placar por caso de teste, monotônico · ✅ bot com progresso parcial · ✅ Trick Towers como pele do mesmo motor · ⬜ **caça ao bug** (fatia C) · ⬜ **estrutura do adversário ao lado da sua** (fatia D) · ⬜ eventos aleatórios religados ao motor novo · ver `docs/specs/SPEC-002` §7 |
 | **5** | Identidade e progressão | pendente | avatar em peças **conquistadas** por feito nomeado; títulos escassos; NFT projetado como registro assinável, implementado depois |
 | **6** | Polimento de jogo | pendente | o momento da descoberta ("isto é um DAG") vira um momento; antes/depois com memo; juice honesto |
 | — | Juiz multilinguagem | worktree | `apps/api` (.NET 9) + Piston em Docker; ver §9 |
@@ -275,6 +276,19 @@ classe:
 ```bash
 grep -rn "\.NOME\b" apps/demo/src packages/*/src --include=*.css
 ```
+
+**A coluna implícita de um grid é `auto`.** E `auto` cresce com o conteúdo. A
+`.casca` não declarava coluna, então a barra de abas (409px de conteúdo)
+esticava a coluna e **o documento inteiro** ganhava rolagem horizontal em
+360px — mesmo com `overflow-x: auto` na barra, porque a barra nunca era
+obrigada a encolher. `grid-template-columns: minmax(0, 1fr)` no pai e
+`min-inline-size: 0` no item. Mesma família das colisões de CSS: nenhum erro,
+só resultado errado.
+
+**Estado de React chaveado por id que muda.** `<Competicao key={conta?.id}>`:
+gravar o resultado promovia o visitante a conta, a chave mudava, o React
+remontava — e a tela de resultado sumia no quadro em que aparecia. Antes de
+chavear por um id, pergunte se esse id pode mudar durante a vida do componente.
 
 **Dois `launch.json`.** O que o preview usa é `../.claude/launch.json` (um nível
 acima do repo), não o de dentro. Já enganou uma vez.

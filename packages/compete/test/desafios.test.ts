@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DESAFIOS, JOGADORES, VOCE, criarPartida, type CasoDeTeste, type Comparador } from '../src/index.js';
+import { DESAFIOS, type CasoDeTeste, type Comparador } from '../src/index.js';
 
 /**
  * Roda a solução de referência contra os casos, do mesmo jeito que o Worker do
@@ -89,57 +89,5 @@ describe('desafios de código', () => {
       'facil',
       'medio',
     ]);
-  });
-});
-
-describe('submissão de código na partida', () => {
-  it('passar em todos os casos pontua mais que acertar a decisão', () => {
-    const comCodigo = criarPartida('rapida', VOCE, [JOGADORES[13]!], 4);
-    const desafio = comCodigo.sortearDesafio();
-    const doCodigo = comCodigo.submeterCodigo(desafio.casos.length, desafio.casos.length);
-
-    const comDecisao = criarPartida('rapida', VOCE, [JOGADORES[13]!], 4);
-    const problema = comDecisao.sortearProblema();
-    const daDecisao = comDecisao.responder(problema.pergunta.resposta);
-
-    expect(doCodigo.correta).toBe(true);
-    expect(doCodigo.pontos).toBeGreaterThan(daDecisao.pontos);
-  });
-
-  it('passar em parte dos casos não pontua, mas explica', () => {
-    const partida = criarPartida('rapida', VOCE, [JOGADORES[13]!], 6);
-    const desafio = partida.sortearDesafio();
-
-    const resultado = partida.submeterCodigo(desafio.casos.length - 1, desafio.casos.length);
-
-    expect(resultado.correta).toBe(false);
-    expect(resultado.pontos).toBe(0);
-    expect(resultado.explicacao).toContain(desafio.dica);
-    expect(partida.voce.combo).toBe(0);
-    expect(partida.voce.vivo).toBe(true);
-  });
-
-  it('no Trick Towers, código resolvido derruba torre', () => {
-    const partida = criarPartida('torres', VOCE, JOGADORES.slice(0, 3), 12);
-    const antes = partida.competidores[1]!.blocos;
-
-    const desafio = partida.sortearDesafio();
-    const resultado = partida.submeterCodigo(desafio.casos.length, desafio.casos.length);
-
-    expect(resultado.dano).toBeGreaterThan(0);
-    expect(partida.competidores[1]!.blocos).toBeLessThan(antes);
-  });
-
-  it('não sorteia o mesmo desafio duas vezes enquanto houver novo', () => {
-    const partida = criarPartida('maratona', VOCE, JOGADORES.slice(0, 7), 33);
-    const vistos = new Set<string>();
-
-    for (let i = 0; i < DESAFIOS.length; i++) {
-      const desafio = partida.sortearDesafio();
-      partida.submeterCodigo(desafio.casos.length, desafio.casos.length);
-      vistos.add(desafio.id);
-    }
-
-    expect(vistos.size).toBe(DESAFIOS.length);
   });
 });

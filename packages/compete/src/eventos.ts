@@ -13,12 +13,16 @@
  *    é reproduzível — e uma derrota estranha pode ser mostrada quadro a quadro.
  */
 import type { Sorte } from './aleatorio.js';
+import type { Modo } from './partida.js';
 
-export type Modo = 'rapida' | 'maratona' | 'torres';
-
+/**
+ * Dois efeitos saíram quando o placar passou a contar casos: "pontuação
+ * dobrada" e "problema-relâmpago". Ambos multiplicavam **pontos**, e pontos
+ * deixaram de existir — o placar agora é quantos casos passaram, e dobrar isso
+ * seria inventar casos que o código não passou. Evento que promete o que o
+ * placar não tem é pior do que evento nenhum.
+ */
 export type TipoDeEfeito =
-  | 'pontos-dobrados'
-  | 'relampago'
   | 'nevoeiro'
   | 'escudo'
   | 'dano-dobrado'
@@ -44,28 +48,6 @@ export interface EventoAleatorio {
 
 export const EVENTOS: readonly EventoAleatorio[] = [
   {
-    id: 'pontos-dobrados',
-    nome: 'Pontuação dobrada',
-    descricao: 'Todo acerto vale o dobro enquanto durar.',
-    glifo: '××',
-    efeito: 'pontos-dobrados',
-    duracaoSegundos: 45,
-    impacto: 2,
-    modos: ['rapida', 'maratona', 'torres'],
-    cor: 'compare',
-  },
-  {
-    id: 'relampago',
-    nome: 'Problema-relâmpago',
-    descricao: 'O próximo problema vale +50%, mas o tempo corre pela metade.',
-    glifo: '⚡',
-    efeito: 'relampago',
-    duracaoSegundos: 30,
-    impacto: 2,
-    modos: ['rapida', 'maratona', 'torres'],
-    cor: 'write',
-  },
-  {
     id: 'nevoeiro',
     nome: 'Nevoeiro',
     descricao: 'O placar do adversário some. Você joga no escuro.',
@@ -73,7 +55,7 @@ export const EVENTOS: readonly EventoAleatorio[] = [
     efeito: 'nevoeiro',
     duracaoSegundos: 40,
     impacto: 1,
-    modos: ['rapida', 'maratona', 'torres'],
+    modos: ['duelo', 'torres'],
     cor: 'visited',
   },
   {
@@ -90,7 +72,7 @@ export const EVENTOS: readonly EventoAleatorio[] = [
   {
     id: 'dano-dobrado',
     nome: 'Demolição',
-    descricao: 'Cada acerto derruba o dobro de blocos.',
+    descricao: 'Cada caso que você passa derruba dois blocos, não um.',
     glifo: '⛏',
     efeito: 'dano-dobrado',
     duracaoSegundos: 35,
@@ -101,23 +83,23 @@ export const EVENTOS: readonly EventoAleatorio[] = [
   {
     id: 'congelamento',
     nome: 'Congelamento',
-    descricao: 'Os adversários ficam parados por alguns segundos.',
+    descricao: 'Os adversários param de submeter por alguns segundos.',
     glifo: '❄',
     efeito: 'congelamento',
     duracaoSegundos: 12,
     impacto: 3,
-    modos: ['rapida', 'torres'],
+    modos: ['duelo', 'torres'],
     cor: 'read',
   },
   {
     id: 'caca-ao-lider',
     nome: 'Caça ao líder',
-    descricao: 'Quem está na frente sofre o dobro de dano e ganha metade dos pontos.',
+    descricao: 'Quem tem mais casos passados perde o dobro de blocos.',
     glifo: '◎',
     efeito: 'caca-ao-lider',
     duracaoSegundos: 60,
     impacto: 2,
-    modos: ['maratona', 'torres'],
+    modos: ['torres'],
     cor: 'sorted',
   },
   {
@@ -148,9 +130,9 @@ export interface OrcamentoDeEventos {
   gasto: number;
 }
 
-/** Orçamento por modo: partida curta aguenta menos interferência que maratona. */
+/** Orçamento por modo: a torre aguenta mais interferência que o duelo. */
 export function orcamentoDoModo(modo: Modo): OrcamentoDeEventos {
-  const teto = modo === 'rapida' ? 4 : modo === 'torres' ? 7 : 10;
+  const teto = modo === 'torres' ? 7 : 4;
   return { teto, gasto: 0 };
 }
 
@@ -181,6 +163,6 @@ export function sortearEvento(
 
 /** Intervalo até o próximo evento, em segundos. Nunca nos 20s finais. */
 export function proximoIntervalo(modo: Modo, sorte: Sorte): number {
-  const base = modo === 'rapida' ? 55 : modo === 'torres' ? 45 : 80;
+  const base = modo === 'torres' ? 45 : 60;
   return base + sorte.inteiro(-12, 25);
 }

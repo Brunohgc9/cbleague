@@ -49,16 +49,16 @@
 
 | # | O que você pediu | Estado |
 |---|---|---|
-| C1 | Duelo rápido, maratona e **Trick Towers** | feito, mas no formato errado |
-| C2 | Eventos aleatórios no meio do desafio | feito |
-| C3 | Botão de problema aleatório que soma pontos | feito |
+| C1 | Duelo rápido, maratona e **Trick Towers** | **refeito** — duelo e torres ficaram; rápida e maratona saíram (§3.1) |
+| C2 | Eventos aleatórios no meio do desafio | catálogo existe e está testado, mas **não está ligado** ao motor novo |
+| C3 | Botão de problema aleatório que soma pontos | **substituído** — um problema por partida, pontuado por caso |
 | C4 | Sistema de ranks e mock de players | feito — Glicko-2, 20 bots, 4 admins |
-| C5 | Bots funcionando como players em ranqueada | feito |
-| C6 | Competir **com programação**, não só quiz | parcial — existe a frente "código" |
+| C5 | Bots funcionando como players em ranqueada | feito — agora com **progresso parcial** ao longo da partida, não um salto no fim |
+| C6 | Competir **com programação**, não só quiz | **feito** — não existe outra frente |
 | C7 | Piloto automático para demonstrar em sala | feito |
-| C8 | **Tirar as perguntas rápidas** — só código | **falta** — 19 quizzes ainda existem |
-| C9 | "Oito minutos dá para resolver um código só" | **falta** — ver §3.1, o diagnóstico mudou |
-| C10 | "Não está tendo competição real" | **falta** — a Sprint 4 inteira |
+| C8 | **Tirar as perguntas rápidas** — só código | **feito** — os 19 quizzes foram apagados |
+| C9 | "Oito minutos dá para resolver um código só" | **feito** — a duração virou **teto**: quem passa todos os casos encerra na hora, e o placar anda a cada caso durante o caminho |
+| C10 | "Não está tendo competição real" | **em curso** — fatias A e B entregues; falta caça ao bug (C) e a estrutura do adversário (D) |
 
 ### 1.4 Identidade e progressão
 

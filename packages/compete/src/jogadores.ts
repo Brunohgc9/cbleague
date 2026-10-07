@@ -14,7 +14,7 @@
  */
 import { RATING_INICIAL, type EstadoDeRating } from './glicko.js';
 import { rankDoRating, type Rank } from './rank.js';
-import type { Dificuldade } from './problemas.js';
+import type { Dificuldade } from './desafios.js';
 import type { Sorte } from './aleatorio.js';
 
 export interface PerfilDeJogador {

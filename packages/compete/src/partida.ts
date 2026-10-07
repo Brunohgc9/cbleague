@@ -1,559 +1,481 @@
 /**
- * O motor de partida.
+ * O motor de partida — pontuação por **caso de teste**.
  *
  * TypeScript puro, sem React, sem DOM, sem relógio próprio: quem chama
- * `avancar(dt)` é a UI. Três consequências que valem o incômodo:
+ * `avancar` é a UI. Isso é o que permite testar um confronto inteiro sem abrir
+ * browser, e o que deixa este mesmo arquivo rodar no servidor no dia em que o
+ * servidor virar a autoridade.
  *
- * - a partida é **determinística** — mesma semente, mesma partida, sempre;
- * - dá para **testar** um confronto inteiro sem abrir um browser;
- * - o dia em que o servidor virar a autoridade, este mesmo arquivo roda lá, e o
- *   cliente vira só uma tela. Motor de jogo dentro de componente é a dívida que
- *   torna isso impossível depois.
+ * ══ Por que esta máquina substituiu a anterior ════════════════════════════
+ *
+ * A anterior tinha um defeito que nenhum ajuste de número consertava: uma
+ * partida de oito minutos produzia **um** evento de pontuação, a submissão
+ * final. Oito minutos com um evento não é partida — é prova com plateia. A
+ * pessoa escrevia em silêncio, submetia, e descobria o resultado quando já
+ * tinha acabado.
+ *
+ * Aqui o placar anda a cada **caso que passa**. Um problema com sete casos vira
+ * sete eventos em vez de um, o adversário vê subir, e a duração não mudou. O
+ * diagnóstico está em `docs/specs/SPEC-002-competicao-de-codigo.md`: *o problema
+ * não é a duração, é que não acontece nada durante ela*.
+ *
+ * ══ As quatro regras que não são ajuste fino ══════════════════════════════
+ *
+ * **1. O placar é monotônico.** Quebrar um caso que já passava não tira ponto.
+ * O P1 do contrato é explícito — errar não pune — e placar que cai faz a pessoa
+ * parar de experimentar, que é o contrário do que a competição deveria
+ * provocar. Por isso `casosPassados` guarda o **melhor** conjunto já alcançado,
+ * não o conjunto atual.
+ *
+ * **2. A partida acaba quando alguém passa tudo.** A duração é **teto**, não
+ * duração. Ninguém espera o relógio com o problema já resolvido.
+ *
+ * **3. Caso oculto pontua, e continua oculto.** O estado que vai para a tela
+ * tem a **contagem**, nunca a entrada nem o esperado — senão o adversário lê os
+ * ocultos pela rede, o que o `CLAUDE.md` proíbe pelo mesmo motivo que proíbe
+ * mandar o código do adversário ao cliente durante a partida.
+ *
+ * **4. Na torre, o que derruba bloco é o acerto de quem joga, nunca o erro de
+ * quem erra.** Trick Towers é uma **pele** deste mesmo motor: cada caso que
+ * você passa tira um bloco de cada adversário. Se o erro derrubasse a sua
+ * própria torre, o modo contradiria o P1 e a pessoa pararia de tentar com a
+ * torre baixa — exatamente quando mais precisa tentar.
+ *
+ * ══ Por que o bot avança em degraus ═══════════════════════════════════════
+ *
+ * Se o bot submetesse uma vez no fim, o placar voltaria a ter um evento só e
+ * esta máquina não teria resolvido nada. Então o cronograma dele é **parcial e
+ * determinístico**: passa o caso `k` no segundo `t`, sorteado da semente. Mesma
+ * semente, mesma partida — é o que torna a partida reproduzível e o que permite
+ * testar o placar sem relógio de verdade.
  */
-import { criarSorte, sementeLegivel, type Sorte } from './aleatorio.js';
-import {
-  orcamentoDoModo,
-  proximoIntervalo,
-  sortearEvento,
-  type EventoAtivo,
-  type Modo,
-  type OrcamentoDeEventos,
-} from './eventos.js';
-import { atualizarRating, resumir, type Confronto, type ResumoDeRating } from './glicko.js';
-import { chanceDeAcerto, tempoDeResolucao, type PerfilDeJogador } from './jogadores.js';
-import {
-  DANO_POR_DIFICULDADE,
-  PONTOS_POR_DIFICULDADE,
-  PROBLEMAS,
-  type Problema,
-} from './problemas.js';
-import { DESAFIOS, type DesafioDeCodigo } from './desafios.js';
+import { criarSorte, type Sorte } from './aleatorio.js';
+import type { PerfilDeJogador } from './jogadores.js';
 
-export type { Modo } from './eventos.js';
+/** `caca` entra na fatia C; o tipo já existe para a tela não mudar de forma. */
+export type Modo = 'duelo' | 'torres' | 'caca';
 
-export interface Competidor {
-  readonly perfil: PerfilDeJogador;
-  pontos: number;
-  resolvidos: number;
-  erros: number;
-  /** Acertos seguidos. Alimenta o multiplicador de combo. */
-  combo: number;
-  maiorCombo: number;
-  /** Trick Towers: blocos restantes. */
-  blocos: number;
-  vivo: boolean;
-  /** Bots: segundo em que a próxima submissão acontece. */
-  proximaAcao: number;
-  /** Bots: no que estão trabalhando agora — a tela mostra. */
-  trabalhandoEm?: Problema;
-  escudo: boolean;
-  congeladoAte: number;
+/** Quanto tempo depois de uma submissão a próxima é aceita. */
+export const ESPERA_ENTRE_SUBMISSOES = 5;
+
+/**
+ * Mínimo de casos para um problema entrar numa partida.
+ *
+ * Abaixo disso o placar tem poucos degraus e a partida volta a ser tudo-ou-nada
+ * — exatamente o que esta máquina existe para resolver.
+ */
+export const MINIMO_DE_CASOS = 6;
+
+export interface PresetDeModo {
+  readonly nome: string;
+  readonly resumo: string;
+  readonly duracao: number;
+  readonly jogadores: number;
+  readonly torre: boolean;
 }
 
-export interface LinhaDoLog {
-  readonly em: number;
-  readonly tipo: 'acerto' | 'erro' | 'evento' | 'ataque' | 'eliminado' | 'fim' | 'inicio';
-  readonly texto: string;
-  readonly autor?: string;
-}
-
-export interface ResultadoDaSubmissao {
-  readonly correta: boolean;
-  readonly pontos: number;
-  readonly dano: number;
-  readonly explicacao: string;
-  readonly combo: number;
-}
-
-export interface ResultadoFinal {
-  readonly posicao: number;
-  readonly vencedor: Competidor;
-  readonly voceVenceu: boolean;
-  readonly rating: ResumoDeRating;
-  readonly classificacao: readonly Competidor[];
-}
-
-export interface ConfiguracaoDePartida {
-  readonly modo: Modo;
-  readonly semente: number;
-  readonly voce: PerfilDeJogador;
-  readonly oponentes: readonly PerfilDeJogador[];
-  readonly duracaoSegundos: number;
-  readonly alturaDaTorre?: number;
-}
-
-/** Preset de cada modo — a diferença entre eles é de números, não de código. */
-export const MODOS: Record<Modo, { nome: string; resumo: string; duracao: number; jogadores: number; torre: number }> = {
-  rapida: {
-    nome: 'Duelo rápido',
-    resumo: '1 contra 1, cinco minutos, o placar decide.',
-    duracao: 300,
+export const MODOS: Record<Modo, PresetDeModo> = {
+  duelo: {
+    nome: 'Duelo',
+    resumo: 'Um problema, oito minutos. Cada caso que passa aparece no placar.',
+    duracao: 480,
     jogadores: 2,
-    torre: 0,
-  },
-  maratona: {
-    nome: 'Maratona',
-    resumo: 'Oito pessoas, vinte minutos, dificuldade sobe com o tempo.',
-    duracao: 1200,
-    jogadores: 8,
-    torre: 0,
+    torre: false,
   },
   torres: {
     nome: 'Trick Towers',
-    resumo: 'Cada acerto derruba a torre do adversário. Última torre de pé vence.',
+    resumo: 'Cada caso que você passa tira um bloco das outras torres.',
     duracao: 480,
     jogadores: 4,
-    torre: 14,
+    torre: true,
+  },
+  caca: {
+    nome: 'Caça ao bug',
+    resumo: 'O código já está escrito e está errado. Ache o defeito sem compilar.',
+    duracao: 300,
+    jogadores: 2,
+    torre: false,
   },
 };
 
-const MULTIPLICADOR_DE_COMBO = [1, 1, 1.25, 1.5, 1.75, 2] as const;
+/**
+ * Altura da torre, derivada do número de casos.
+ *
+ * Não é número redondo escolhido a dedo, e tem que ser assim: o **dano máximo
+ * que alguém consegue dar é o número de casos do problema** — cada caso que
+ * você passa tira um bloco, e os casos acabam. Uma torre de 14 blocos num
+ * problema de 7 casos é uma torre que ninguém derruba, e aí o modo vira um
+ * duelo com desenho de tijolo em volta. Era exatamente o que acontecia: a
+ * altura 14 tinha sido calibrada para o quiz, que não tinha fim.
+ *
+ * Com 70% dos casos, passar 5 de 7 derruba as outras torres — e a corrida passa
+ * a ser por chegar lá primeiro, que é o que o Trick Towers sempre foi.
+ */
+export function alturaDeTorre(totalDeCasos: number): number {
+  return Math.max(3, Math.ceil(totalDeCasos * 0.7));
+}
 
-function competidor(perfil: PerfilDeJogador, blocos: number): Competidor {
-  return {
-    perfil,
-    pontos: 0,
-    resolvidos: 0,
-    erros: 0,
-    combo: 0,
-    maiorCombo: 0,
-    blocos,
-    vivo: true,
-    proximaAcao: 0,
-    escudo: false,
-    congeladoAte: 0,
-  };
+/** O que a inferência leu da execução — só o rótulo, nunca o código. */
+export interface EstruturaLida {
+  readonly classe: string;
+  readonly confianca: number;
+}
+
+export interface EstadoDoCompetidor {
+  readonly perfil: PerfilDeJogador;
+  /** Casos da **melhor** submissão até agora. Nunca diminui. */
+  readonly casosPassados: number;
+  readonly totalDeCasos: number;
+  readonly tentativas: number;
+  readonly estrutura: EstruturaLida | null;
+  /** Só na torre; `undefined` nos outros modos. */
+  readonly blocosDePe?: number;
+  readonly vivo: boolean;
+  /** Segundo em que passou todos os casos; `null` enquanto não passou. */
+  readonly resolvidoEm: number | null;
+}
+
+export type EventoDaPartida =
+  | { readonly tipo: 'inicio'; readonly em: number }
+  | {
+      readonly tipo: 'caso-passou';
+      readonly em: number;
+      readonly quem: string;
+      readonly indice: number;
+      readonly total: number;
+    }
+  | { readonly tipo: 'bloco-caiu'; readonly em: number; readonly quem: string; readonly restantes: number }
+  | { readonly tipo: 'caiu'; readonly em: number; readonly quem: string }
+  | { readonly tipo: 'submissao'; readonly em: number; readonly quem: string; readonly avancou: boolean }
+  | { readonly tipo: 'fim'; readonly em: number; readonly motivo: FimDePartida['tipo'] };
+
+export type FimDePartida =
+  | { readonly tipo: 'resolvido'; readonly vencedor: string; readonly em: number }
+  | { readonly tipo: 'tempo'; readonly placar: readonly EstadoDoCompetidor[] }
+  | { readonly tipo: 'torre'; readonly vencedor: string; readonly em: number }
+  | { readonly tipo: 'desistencia'; readonly quem: string };
+
+export interface RecusaDeSubmissao {
+  readonly aceita: false;
+  readonly motivo: 'esperando' | 'terminou' | 'fora';
+  /** Segundos que faltam para a próxima submissão ser aceita. */
+  readonly faltam: number;
+}
+
+export interface SubmissaoAceita {
+  readonly aceita: true;
+  readonly passados: number;
+  readonly total: number;
+  /** Melhorou o placar? Falso quando empatou ou piorou. */
+  readonly avancou: boolean;
+  readonly resolveu: boolean;
+}
+
+export type RespostaDeSubmissao = SubmissaoAceita | RecusaDeSubmissao;
+
+export interface ConfiguracaoDaPartida {
+  readonly modo: Modo;
+  readonly semente: number;
+  /** O primeiro é quem está jogando; o resto são adversários. */
+  readonly competidores: readonly PerfilDeJogador[];
+  readonly totalDeCasos: number;
+  readonly duracaoMaxima?: number;
+  /** Só vale nos modos com torre; o padrão sai de `alturaDeTorre`. */
+  readonly alturaDaTorre?: number;
+  /**
+   * Cronogramas dos adversários, em segundos, já prontos — um por adversário.
+   *
+   * Existe para **repetir uma partida a partir do log**: é o que permite
+   * responder "o evento me ferrou" mostrando o replay em vez de discutindo. O
+   * teste usa o mesmo caminho para controlar os adversários sem depender de
+   * quanto o gerador sorteou. Ausente, sai de `cronogramaDoBot`.
+   */
+  readonly cronogramas?: readonly (readonly number[])[];
+}
+
+/** O competidor por dentro: os mesmos campos, mutáveis, mais o relógio dele. */
+interface Interno {
+  readonly perfil: PerfilDeJogador;
+  readonly totalDeCasos: number;
+  casosPassados: number;
+  tentativas: number;
+  estrutura: EstruturaLida | null;
+  blocosDePe?: number;
+  vivo: boolean;
+  resolvidoEm: number | null;
+  /** `-Infinity` antes da primeira submissão. */
+  ultimaSubmissao: number;
+}
+
+/**
+ * O cronograma de um bot: em que segundo ele passa cada caso.
+ *
+ * Exportada porque o teste precisa dela sem relógio e a tela pode querer
+ * mostrar o ritmo esperado. O rating aperta o ritmo: um Desafiante chega aos
+ * sete casos antes de um Prata, e é assim que a partida fica difícil sem
+ * número escondido em lugar nenhum.
+ */
+export function cronogramaDoBot(
+  totalDeCasos: number,
+  duracaoMaxima: number,
+  rating: number,
+  sorte: Sorte,
+): readonly number[] {
+  // 1200 é o meio da tabela. Acima disso o bot comprime o cronograma; abaixo,
+  // estica. O teto de 1,8 impede que um Desafiante resolva em dez segundos e
+  // transforme a partida em nada.
+  const ritmo = Math.min(1.8, Math.max(0.5, rating / 1200));
+  const janela = duracaoMaxima * 0.85;
+
+  const marcos: number[] = [];
+  let quando = 0;
+  for (let i = 0; i < totalDeCasos; i += 1) {
+    // Cada caso custa uma fatia da janela, com variação — bot de passo exato
+    // parece metrônomo, e metrônomo não dá tensão.
+    quando += ((janela / totalDeCasos) * (0.6 + sorte.real() * 0.8)) / ritmo;
+    marcos.push(Math.round(quando));
+  }
+  return marcos;
 }
 
 export class Partida {
-  readonly config: ConfiguracaoDePartida;
-  readonly sorte: Sorte;
-  readonly competidores: Competidor[];
-  readonly log: LinhaDoLog[] = [];
-
-  /** Segundos decorridos. A UI passa `dt`; o motor não olha relógio. */
-  tempo = 0;
-  terminada = false;
-
-  eventoAtivo: EventoAtivo | null = null;
-  proximoEventoEm: number;
-  readonly eventosQueJaSairam: string[] = [];
-  private readonly orcamento: OrcamentoDeEventos;
-
-  /** O problema de decisão que está na mão de quem joga. */
-  problemaAtual: Problema | null = null;
-  problemasVistos = new Set<string>();
-
-  /** O desafio de código aberto no editor. */
-  desafioAtual: DesafioDeCodigo | null = null;
-  desafiosResolvidos = new Set<string>();
-
+  readonly modo: Modo;
+  readonly totalDeCasos: number;
+  readonly duracaoMaxima: number;
   /**
-   * Acertos e erros por padrão (`hash map`, `grafo`, `programação dinâmica`…).
+   * Altura inicial da torre; 0 nos modos sem torre.
    *
-   * É o que o assistente lê no fim para dizer o que estudar. Guardar por padrão
-   * e não por problema é o ponto inteiro: errar `Two Sum` não diz nada; errar
-   * três coisas de hash map diz tudo.
+   * A tela precisa dela para desenhar os **espaços vazios** acima dos blocos de
+   * pé — é a diferença entre ver a torre encolher e ver uma barra curta. Ler
+   * isso do estado atual não funciona: o estado atual é justamente o que caiu.
    */
-  readonly desempenhoPorPadrao = new Map<string, { acertos: number; erros: number }>();
+  readonly alturaDaTorre: number;
 
-  private resultadoFinal: ResultadoFinal | null = null;
+  private readonly competidores: readonly Interno[];
+  private readonly cronogramas: readonly (readonly number[])[];
+  private readonly eventos: EventoDaPartida[] = [];
+  private segundo = 0;
+  private fim: FimDePartida | null = null;
 
-  constructor(config: ConfiguracaoDePartida) {
-    this.config = config;
-    this.sorte = criarSorte(config.semente);
-    this.orcamento = orcamentoDoModo(config.modo);
-    this.proximoEventoEm = proximoIntervalo(config.modo, this.sorte);
-
-    const blocos = config.alturaDaTorre ?? MODOS[config.modo].torre;
-    this.competidores = [
-      competidor(config.voce, blocos),
-      ...config.oponentes.map((perfil) => competidor(perfil, blocos)),
-    ];
-
-    for (const bot of this.competidores.slice(1)) this.agendarBot(bot);
-
-    this.registrar('inicio', `partida ${sementeLegivel(config.semente)} começou`, undefined);
-  }
-
-  // ── consultas ────────────────────────────────────────────────────────────
-
-  get voce(): Competidor {
-    return this.competidores[0] as Competidor;
-  }
-
-  get segundosRestantes(): number {
-    return Math.max(0, this.config.duracaoSegundos - this.tempo);
-  }
-
-  get vivos(): Competidor[] {
-    return this.competidores.filter((c) => c.vivo);
-  }
-
-  /** Classificação corrente: pontos, desempate por acertos e por torre de pé. */
-  get classificacao(): Competidor[] {
-    return [...this.competidores].sort((a, b) => {
-      if (a.vivo !== b.vivo) return a.vivo ? -1 : 1;
-      if (b.pontos !== a.pontos) return b.pontos - a.pontos;
-      if (b.resolvidos !== a.resolvidos) return b.resolvidos - a.resolvidos;
-      return b.blocos - a.blocos;
-    });
-  }
-
-  get resultado(): ResultadoFinal | null {
-    return this.resultadoFinal;
-  }
-
-  /** `true` quando o nevoeiro está escondendo o placar do adversário. */
-  get placarEscondido(): boolean {
-    return this.eventoAtivo?.evento.efeito === 'nevoeiro';
-  }
-
-  // ── laço ─────────────────────────────────────────────────────────────────
-
-  /** Avança o relógio da partida em `dt` segundos. */
-  avancar(dt: number): void {
-    if (this.terminada) return;
-
-    this.tempo += dt;
-
-    if (this.eventoAtivo !== null && this.tempo >= this.eventoAtivo.ate) {
-      this.eventoAtivo = null;
+  constructor(config: ConfiguracaoDaPartida) {
+    if (config.totalDeCasos < MINIMO_DE_CASOS) {
+      throw new Error(`partida exige ao menos ${MINIMO_DE_CASOS} casos; recebeu ${config.totalDeCasos}`);
+    }
+    if (config.competidores.length < 2) {
+      throw new Error('partida exige ao menos 2 competidores');
     }
 
-    // Nada de evento novo nos 20s finais: virar a mesa no apagar das luzes é o
-    // tipo de coisa que faz o jogador desistir do modo inteiro.
-    if (
-      this.eventoAtivo === null &&
-      this.tempo >= this.proximoEventoEm &&
-      this.segundosRestantes > 20
-    ) {
-      this.dispararEvento();
-    }
+    const preset = MODOS[config.modo];
+    this.modo = config.modo;
+    this.totalDeCasos = config.totalDeCasos;
+    this.duracaoMaxima = config.duracaoMaxima ?? preset.duracao;
 
-    for (const bot of this.competidores.slice(1)) this.rodarBot(bot);
-
-    const acabouOTempo = this.segundosRestantes <= 0;
-    const sobrouUm = this.config.modo === 'torres' && this.vivos.length <= 1;
-    if (acabouOTempo || sobrouUm) this.encerrar();
-  }
-
-  // ── ação de quem joga ────────────────────────────────────────────────────
-
-  /**
-   * Sorteia um problema para o jogador. Evita repetir enquanto houver
-   * problema novo, e puxa a dificuldade para cima conforme a partida avança —
-   * a maratona precisa terminar mais difícil do que começou.
-   */
-  sortearProblema(): Problema {
-    const progresso = this.tempo / this.config.duracaoSegundos;
-    const alvo = progresso < 0.3 ? 'facil' : progresso < 0.7 ? 'medio' : 'dificil';
-
-    const novos = PROBLEMAS.filter((p) => !this.problemasVistos.has(p.id));
-    const candidatos = novos.length > 0 ? novos : PROBLEMAS;
-
-    const problema = this.sorte.ponderado(candidatos, (p) => (p.dificuldade === alvo ? 4 : 1));
-
-    this.problemasVistos.add(problema.id);
-    this.problemaAtual = problema;
-    return problema;
-  }
-
-  /** Responde o problema em mãos. Errar não elimina: zera o combo e explica. */
-  responder(opcao: number): ResultadoDaSubmissao {
-    const problema = this.problemaAtual;
-    if (problema === null) throw new Error('nenhum problema sorteado');
-
-    const correta = opcao === problema.pergunta.resposta;
-    this.problemaAtual = null;
-    const eu = this.voce;
-
-    if (!correta) {
-      eu.combo = 0;
-      eu.erros++;
-      this.anotarPadroes(problema.tags, false);
-      this.registrar('erro', `errou ${problema.titulo}`, eu.perfil.nome);
-      return { correta: false, pontos: 0, dano: 0, explicacao: problema.pergunta.explicacao, combo: 0 };
-    }
-
-    eu.combo++;
-    eu.maiorCombo = Math.max(eu.maiorCombo, eu.combo);
-    eu.resolvidos++;
-    this.anotarPadroes(problema.tags, true);
-
-    const pontos = this.calcularPontos(eu, problema);
-    eu.pontos += pontos;
-
-    const dano = this.aplicarAtaque(eu, problema);
-    this.registrar('acerto', `resolveu ${problema.titulo} · +${pontos}`, eu.perfil.nome);
-
-    return { correta: true, pontos, dano, explicacao: problema.pergunta.explicacao, combo: eu.combo };
-  }
-
-  /**
-   * Sorteia um desafio de código. Prefere o que ainda não foi resolvido e puxa
-   * a dificuldade conforme a partida avança, igual ao sorteio de decisão.
-   */
-  sortearDesafio(): DesafioDeCodigo {
-    const progresso = this.tempo / this.config.duracaoSegundos;
-    const alvo = progresso < 0.35 ? 'facil' : progresso < 0.75 ? 'medio' : 'dificil';
-
-    const novos = DESAFIOS.filter((d) => !this.desafiosResolvidos.has(d.id));
-    const candidatos = novos.length > 0 ? novos : DESAFIOS;
-
-    const desafio = this.sorte.ponderado(candidatos, (d) => (d.dificuldade === alvo ? 4 : 1));
-    this.desafioAtual = desafio;
-    return desafio;
-  }
-
-  /**
-   * Submete o código. Vale ponto **só com todos os casos passando** — é o
-   * contrato de um juiz, e passar em metade dos testes não resolve o problema
-   * de ninguém. O que muda em relação a um juiz de verdade é o que acontece
-   * depois: aqui a tela mostra qual caso quebrou, com entrada e saída.
-   */
-  submeterCodigo(aprovados: number, total: number): ResultadoDaSubmissao {
-    const desafio = this.desafioAtual;
-    if (desafio === null) throw new Error('nenhum desafio aberto');
-
-    const eu = this.voce;
-    const passouTudo = total > 0 && aprovados === total;
-
-    if (!passouTudo) {
-      eu.combo = 0;
-      eu.erros++;
-      this.anotarPadroes(desafio.tags, false);
-      this.registrar('erro', `${desafio.titulo}: ${aprovados}/${total} casos`, eu.perfil.nome);
-      return {
-        correta: false,
-        pontos: 0,
-        dano: 0,
-        combo: 0,
-        explicacao: `${aprovados} de ${total} casos passaram. ${desafio.dica}`,
-      };
-    }
-
-    this.desafiosResolvidos.add(desafio.id);
-    this.desafioAtual = null;
-    this.anotarPadroes(desafio.tags, true);
-    eu.combo++;
-    eu.maiorCombo = Math.max(eu.maiorCombo, eu.combo);
-    eu.resolvidos++;
-
-    // Código resolvido vale mais que decisão: escrever o algoritmo é o trabalho
-    // completo, e a pontuação precisa dizer isso.
-    const base = this.calcularPontos(eu, { dificuldade: desafio.dificuldade } as Problema);
-    const pontos = Math.round(base * 1.6);
-    eu.pontos += pontos;
-
-    const dano = this.aplicarAtaque(eu, { dificuldade: desafio.dificuldade } as Problema);
-    this.registrar('acerto', `resolveu ${desafio.titulo} em código · +${pontos}`, eu.perfil.nome);
-
-    return { correta: true, pontos, dano, combo: eu.combo, explicacao: desafio.dica };
-  }
-
-  /** Troca de problema sem responder. Custa o combo — desistir tem preço. */
-  pular(): void {
-    if (this.problemaAtual === null && this.desafioAtual === null) return;
-    this.voce.combo = 0;
-    this.problemaAtual = null;
-    this.desafioAtual = null;
-  }
-
-  // ── pontuação e ataque ───────────────────────────────────────────────────
-
-  /** Registra o resultado por padrão, para o assistente ter o que ler depois. */
-  private anotarPadroes(tags: readonly string[], acertou: boolean): void {
-    for (const tag of tags) {
-      const atual = this.desempenhoPorPadrao.get(tag) ?? { acertos: 0, erros: 0 };
-      if (acertou) atual.acertos++;
-      else atual.erros++;
-      this.desempenhoPorPadrao.set(tag, atual);
-    }
-  }
-
-  private calcularPontos(quem: Competidor, problema: Problema): number {
-    const base = PONTOS_POR_DIFICULDADE[problema.dificuldade];
-    const combo = MULTIPLICADOR_DE_COMBO[Math.min(quem.combo, MULTIPLICADOR_DE_COMBO.length - 1)] ?? 1;
-
-    let multiplicador = combo;
-    const efeito = this.eventoAtivo?.evento.efeito;
-
-    if (efeito === 'pontos-dobrados') multiplicador *= 2;
-    if (efeito === 'relampago') multiplicador *= 1.5;
-    if (efeito === 'caca-ao-lider' && this.classificacao[0]?.perfil.id === quem.perfil.id) {
-      multiplicador *= 0.5;
-    }
-
-    return Math.round(base * multiplicador);
-  }
-
-  /** Trick Towers: transforma acerto em blocos derrubados. */
-  private aplicarAtaque(quem: Competidor, problema: Problema): number {
-    if (this.config.modo !== 'torres') return 0;
-
-    const efeito = this.eventoAtivo?.evento.efeito;
-    let dano = DANO_POR_DIFICULDADE[problema.dificuldade];
-    if (efeito === 'dano-dobrado') dano *= 2;
-    if (quem.combo >= 3) dano += 1;
-
-    let derrubados = 0;
-
-    for (const alvo of this.competidores) {
-      if (alvo.perfil.id === quem.perfil.id || !alvo.vivo) continue;
-
-      let danoNoAlvo = dano;
-      if (efeito === 'caca-ao-lider' && this.classificacao[0]?.perfil.id === alvo.perfil.id) {
-        danoNoAlvo *= 2;
-      }
-
-      if (alvo.escudo) {
-        alvo.escudo = false;
-        this.registrar('ataque', `${alvo.perfil.nome} bloqueou o ataque com o escudo`, quem.perfil.nome);
-        continue;
-      }
-
-      alvo.blocos = Math.max(0, alvo.blocos - danoNoAlvo);
-      derrubados += danoNoAlvo;
-      this.registrar('ataque', `derrubou ${danoNoAlvo} bloco(s) de ${alvo.perfil.nome}`, quem.perfil.nome);
-
-      if (alvo.blocos === 0 && alvo.vivo) {
-        alvo.vivo = false;
-        this.registrar('eliminado', `${alvo.perfil.nome} teve a torre derrubada`, quem.perfil.nome);
-      }
-    }
-
-    return derrubados;
-  }
-
-  // ── bots ─────────────────────────────────────────────────────────────────
-
-  private agendarBot(bot: Competidor): void {
-    const problema = this.sorte.ponderado(PROBLEMAS, (p) =>
-      p.dificuldade === 'facil' ? 3 : p.dificuldade === 'medio' ? 2 : 1,
+    this.alturaDaTorre = preset.torre
+      ? (config.alturaDaTorre ?? alturaDeTorre(config.totalDeCasos))
+      : 0;
+    this.competidores = config.competidores.map((p) =>
+      nascer(p, config.totalDeCasos, this.alturaDaTorre),
     );
-    bot.trabalhandoEm = problema;
-    bot.proximaAcao =
-      this.tempo + tempoDeResolucao(bot.perfil, problema.tempoTipico, this.sorte, this.tempo === 0);
+
+    const sorte = criarSorte(config.semente);
+    this.cronogramas = config.competidores
+      .slice(1)
+      .map(
+        (perfil, i) =>
+          config.cronogramas?.[i] ??
+          cronogramaDoBot(config.totalDeCasos, this.duracaoMaxima, perfil.rating.rating, sorte),
+      );
+
+    this.eventos.push({ tipo: 'inicio', em: 0 });
   }
 
-  private rodarBot(bot: Competidor): void {
-    if (!bot.vivo || this.tempo < bot.proximaAcao) return;
-    if (this.tempo < bot.congeladoAte) return;
-
-    const problema = bot.trabalhandoEm;
-    if (problema === undefined) {
-      this.agendarBot(bot);
-      return;
-    }
-
-    // O bot erra de acordo com a habilidade dele. Bot infalível não é
-    // adversário: é um cronômetro com nome de gente.
-    if (this.sorte.chance(chanceDeAcerto(bot.perfil, problema.dificuldade))) {
-      bot.combo++;
-      bot.maiorCombo = Math.max(bot.maiorCombo, bot.combo);
-      bot.resolvidos++;
-      bot.pontos += this.calcularPontos(bot, problema);
-      this.registrar('acerto', `resolveu ${problema.titulo}`, bot.perfil.nome);
-      this.aplicarAtaque(bot, problema);
-    } else {
-      bot.combo = 0;
-      bot.erros++;
-      this.registrar('erro', `errou ${problema.titulo}`, bot.perfil.nome);
-    }
-
-    this.agendarBot(bot);
+  get agora(): number {
+    return this.segundo;
   }
 
-  // ── eventos ──────────────────────────────────────────────────────────────
+  /** Quem está jogando — sempre o primeiro competidor. */
+  get voce(): EstadoDoCompetidor {
+    return this.competidores[0] as EstadoDoCompetidor;
+  }
 
-  private dispararEvento(): void {
-    const evento = sortearEvento(this.config.modo, this.orcamento, this.eventosQueJaSairam, this.sorte);
-    this.proximoEventoEm = this.tempo + proximoIntervalo(this.config.modo, this.sorte);
-    if (evento === null) return;
+  get placar(): readonly EstadoDoCompetidor[] {
+    return this.competidores;
+  }
 
-    this.eventosQueJaSairam.push(evento.id);
-    this.eventoAtivo = {
-      evento,
-      desde: this.tempo,
-      ate: this.tempo + evento.duracaoSegundos,
-      alvo: null,
-    };
+  get resultado(): FimDePartida | null {
+    return this.fim;
+  }
 
-    if (evento.efeito === 'terremoto') {
-      for (const quem of this.competidores) {
-        if (!quem.vivo) continue;
-        quem.blocos = Math.max(0, quem.blocos - 1);
-        if (quem.blocos === 0) {
-          quem.vivo = false;
-          this.registrar('eliminado', `${quem.perfil.nome} caiu no terremoto`);
-        }
+  get registro(): readonly EventoDaPartida[] {
+    return this.eventos;
+  }
+
+  get terminou(): boolean {
+    return this.fim !== null;
+  }
+
+  /** Quantos segundos faltam para você poder submeter de novo. */
+  get espera(): number {
+    return this.esperaDe(this.eu);
+  }
+
+  /**
+   * Registra uma submissão sua.
+   *
+   * `passados` é quantos casos a execução aprovou — vem do Worker em
+   * JavaScript, ou do juiz nas outras linguagens. Esta máquina não executa
+   * código e não sabe qual linguagem é; ela só sabe contar.
+   */
+  submeter(passados: number, estrutura?: EstruturaLida): RespostaDeSubmissao {
+    if (this.fim !== null) return { aceita: false, motivo: 'terminou', faltam: 0 };
+    if (!this.eu.vivo) return { aceita: false, motivo: 'fora', faltam: 0 };
+
+    const faltam = this.esperaDe(this.eu);
+    if (faltam > 0) return { aceita: false, motivo: 'esperando', faltam };
+
+    if (estrutura !== undefined) this.eu.estrutura = estrutura;
+    return this.registrar(this.eu, passados);
+  }
+
+  /**
+   * Avança o relógio até `ate`, segundo a segundo.
+   *
+   * Segundo a segundo de propósito: os cronogramas têm marcos em segundos
+   * inteiros, e pular de dez em dez faria dois casos virarem um evento só —
+   * o defeito que esta máquina existe para corrigir.
+   */
+  avancar(ate: number): void {
+    while (this.segundo < ate && this.fim === null) {
+      this.segundo += 1;
+      this.passoDosBots();
+      if (this.segundo >= this.duracaoMaxima && this.fim === null) {
+        this.encerrar({ tipo: 'tempo', placar: this.ordenado() });
+      }
+    }
+  }
+
+  desistir(): void {
+    if (this.fim !== null) return;
+    this.encerrar({ tipo: 'desistencia', quem: this.eu.perfil.id });
+  }
+
+  private get eu(): Interno {
+    return this.competidores[0] as Interno;
+  }
+
+  private esperaDe(quem: Interno): number {
+    return Math.max(0, Math.ceil(ESPERA_ENTRE_SUBMISSOES - (this.segundo - quem.ultimaSubmissao)));
+  }
+
+  private passoDosBots(): void {
+    for (let i = 1; i < this.competidores.length && this.fim === null; i += 1) {
+      const bot = this.competidores[i] as Interno;
+      if (!bot.vivo) continue;
+
+      const marcos = this.cronogramas[i - 1] as readonly number[];
+      const alvo = marcos.filter((m) => m <= this.segundo).length;
+      if (alvo > bot.casosPassados) this.registrar(bot, alvo);
+    }
+  }
+
+  private registrar(quem: Interno, passados: number): RespostaDeSubmissao {
+    quem.tentativas += 1;
+    quem.ultimaSubmissao = this.segundo;
+
+    const limpo = Math.max(0, Math.min(this.totalDeCasos, Math.trunc(passados)));
+    // O coração da regra 1: só sobe. Submissão que piora não desfaz o que a
+    // pessoa já tinha provado que sabia fazer.
+    const avancou = limpo > quem.casosPassados;
+
+    if (avancou) {
+      // Um evento por caso, não um por submissão: passar de 2 para 5 numa
+      // tacada são três degraus de placar, e a tela precisa dos três para
+      // animar. Agregar aqui esconderia justamente o que a spec quer mostrar.
+      for (let i = quem.casosPassados + 1; i <= limpo; i += 1) {
+        quem.casosPassados = i;
+        this.eventos.push({
+          tipo: 'caso-passou',
+          em: this.segundo,
+          quem: quem.perfil.id,
+          indice: i,
+          total: this.totalDeCasos,
+        });
+        if (this.modo === 'torres') this.derrubarBlocos(quem);
+        if (this.fim !== null) break;
       }
     }
 
-    if (evento.efeito === 'escudo') this.voce.escudo = true;
+    this.eventos.push({ tipo: 'submissao', em: this.segundo, quem: quem.perfil.id, avancou });
 
-    if (evento.efeito === 'congelamento') {
-      for (const bot of this.competidores.slice(1)) {
-        bot.congeladoAte = this.tempo + evento.duracaoSegundos;
+    const resolveu = quem.casosPassados === this.totalDeCasos;
+    if (resolveu && quem.resolvidoEm === null) {
+      quem.resolvidoEm = this.segundo;
+      // Na torre a vitória é a última torre de pé, não o problema resolvido:
+      // quem acaba o problema já derrubou todos os blocos pelo caminho.
+      if (this.fim === null && this.modo !== 'torres') {
+        this.encerrar({ tipo: 'resolvido', vencedor: quem.perfil.id, em: this.segundo });
       }
     }
 
-    this.registrar('evento', `${evento.nome} — ${evento.descricao}`);
+    return { aceita: true, passados: quem.casosPassados, total: this.totalDeCasos, avancou, resolveu };
   }
 
-  // ── fim ──────────────────────────────────────────────────────────────────
+  /** Regra 4: o acerto de quem joga tira um bloco de cada adversário vivo. */
+  private derrubarBlocos(autor: Interno): void {
+    for (const outro of this.competidores) {
+      if (outro === autor || !outro.vivo || outro.blocosDePe === undefined) continue;
 
-  private encerrar(): void {
-    if (this.terminada) return;
-    this.terminada = true;
-    this.problemaAtual = null;
+      outro.blocosDePe -= 1;
+      this.eventos.push({
+        tipo: 'bloco-caiu',
+        em: this.segundo,
+        quem: outro.perfil.id,
+        restantes: outro.blocosDePe,
+      });
 
-    const classificacao = this.classificacao;
-    const vencedor = classificacao[0] as Competidor;
-    const posicao = classificacao.findIndex((c) => c.perfil.id === this.config.voce.id) + 1;
+      if (outro.blocosDePe <= 0) {
+        outro.vivo = false;
+        this.eventos.push({ tipo: 'caiu', em: this.segundo, quem: outro.perfil.id });
+      }
+    }
 
-    // Um confronto por adversário: em partida de oito, ficar em 3º é vencer
-    // cinco e perder dois. Somar tudo num placar só esconderia isso do rating.
-    const confrontos: Confronto[] = this.competidores.slice(1).map((outro) => {
-      const meu = classificacao.findIndex((c) => c.perfil.id === this.config.voce.id);
-      const dele = classificacao.findIndex((c) => c.perfil.id === outro.perfil.id);
-      return { oponente: outro.perfil.rating, placar: meu < dele ? 1 : meu > dele ? 0 : 0.5 };
-    });
-
-    const depois = atualizarRating(this.config.voce.rating, confrontos);
-
-    this.resultadoFinal = {
-      posicao,
-      vencedor,
-      voceVenceu: vencedor.perfil.id === this.config.voce.id,
-      rating: resumir(this.config.voce.rating, depois),
-      classificacao,
-    };
-
-    this.registrar('fim', `${vencedor.perfil.nome} venceu`);
+    const vivos = this.competidores.filter((c) => c.vivo);
+    if (vivos.length === 1 && this.fim === null) {
+      this.encerrar({ tipo: 'torre', vencedor: (vivos[0] as Interno).perfil.id, em: this.segundo });
+    }
   }
 
-  private registrar(tipo: LinhaDoLog['tipo'], texto: string, autor?: string): void {
-    this.log.push({ em: Math.round(this.tempo), tipo, texto, ...(autor !== undefined ? { autor } : {}) });
-    if (this.log.length > 200) this.log.shift();
+  /**
+   * Ordem do placar: mais casos ganha; empate desempata por **menos
+   * tentativas**, porque chegar ao mesmo lugar com menos submissões é ter lido
+   * melhor o problema.
+   */
+  private ordenado(): readonly EstadoDoCompetidor[] {
+    return [...this.competidores].sort(
+      (a, b) => b.casosPassados - a.casosPassados || a.tentativas - b.tentativas,
+    ) as readonly EstadoDoCompetidor[];
+  }
+
+  private encerrar(fim: FimDePartida): void {
+    this.fim = fim;
+    this.eventos.push({ tipo: 'fim', em: this.segundo, motivo: fim.tipo });
   }
 }
 
-/** Cria uma partida já configurada pelo preset do modo. */
-export function criarPartida(
-  modo: Modo,
-  voce: PerfilDeJogador,
-  oponentes: readonly PerfilDeJogador[],
-  semente: number,
-): Partida {
-  const preset = MODOS[modo];
-  return new Partida({
-    modo,
-    semente,
-    voce,
-    oponentes: oponentes.slice(0, preset.jogadores - 1),
-    duracaoSegundos: preset.duracao,
-    alturaDaTorre: preset.torre,
-  });
+function nascer(perfil: PerfilDeJogador, totalDeCasos: number, torre: number): Interno {
+  return {
+    perfil,
+    totalDeCasos,
+    casosPassados: 0,
+    tentativas: 0,
+    estrutura: null,
+    ...(torre > 0 ? { blocosDePe: torre } : {}),
+    vivo: true,
+    resolvidoEm: null,
+    ultimaSubmissao: Number.NEGATIVE_INFINITY,
+  };
+}
+
+export function criarPartida(config: ConfiguracaoDaPartida): Partida {
+  return new Partida(config);
 }

@@ -157,7 +157,7 @@ export function TelaDePerfil({ perfil, voce, onDesafiar, onVoltar }: TelaDePerfi
           </div>
 
           <div className="perfil-desafio-botoes">
-            {(['rapida', 'torres', 'maratona'] as const).map((modo) => (
+            {(['duelo', 'torres'] as const).map((modo) => (
               <button
                 key={modo}
                 type="button"
