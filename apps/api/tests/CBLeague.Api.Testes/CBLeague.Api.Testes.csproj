@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    xunit + o runner do VSTest: a stack que `dotnet new xunit` gera e que
+    `dotnet test` roda sem configuração. Nenhuma biblioteca de mock — o único
+    duplo de teste necessário é o do cliente do motor, e ele tem um método só.
+    Uma classe de dez linhas custa menos que um pacote a mais no lock.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>CBLeague.Api.Testes</RootNamespace>
+    <AssemblyName>CBLeague.Api.Testes</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CBLeague.Api\CBLeague.Api.csproj" />
+  </ItemGroup>
+
+</Project>

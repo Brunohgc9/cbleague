@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Nenhum pacote NuGet. Tudo que o juiz precisa — HttpClientFactory, minimal
+    APIs, System.Text.Json, options — já vem no framework compartilhado do
+    ASP.NET Core. O contrato pede justificativa por dependência nova; a decisão
+    aqui foi não ter nenhuma.
+  -->
+  <PropertyGroup>
+    <RootNamespace>CBLeague.Api</RootNamespace>
+    <AssemblyName>CBLeague.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CBLeague.Api.Testes" />
+  </ItemGroup>
+
+</Project>

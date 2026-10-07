@@ -1,0 +1,27 @@
+# Sobreposição usada **uma vez**, para instalar os pacotes de linguagem no
+# Piston. Só ela dá saída de rede ao motor.
+#
+#   docker compose -f infra/docker-compose.yml \
+#                  -f infra/docker-compose.provisionamento.yml up -d piston
+#   bash infra/provisionar-piston.sh
+#   docker compose -f infra/docker-compose.yml up -d --force-recreate piston
+#
+# Depois do terceiro comando o contêiner volta a viver só na rede sem gateway, e
+# os pacotes continuam no volume.
+#
+# Por que uma sobreposição e não um `if` no arquivo principal: o estado normal do
+# sistema tem que ser o seguro. Quem lê `docker-compose.yml` sozinho não encontra
+# nenhuma linha que dê internet ao motor — precisa pedir, por escrito, num
+# arquivo separado, com este comentário junto.
+
+services:
+  piston:
+    networks: [juiz, provisionamento]
+    # Publicada em 127.0.0.1 e não em 0.0.0.0: o script de provisionamento fala
+    # com a API de pacotes do motor a partir do host, e ninguém mais.
+    ports:
+      - "127.0.0.1:2000:2000"
+
+networks:
+  provisionamento:
+    driver: bridge
