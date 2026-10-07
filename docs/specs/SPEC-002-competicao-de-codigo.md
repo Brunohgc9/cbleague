@@ -33,6 +33,122 @@ dez eventos de placar em vez de um. O adversário vê subir. A duração não mu
 
 ---
 
+---
+
+## 1.b A pesquisa, e o que ela mudou nesta spec
+
+Duas buscas, e as duas mexeram no desenho.
+
+### O produto só tem o degrau de cima
+
+**Lopez et al. (2008)** e a linha de trabalho que se seguiu (Venables, Tan &
+Lister; Philpott, Robbins & Whalley; Sheard et al.) mediram uma hierarquia de
+habilidades em quem está aprendendo a programar:
+
+> **rastrear → explicar → escrever**
+
+E o número que importa: **rastrear código iterativo e explicar o que um trecho
+faz respondem por 46% da variação na capacidade de escrever código.** Quem
+rastreia com menos de 50% de acerto normalmente **não consegue** explicar o
+mesmo código — rastrear está abaixo de explicar, que está abaixo de escrever.
+
+Agora olhe o CBLeague:
+
+| Degrau | Onde está no produto |
+|---|---|
+| **rastrear** | a área "aprender" mostra o rastro **pronto**; a pessoa assiste |
+| **explicar** | não existe |
+| **escrever** | desafios e competição — **é só isso que o produto cobra** |
+
+**O produto cobra o degrau de cima e não exercita os dois de baixo.** A sua
+sugestão — *"analisar código que já vem e achar o problema sem compilar"* — é
+exatamente o degrau que falta, e é o que mais prediz o de cima.
+
+Isso é a mesma conclusão da taxonomia de Naps por outro caminho: lá o buraco era
+"responder" e "mudar"; aqui é "rastrear" e "explicar". Duas literaturas
+independentes apontando o mesmo vão.
+
+### Competição funciona, e falha de um jeito previsível
+
+A revisão sobre aprendizado por competição em computação é positiva —
+motivação, aprofundamento, resolução de problema — com **uma ressalva específica
+e dura**:
+
+> *"a incapacidade de obter bons resultados costuma enfraquecer a motivação de
+> participar na edição seguinte"*
+
+Ou seja: **quem tira zero não volta.** E o formato de hoje produz zero com
+facilidade — um evento de pontuação, tudo ou nada.
+
+Isso deixou de ser só uma escolha de ritmo e virou requisito: **o placar por
+caso garante que quase ninguém termina em zero.** Passar 3 de 10 é um resultado,
+e um resultado traz a pessoa de volta. É o mesmo princípio do P1 do contrato —
+errar não pune — aplicado ao placar.
+
+A outra recomendação da literatura: o desenho tem que empurrar para o
+**resultado de aprendizado**, não só para ganhar. É o que o modo novo abaixo faz
+— ele só tem como ser vencido lendo código.
+
+---
+
+## 1.c O modo novo: Caça ao bug
+
+**O código já vem escrito, com um defeito. Ganha quem achar primeiro — e não dá
+para compilar.**
+
+É o degrau "rastrear + explicar" virando partida.
+
+### Como funciona
+
+1. Os dois recebem **o mesmo código**, com **um** defeito plantado, e os casos
+   de teste **com o resultado esperado** — mas o botão de rodar está **desligado**.
+2. A pessoa aponta: **a linha** do defeito, e **qual** dos casos ele quebra.
+3. Acertar a linha vale ponto. Acertar a linha **e** o caso vale mais.
+4. Chute custa: cada palpite errado tem espera crescente — 10 s, 20 s, 40 s.
+   Sem isso, clicar em todas as linhas ganha a partida, e aí o modo mede
+   velocidade de clique em vez de leitura.
+5. Opcional, e é o que fecha o degrau "explicar": depois de apontar, a pessoa
+   escolhe **por que** quebra, entre quatro causas. O desenho é a predição do
+   P1, no mesmo formato que o produto já usa.
+
+### Por que ele é o modo mais barato de construir
+
+Não precisa de juiz, não precisa de execução, não precisa de rede. O defeito e a
+resposta são **dados**, não resultado de rodar nada. É o único modo desta spec
+que funciona offline e nas seis linguagens no mesmo dia — porque ninguém compila.
+
+E ele reaproveita coisa que já existe: o visualizador pode mostrar o rastro da
+execução **correta** depois que a partida acaba, e aí a pessoa vê onde o seu
+palpite estava.
+
+### O dado novo
+
+```ts
+interface DesafioDeCaca {
+  readonly id: string;
+  readonly linguagem: IdDeLinguagem;
+  readonly codigo: string;
+  /** Linha onde mora o defeito, 1-indexada. */
+  readonly linhaDoDefeito: number;
+  /** Quais casos ele quebra. Mais de um é permitido e é mais difícil. */
+  readonly casosQuebrados: readonly number[];
+  readonly casos: readonly CasoDeTeste[];
+  /** Quatro causas; uma certa. É o degrau "explicar". */
+  readonly causas: readonly string[];
+  readonly causaCerta: number;
+  /** O mesmo código sem o defeito — vira o rastro mostrado no fim. */
+  readonly correto: string;
+}
+```
+
+**Como nasce um desafio de caça, sem trabalho manual:** pegue um desafio que já
+existe, plante um defeito na solução de referência, e o arnês que já roda prova
+duas coisas de graça — que o código com defeito **falha** nos casos declarados,
+e que o `correto` **passa** em todos. Desafio de caça inválido não entra na
+build.
+
+---
+
 ## 2. Como saberei que funcionou
 
 - [ ] Nenhum modo de competição apresenta pergunta de múltipla escolha
@@ -56,7 +172,20 @@ dez eventos de placar em vez de um. O adversário vê subir. A duração não mu
       quando não há → teste de componente com os dois casos
 - [ ] Trick Towers derruba bloco por **caso de teste passado**
       → teste da máquina de partida
-- [ ] `npm test`, `npm run typecheck` verdes; rota principal ≤ 250 KB gzip
+- [ ] Caça ao bug: o botão de rodar **não existe** na tela do modo
+      → teste de componente
+- [ ] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
+      → teste da máquina de partida com relógio falso
+- [ ] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
+      nos casos declarados e o  passa em todos
+      → arnês, igual ao dos desafios de código
+- [ ] Unknown command: "test"
+
+
+Did you mean this?
+  npm test # Test a package
+To see a list of supported npm commands, run:
+  npm help,  verdes; rota principal ≤ 250 KB gzip
 
 ---
 
@@ -92,7 +221,7 @@ dez eventos de placar em vez de um. O adversário vê subir. A duração não mu
 ### Os modos, depois
 
 ```ts
-export type Modo = 'duelo' | 'torres';   // 'rapida' e 'maratona' saem
+export type Modo = 'duelo' | 'torres' | 'caca';   // 'rapida' e 'maratona' saem
 
 export const MODOS = {
   duelo: {
@@ -107,6 +236,15 @@ export const MODOS = {
     duracaoMaxima: 600,
     jogadores: 2,
     blocos: 14,
+  },
+  caca: {
+    nome: 'Caça ao bug',
+    resumo: 'O código já vem com um defeito. Ache sem rodar.',
+    duracaoMaxima: 300,
+    jogadores: 2,
+    // Espera depois de cada palpite errado. Sem isso o modo mede velocidade
+    // de clique, nao leitura de codigo.
+    esperaPorErro: [10, 20, 40],
   },
 };
 ```
@@ -205,10 +343,11 @@ Três fatias, cada uma funcionando ponta a ponta:
 |---|---|---|
 | **A** | Cortar quiz e "decisão rápida"; o duelo passa a pontuar por caso; bot com progresso parcial | é o coração. Se o placar não se mexe, nada mais importa |
 | **B** | Trick Towers como pele do duelo: caso passado derruba bloco | reaproveita A inteira; é tela, não motor |
-| **C** | Estrutura do adversário ao lado da sua | depende de A, e é o que ninguém copia |
+| **C** | **Caça ao bug** | não depende de A nem do juiz: sem execução, sem rede, e já funciona nas seis linguagens |
+| **D** | Estrutura do adversário ao lado da sua | depende de A, e é o que ninguém copia |
 
-A fatia **A** sozinha já responde às suas três queixas. **B** e **C** são o que
-fazem a competição ser nossa e não de qualquer um.
+A fatia **A** sozinha já responde às suas três queixas. **C** é a que mais
+ensina — é o degrau que o produto não exercitava. **D** é a que ninguém copia.
 
 ---
 
