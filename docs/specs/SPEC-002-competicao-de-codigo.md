@@ -179,9 +179,9 @@ build.
 - [x] Trick Towers derruba bloco por **caso de teste passado**
       → teste da máquina de partida
 - [x] Caça ao bug: o botão de rodar **não existe** na tela do modo
-      → `apps/demo/src/competicao/caca-sem-rodar.test.ts`, que lê o fonte das
-      telas de busca em vez de montar o componente — não há infraestrutura de
-      teste de componente, e adicioná-la pede ADR (ver §7.4)
+      → `PainelDeCaca.componente.test.tsx`, que monta a tela de verdade e
+      varre todos os botões procurando por "rodar". A ADR-013 trouxe a
+      infraestrutura; o teste que lia o fonte foi substituído, não somado.
 - [x] Caça ao bug: palpite errado aumenta a espera (10 s, 20 s, 40 s)
       → teste da máquina de partida com relógio falso
 - [x] Todo desafio de caça tem o defeito **comprovado**: o código quebrado falha
@@ -453,14 +453,29 @@ Duas coisas o motor precisou ganhar, ambas com motivo escrito: espera mínima
 tem que registrar na hora) e `penalizar(segundos)`, que é regra de partida e não
 de tela.
 
-### C.4 Teste de componente: não dá sem ADR
+### C.4 Teste de componente: ADR-013 aberta e aceita
 
-A spec pede teste de componente para "o botão de rodar não existe". Não há
-`@testing-library/react` nem DOM falso no repositório, e o `CLAUDE.md` exige ADR
-para cada dependência. O teste que entrou lê o **fonte** das telas de busca:
-mais fraco, pega a regressão que importa, custa zero dependência. **Decisão do
-Bruno:** vale abrir ADR para teste de componente? Três critérios desta spec
-pediam um.
+A spec pede teste de componente para "o botão de rodar não existe". Entrou
+primeiro um teste que lia o **fonte** das telas — zero dependência, e provava a
+coisa errada: o que foi escrito, não o que aparece.
+
+O Bruno autorizou a dependência. A [ADR-013](../adr/ADR-013-teste-de-componente.md)
+trouxe `@testing-library/react`, `user-event` e `happy-dom`, e o teste de fonte
+foi **substituído** — duas provas da mesma regra divergem com o tempo, e a mais
+fraca é a que sobrevive por inércia.
+
+O teste de verdade achou **dois defeitos** que o de fonte não via:
+
+- durante a espera por palpite errado, as linhas deixavam de ser botões e
+  viravam texto. Quem navega por teclado perdia o foco, e o estado "descartada"
+  sumia justamente quando é a informação mais útil da tela. Agora elas
+  continuam botões, desabilitados.
+- pular um código **não aparecia na tela**. O painel só redesenhava quando o
+  pai redesenhava por outro motivo: a máquina é estado mutável fora do React, e
+  nenhuma mutação dela dispara render sozinha. O painel passou a declarar
+  quando mudou.
+
+Um teste que encontra dois defeitos no primeiro dia paga a dependência.
 
 ### C.5 O que a fatia C deixou pendente
 
@@ -475,13 +490,20 @@ pediam um.
 
 ### 9. O que ficou em aberto, e por quê
 
-- **Contraste.** O axe acusa 18 violações sérias de `color-contrast`, todas do
-  mesmo token: `--tr-graphite` (`#565f89`, o `comment` do tokyonight) usado como
-  texto secundário de interface, em 54 regras pelo app inteiro. Dá 2,35:1 contra
-  os 4,5:1 exigidos. É uma linha para corrigir — `--tr-graphite` passar a apontar
-  para um valor mais claro — mas muda o tom de **todo** o produto, e isso é
-  decisão de design, não de implementação. Fica para o Bruno decidir.
-  (As duas violações de `aria-prohibited-attr` foram corrigidas.)
+- **Contraste — resolvido em 2026-10-07.** Eram 24 violações sérias, todas do
+  token `--tr-graphite` (`#565f89`, o `comment` do tokyonight) usado como texto
+  secundário em 11px e 13px. O Bruno escolheu corrigir **só onde o texto é
+  pequeno**: entrou `--tr-graphite-mini`, que passa de 4,5:1 e continua mais
+  escuro que o `--tr-graphite-light`, preservando os três degraus. 25 regras
+  trocadas, mais duas que herdavam o tamanho sem declarar. **Storm, night e
+  moon: zero violações sérias nas quatro rotas.**
+
+  Sobrou o tema **`day`**, com 2 por rota — e não são deste token: são o azul
+  de destaque (`#2e7de9`) e o corpo de texto (`#3760bf`) sobre `#c4c8da`, a
+  superfície mais escura dele. A causa provável é a inversão que gerou o tema:
+  num claro, a cromagem deveria ser **mais clara** que a página, e ali ela ficou
+  mais escura. É conserto do tema `day`, não deste token.
+
 - **Cobertura medida.** `CLAUDE.md` exige ≥85% no motor e 100% em pontuação e
   rating. Não há ferramenta de cobertura instalada, e instalar `@vitest/coverage-v8`
   pede ADR. `resultado.ts` tem 22 testes escritos para cobrir cada ramo, mas o

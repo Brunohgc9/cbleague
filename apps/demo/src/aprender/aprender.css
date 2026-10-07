@@ -30,7 +30,7 @@
   font-size: var(--tr-t-xs);
   font-weight: 400;
   letter-spacing: 0.14em;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .arvore-raiz,
@@ -160,7 +160,7 @@
   gap: var(--tr-s2);
   font-size: var(--tr-t-xs);
   font-style: italic;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .controle input,
@@ -185,7 +185,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
 }
 

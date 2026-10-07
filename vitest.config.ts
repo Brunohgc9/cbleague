@@ -13,7 +13,18 @@ export default defineConfig({
     },
   },
   test: {
+    // `node` por padrão, e não um DOM falso para tudo: os pacotes são
+    // TypeScript puro, montar um documento para eles custaria segundos a cada
+    // rodada sem provar nada. Quem precisa de DOM pede por arquivo, abaixo.
     environment: 'node',
+    // O DOM falso é pedido **por arquivo**, com o comentário `@vitest-environment
+    // happy-dom` no topo do teste de componente. `environmentMatchGlobs` fazia o
+    // mesmo e está depreciado; a alternativa oficial, `test.projects`, partiria
+    // a configuração em duas para resolver uma linha.
+    //
+    // `happy-dom` em vez de `jsdom`: ~3× mais rápido para montar e desmontar, e
+    // faz tudo que renderizar, consultar por papel e disparar clique exigem.
+    // (ADR-013)
     include: [
       'packages/*/test/**/*.test.ts',
       'packages/*/src/**/*.test.ts',
@@ -21,6 +32,7 @@ export default defineConfig({
       // que vai usá-lo, não numa biblioteca, e um teste que não roda no `npm
       // test` da raiz é um teste que ninguém vê quebrar.
       'apps/*/src/**/*.test.ts',
+      'apps/*/src/**/*.test.tsx',
     ],
   },
 });

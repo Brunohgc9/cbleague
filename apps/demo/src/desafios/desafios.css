@@ -64,7 +64,7 @@
 }
 
 .desafios-numero {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-variant-numeric: tabular-nums;
   font-size: var(--tr-t-xs);
 }
@@ -114,7 +114,7 @@
 }
 
 .desafio-numero {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -125,7 +125,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -143,7 +143,7 @@
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .desafio-enunciado {
@@ -199,7 +199,7 @@
 }
 
 .desafio-estado {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
   font-variant-numeric: tabular-nums;
@@ -231,7 +231,7 @@
 .desafio-espera {
   margin: 0;
   padding: var(--tr-s5);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-sm);
   font-style: italic;
   text-align: center;
@@ -354,7 +354,7 @@
   margin: 0;
   padding: var(--tr-s1) var(--tr-s2);
   border-block-start: var(--tr-border) solid var(--tr-fio);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -384,7 +384,7 @@
 .desafio-atalho {
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-xs);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .botao:disabled {

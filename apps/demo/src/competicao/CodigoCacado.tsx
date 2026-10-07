@@ -52,12 +52,16 @@ export function CodigoCacado({
               {numero}
             </span>
 
-            {escolhendo && !bloqueado ? (
+            {/* Durante a espera as linhas continuam **botões desabilitados**, e
+                não viram texto. Trocar o elemento no meio da interação tira o
+                foco de quem navega por teclado e apaga o estado "descartada"
+                justamente quando ele é a informação mais útil da tela. */}
+            {escolhendo ? (
               <button
                 type="button"
                 className="caca-texto caca-texto-botao"
                 onClick={() => onEscolher(numero)}
-                disabled={descartadas.includes(numero)}
+                disabled={bloqueado || descartadas.includes(numero)}
                 aria-label={`linha ${numero}: ${texto.trim() || 'linha em branco'}`}
               >
                 <code>{texto === '' ? ' ' : texto}</code>

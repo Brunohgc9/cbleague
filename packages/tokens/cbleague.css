@@ -70,6 +70,24 @@
   --tr-float: var(--tn-bg-dark); /* flutuante — mais ESCURO, nunca mais claro */
   --tr-chalk: var(--tn-fg); /* corpo de texto: lavanda clara, não cinza */
   --tr-graphite: var(--tn-comment); /* comentário e meta-texto — em itálico */
+  /**
+   * O mesmo papel do `--tr-graphite`, para texto de **11px e 13px**.
+   *
+   * O `--tn-comment` do tokyonight (`#565f89`) dá 2,35:1 sobre o painel. É um
+   * tom de comentário de editor, pensado para código que se ignora — e quando
+   * ele vira rótulo de interface em 11px, vira texto que não se lê. O axe
+   * acusava 24 violações sérias, todas deste único token.
+   *
+   * Clarear o `--tr-graphite` inteiro resolveria de uma vez, mas mudaria o tom
+   * do produto todo e colapsaria o degrau entre ele e o `--tr-graphite-light`.
+   * Então o ajuste é só onde dói: texto pequeno usa este, que passa de 4,5:1
+   * sobre `--tr-panel` e sobre `--tr-ink`, e continua visivelmente mais escuro
+   * que o `--tr-graphite-light`, preservando os três degraus.
+   *
+   * O valor fica entre o `dark5` (#737aa2) e o `fg_dark` (#a9b1d6) do
+   * tokyonight — mesma família de matiz, nenhuma cor inventada.
+   */
+  --tr-graphite-mini: #8b93bd;
   --tr-graphite-light: var(--tn-fg-dark); /* texto secundário, ainda legível */
   --tr-fio: var(--tn-fg-gutter); /* o fio de 1px que separa tudo */
   --tr-fio-vivo: var(--tn-blue); /* o mesmo fio, no painel com foco */
@@ -228,6 +246,18 @@
   --tn-fg-dark: #6172b0;
   --tn-fg-gutter: #a8aecb;
   --tn-comment: #848cb5;
+
+  /**
+   * No claro o papel se inverte: o tom legível é mais ESCURO que o fundo.
+   *
+   * E aqui os dois degraus colapsam. O `day` tem três superfícies claras, e a
+   * mais escura delas (#c4c8da, a barra de abas) só chega a 4,5:1 com este
+   * valor — não sobra espaço para dois tons legíveis da mesma matiz sobre um
+   * fundo quase branco. Então `--tr-graphite-light` vem junto: fingir um
+   * degrau que não existe seria um degrau ilegível.
+   */
+  --tr-graphite-mini: #464e75;
+  --tr-graphite-light: #464e75;
   --tn-dark3: #8990b3;
   --tn-dark5: #68709a;
   --tn-terminal-black: #b4b5b9;

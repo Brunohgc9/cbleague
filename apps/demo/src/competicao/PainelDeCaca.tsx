@@ -9,7 +9,7 @@
  * o placar é a máquina (`CacaAoBug`); aqui só se desenha o que ela respondeu.
  * Tela que se policia sozinha é tela que o próximo cliente não policia.
  */
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 import type { JSX } from 'react';
 import type { CacaAoBug, Pergunta, RespostaDePalpite } from '@cbleague/compete';
 
@@ -34,6 +34,13 @@ const ROTULO: Record<Pergunta, string> = {
 };
 
 export function PainelDeCaca({ jogo, onMudou }: PainelDeCacaProps): JSX.Element {
+  /**
+   * A máquina é estado mutável fora do React: nenhuma mutação dela dispara
+   * render sozinha. Sem este contador, pular um código não aparecia na tela
+   * até o pai redesenhar por outro motivo — o painel ficava dependendo de
+   * sorte para mostrar a própria ação.
+   */
+  const [, redesenhar] = useReducer((n: number) => n + 1, 0);
   const [ultimo, setUltimo] = useState<RespostaDePalpite | null>(null);
   const [erradas, setErradas] = useState<Record<Pergunta, number[]>>(VAZIO);
 
@@ -49,6 +56,7 @@ export function PainelDeCaca({ jogo, onMudou }: PainelDeCacaProps): JSX.Element 
     }
     if (resposta.aceito && resposta.fechou) setErradas(VAZIO);
     setUltimo(resposta);
+    redesenhar();
     onMudou();
   };
 
@@ -133,7 +141,8 @@ export function PainelDeCaca({ jogo, onMudou }: PainelDeCacaProps): JSX.Element 
           espera={espera}
           onSubmeter={(aprovados, total) => {
             setUltimo(jogo.corrigir(aprovados, total));
-            onMudou();
+            redesenhar();
+    onMudou();
           }}
         />
       )}
@@ -147,7 +156,8 @@ export function PainelDeCaca({ jogo, onMudou }: PainelDeCacaProps): JSX.Element 
           jogo.pular();
           setErradas(VAZIO);
           setUltimo(null);
-          onMudou();
+          redesenhar();
+    onMudou();
         }}
         disabled={jogo.terminou}
         title="vai para o próximo código; o que você já achou fica no placar"

@@ -55,7 +55,7 @@
   gap: var(--tr-s1);
   font-size: var(--tr-t-xs);
   font-style: italic;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .entrada-campo input {
@@ -91,7 +91,7 @@
   font-family: var(--tr-font-prose);
   font-size: var(--tr-t-md);
   line-height: 1.5;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .entrada-aviso strong {
@@ -102,7 +102,7 @@
   margin: 0;
   font-size: var(--tr-t-xs);
   font-style: italic;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .entrada-acessos strong {
@@ -145,9 +145,11 @@
   color: var(--tr-ink);
 }
 
+/* Herda 13px do `.botao`, então entra na régua do texto pequeno mesmo sem
+ * declarar tamanho — foi o que o axe acusou. */
 .botao-discreto {
   border-color: transparent;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .botao-discreto:hover {
@@ -176,5 +178,5 @@
 .sessao-rotulo {
   font-size: var(--tr-t-xs);
   font-style: italic;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }

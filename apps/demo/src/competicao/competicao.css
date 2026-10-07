@@ -80,7 +80,7 @@
   border: 0;
   border-radius: var(--tr-radius);
   background: var(--tr-ink);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-sm);
   letter-spacing: 0.06em;
@@ -108,7 +108,7 @@
 
 .rank-texto { display: flex; flex-direction: column; line-height: 1.2; }
 .rank-rotulo { font-size: var(--tr-t-sm); font-weight: 600; letter-spacing: 0.04em; }
-.rank-pontos { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite); font-style: italic; }
+.rank-pontos { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-mini); font-style: italic; }
 
 .rank[data-compacto='sim'] .rank-rotulo { font-size: var(--tr-t-xs); }
 
@@ -193,7 +193,7 @@
 
 .modo-numeros { display: flex; gap: 20px; margin: 0; }
 .modo-numeros div { display: flex; flex-direction: column; }
-.modo-numeros dt { font-size: var(--tr-t-xs); letter-spacing: 0.1em; color: var(--tr-graphite); font-style: italic; }
+.modo-numeros dt { font-size: var(--tr-t-xs); letter-spacing: 0.1em; color: var(--tr-graphite-mini); font-style: italic; }
 .modo-numeros dd { margin: 0; font-family: var(--tr-font-mono); font-size: var(--tr-t-md); }
 
 /* ── fila ────────────────────────────────────────────────────────────────── */

@@ -77,7 +77,7 @@ body {
   gap: var(--tr-s2);
   padding-inline: var(--tr-s3) var(--tr-s2);
   border-inline-end: var(--tr-border) solid var(--tr-fio);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   letter-spacing: 0.14em;
   flex: 0 0 auto;
@@ -93,7 +93,7 @@ body {
   border-inline-end: var(--tr-border) solid var(--tr-fio);
   border-radius: var(--tr-radius);
   background: var(--tr-ink);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font: inherit;
   font-size: var(--tr-t-xs);
   cursor: pointer;
@@ -276,7 +276,7 @@ body {
 .flutuante-rodape {
   padding: var(--tr-s2) var(--tr-s3);
   border-block-start: var(--tr-border) solid var(--tr-fio);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -310,7 +310,7 @@ body {
 }
 
 .linha-comando-dica {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
   font-size: var(--tr-t-xs);
 }

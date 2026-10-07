@@ -33,7 +33,7 @@
   border: 0;
   border-radius: var(--tr-radius);
   background: var(--tr-ink);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-sm);
   letter-spacing: 0.06em;
@@ -70,7 +70,7 @@
   font-size: var(--tr-t-xs);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 

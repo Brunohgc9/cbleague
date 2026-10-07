@@ -33,7 +33,7 @@ montando ao lado da sua**, sem nunca ver o código dele.
 
 ## 2. Estado atual — o que funciona, com evidência
 
-**42 commits, 496 testes verdes, typecheck limpo.** Publicado em
+**43 commits, 499 testes verdes, typecheck limpo.** Publicado em
 `github.com/Brunohgc9/trilho`.
 
 | Área | O que funciona | Verificado como |

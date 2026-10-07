@@ -2,8 +2,13 @@
   "name": "cbleague",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.11.0" },
-  "workspaces": ["packages/*", "apps/*"],
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
@@ -11,7 +16,10 @@
     "dev": "npm run dev --workspace @cbleague/demo"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
     "@types/node": "^22.15.0",
+    "happy-dom": "^20.14.5",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   }
