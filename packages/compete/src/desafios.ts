@@ -65,6 +65,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[3, 3], 6], esperado: [0, 1] },
       { entrada: [[-1, -2, -3, -4, -5], -8], esperado: [2, 4], oculto: true },
       { entrada: [[0, 4, 3, 0], 0], esperado: [0, 3], oculto: true },
+      // Os dois últimos números: pega quem varre só o começo do vetor.
+      { entrada: [[1, 2, 3, 4, 5], 9], esperado: [3, 4], oculto: true },
+      { entrada: [[5, 75, 25], 100], esperado: [1, 2], oculto: true },
     ],
     comparador: 'exato',
     solucao: `function duasSomas(nums, alvo) {
@@ -129,6 +132,10 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[2, 4, 1]], esperado: 2 },
       { entrada: [[1]], esperado: 0, oculto: true },
       { entrada: [[3, 3, 3, 3]], esperado: 0, oculto: true },
+      // Vale e volta: o melhor par não é o menor com o maior do vetor.
+      { entrada: [[2, 1, 2, 1, 0, 1, 2]], esperado: 2, oculto: true },
+      // O maior lucro está no fim, depois de uma queda longa.
+      { entrada: [[5, 4, 3, 2, 1, 10]], esperado: 9, oculto: true },
     ],
     comparador: 'exato',
     solucao: `function melhorLucro(precos) {
@@ -205,6 +212,16 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
         esperado: [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']],
         oculto: true,
       },
+      // Lista vazia: o acumulador tem que nascer vazio, não quebrar.
+      { entrada: [[]], esperado: [], oculto: true },
+      // Três do mesmo grupo e um sozinho, com letras que não se repetem.
+      {
+        entrada: [['abc', 'bca', 'cab', 'xyz']],
+        esperado: [['abc', 'bca', 'cab'], ['xyz']],
+        oculto: true,
+      },
+      // Palavras idênticas: cada uma entra no grupo, nenhuma é descartada.
+      { entrada: [['aa', 'aa', 'aa']], esperado: [['aa', 'aa', 'aa']], oculto: true },
     ],
     comparador: 'conjunto',
     solucao: `function agruparAnagramas(palavras) {
@@ -236,6 +253,11 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[2], 3], esperado: -1 },
       { entrada: [[1], 0], esperado: 0, oculto: true },
       { entrada: [[186, 419, 83, 408], 6249], esperado: 20, oculto: true },
+      // Alvo menor que a menor moeda: impossível, e não é zero.
+      { entrada: [[2, 5, 10], 1], esperado: -1, oculto: true },
+      // Guloso erra aqui se o conjunto não for canônico; este é canônico e
+      // dá 25+5 — serve de contraste com o caso [1,3,4] lá em cima.
+      { entrada: [[1, 5, 10, 25], 30], esperado: 2, oculto: true },
     ],
     comparador: 'exato',
     solucao: `function moedas(moedas, alvo) {
@@ -287,6 +309,17 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
         esperado: 1,
         oculto: true,
       },
+      // Uma célula só, e nenhuma: as duas bordas da grade mínima.
+      { entrada: [[[1]]], esperado: 1, oculto: true },
+      { entrada: [[[0]]], esperado: 0, oculto: true },
+      /**
+       * A diagonal **não** liga.
+       *
+       * É o defeito clássico deste problema: quem varre os oito vizinhos em
+       * vez de quatro responde 1 aqui, e passa em todos os outros casos. Sem
+       * este caso, a solução errada é aprovada.
+       */
+      { entrada: [[[1, 0], [0, 1]]], esperado: 2, oculto: true },
     ],
     comparador: 'exato',
     solucao: `function numeroDeIlhas(grade) {
