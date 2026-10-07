@@ -182,11 +182,15 @@ describe('estado da submissão', () => {
   it('a resposta velha não escreve por cima da nova', async () => {
     // Duas submissões no ar; a primeira volta depois da segunda. Sem o
     // contador, a tela mostraria o veredito do código já corrigido.
-    let libera: ((r: Response) => void) | null = null;
+    // `!` em vez de `| null`: a atribuição acontece dentro do mock, e a análise
+    // de fluxo do TypeScript não enxerga escrita feita dentro de closure — ela
+    // mantém o tipo estreitado em `null` no ponto de uso, e `libera?.()` vira
+    // `never`. A asserção de atribuição definida é a forma idiomática aqui.
+    let libera!: (r: Response) => void;
 
     const fetch = vi
       .fn()
-      .mockImplementationOnce(() => new Promise<Response>((resolver) => (libera = resolver)))
+      .mockImplementationOnce(() => new Promise<Response>((resolver) => { libera = resolver; }))
       .mockImplementationOnce(
         async () =>
           new Response(JSON.stringify({ ...aceito, veredito: 'aceito' }), {
@@ -203,7 +207,7 @@ describe('estado da submissão', () => {
     await segunda;
     expect(submissao.estado.fase).toBe('pronto');
 
-    libera?.(
+    libera(
       new Response(JSON.stringify({ ...aceito, veredito: 'resposta-errada' }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
