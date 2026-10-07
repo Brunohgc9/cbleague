@@ -28,6 +28,73 @@ função bubbleSort(a):
     se não trocou: já está ordenado
 `.trim();
 
+const BUBBLE_JS = `
+function bubbleSort(a) {
+  for (let i = 0; i < a.length - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < a.length - 1 - i; j++) {
+      if (a[j] > a[j+1]) { [a[j], a[j+1]] = [a[j+1], a[j]]; swapped = true; }
+    }
+    if (!swapped) break;
+  }
+}`.trim();
+
+const BUBBLE_CS = `
+void BubbleSort(int[] a) {
+  for (int i = 0; i < a.Length - 1; i++) {
+    bool swapped = false;
+    for (int j = 0; j < a.Length - 1 - i; j++) {
+      if (a[j] > a[j+1]) { (a[j], a[j+1]) = (a[j+1], a[j]); swapped = true; }
+    }
+    if (!swapped) break;
+  }
+}`.trim();
+
+const BUBBLE_C = `
+void bubbleSort(int a[], int n) {
+  for (int i = 0; i < n - 1; i++) {
+    int swapped = 0;
+    for (int j = 0; j < n - 1 - i; j++) {
+      if (a[j] > a[j+1]) { int t = a[j]; a[j] = a[j+1]; a[j+1] = t; swapped = 1; }
+    }
+    if (!swapped) break;
+  }
+}`.trim();
+
+const BUBBLE_CPP = `
+void bubbleSort(vector<int>& a) {
+  for (size_t i = 0; i < a.size() - 1; i++) {
+    bool swapped = false;
+    for (size_t j = 0; j < a.size() - 1 - i; j++) {
+      if (a[j] > a[j+1]) { swap(a[j], a[j+1]); swapped = true; }
+    }
+    if (!swapped) break;
+  }
+}`.trim();
+
+const BUBBLE_JAVA = `
+void bubbleSort(int[] a) {
+  for (int i = 0; i < a.length - 1; i++) {
+    boolean swapped = false;
+    for (int j = 0; j < a.length - 1 - i; j++) {
+      if (a[j] > a[j+1]) { int t = a[j]; a[j] = a[j+1]; a[j+1] = t; swapped = true; }
+    }
+    if (!swapped) break;
+  }
+}`.trim();
+
+const BUBBLE_PY = `
+def bubble_sort(a):
+  for i in range(len(a) - 1):
+    swapped = False
+    for j in range(len(a) - 1 - i):
+      if a[j] > a[j+1]:
+        a[j], a[j+1] = a[j+1], a[j]; swapped = True
+    if not swapped:
+      break
+`.trim();
+
+
 /**
  * As três respostas plausíveis para "quantas comparações nesta passada?".
  *
@@ -54,6 +121,7 @@ export const bubbleSort: Algoritmo<number[]> = {
   complexidade: 'O(n²)',
   estruturas: ['array'],
   fonte: FONTE_BUBBLE,
+  fontes: { javascript: BUBBLE_JS, csharp: BUBBLE_CS, c: BUBBLE_C, cpp: BUBBLE_CPP, java: BUBBLE_JAVA, python: BUBBLE_PY },
   entradaPadrao: [5, 2, 9, 1, 7, 3],
 
   executar(entrada = [5, 2, 9, 1, 7, 3]) {
@@ -155,6 +223,87 @@ função insertionSort(a):
     a[j+1] = chave
 `.trim();
 
+const INS_JS = `
+function insertionSort(a) {
+  for (let i = 1; i < a.length; i++) {
+    let key = a[i];
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+  }
+}
+`.trim();
+
+const INS_CS = `
+void InsertionSort(int[] a) {
+  for (int i = 1; i < a.Length; i++) {
+    int key = a[i];
+    int j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+  }
+}
+`.trim();
+
+const INS_C = `
+void insertionSort(int a[], int n) {
+  for (int i = 1; i < n; i++) {
+    int key = a[i];
+    int j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+  }
+}
+`.trim();
+
+const INS_CPP = `
+void insertionSort(vector<int>& a) {
+  for (size_t i = 1; i < a.size(); i++) {
+    int key = a[i];
+    size_t j = i;
+    while (j > 0 && a[j - 1] > key) {
+      a[j] = a[j - 1];
+      j--;
+    }
+    a[j] = key;
+  }
+}
+`.trim();
+
+const INS_JAVA = `
+void insertionSort(int[] a) {
+  for (int i = 1; i < a.length; i++) {
+    int key = a[i];
+    int j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+  }
+}
+`.trim();
+
+const INS_PY = `
+def insertion_sort(a):
+  for i in range(1, len(a)):
+    key = a[i]
+    j = i - 1
+    while j >= 0 and a[j] > key:
+      a[j + 1] = a[j]
+      j -= 1
+    a[j + 1] = key
+`.trim();
+
 export const insertionSort: Algoritmo<number[]> = {
   id: 'insertion-sort',
   titulo: 'Insertion sort',
@@ -162,6 +311,7 @@ export const insertionSort: Algoritmo<number[]> = {
   complexidade: 'O(n²)',
   estruturas: ['array'],
   fonte: FONTE_INSERTION,
+  fontes: { javascript: INS_JS, csharp: INS_CS, c: INS_C, cpp: INS_CPP, java: INS_JAVA, python: INS_PY },
   entradaPadrao: [5, 2, 9, 1, 7, 3],
 
   executar(entrada = [5, 2, 9, 1, 7, 3]) {

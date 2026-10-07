@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 
 export type Rota =
   | { readonly nome: 'inicio' }
-  | { readonly nome: 'aprender' }
+  | { readonly nome: 'aprender'; readonly estrutura?: string; readonly algoritmo?: string }
   | { readonly nome: 'competir' }
   | { readonly nome: 'desafios' }
   | { readonly nome: 'desafio'; readonly id: string };
@@ -26,11 +26,21 @@ export function lerRota(hash: string): Rota {
   const limpo = hash.replace(/^#\/?/, '').trim();
   if (limpo === '') return INICIO;
 
-  const [area = '', id = ''] = limpo.split('/');
-  if (area === 'aprender') return { nome: 'aprender' };
+  const [area = '', resto = ''] = limpo.split('/');
+  if (area === 'aprender') {
+    if (resto === '') return { nome: 'aprender' };
+    const partes = resto.split('/');
+    const estruturaVal = partes[0] ?? '';
+    const algoritmoVal = partes[1] ?? '';
+    return {
+      nome: 'aprender',
+      ...(estruturaVal !== '' ? { estrutura: estruturaVal } : {}),
+      ...(algoritmoVal !== '' ? { algoritmo: algoritmoVal } : {}),
+    };
+  }
   if (area === 'competir') return { nome: 'competir' };
   if (area === 'desafios') {
-    return id === '' ? { nome: 'desafios' } : { nome: 'desafio', id: decodeURIComponent(id) };
+    return resto === '' ? { nome: 'desafios' } : { nome: 'desafio', id: decodeURIComponent(resto) };
   }
   return INICIO;
 }
@@ -39,6 +49,12 @@ export function lerRota(hash: string): Rota {
 export function escreverRota(rota: Rota): string {
   if (rota.nome === 'inicio') return '#/';
   if (rota.nome === 'desafio') return `#/desafios/${encodeURIComponent(rota.id)}`;
+  if (rota.nome === 'aprender') {
+    if (rota.estrutura !== undefined && rota.algoritmo !== undefined) {
+      return `#/aprender/${encodeURIComponent(rota.estrutura)}/${encodeURIComponent(rota.algoritmo)}`;
+    }
+    return '#/aprender';
+  }
   return `#/${rota.nome}`;
 }
 

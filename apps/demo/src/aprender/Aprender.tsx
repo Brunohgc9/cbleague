@@ -23,6 +23,9 @@ import { parseTrace, type Trace } from '@cbleague/core';
 import { CBLeaguePlayer } from '@cbleague/react';
 
 import { Catalogo, type Pasta } from './Catalogo.js';
+import { escreverRota } from '../casca/rota.js';
+import { BarraDeLinguagem } from '../desafios/BarraDeLinguagem.js';
+import { LINGUAGEM_PADRAO, type IdDeLinguagem } from '../desafios/linguagens.js';
 
 import '@cbleague/react/cbleague.css';
 
@@ -74,6 +77,7 @@ export function Aprender(): JSX.Element {
   const [entrada, setEntrada] = useState('5, 2, 9, 1, 7, 3');
   const [erro, setErro] = useState<string | undefined>(undefined);
   const [nivel, setNivel] = useState<0 | 1 | 2>(2);
+  const [linguagem, setLinguagem] = useState<IdDeLinguagem>(LINGUAGEM_PADRAO);
 
   const pastas = useMemo<readonly Pasta[]>(() => {
     const porEstrutura = new Map<string, Algoritmo[]>();
@@ -139,6 +143,9 @@ export function Aprender(): JSX.Element {
       if (Array.isArray(algoritmo.entradaPadrao)) {
         setEntrada((algoritmo.entradaPadrao as unknown[]).join(', '));
       }
+      // Hash routing: escrever #/aprender/{estrutura}/{algoritmo}
+      const estrutura = pastaDe(algoritmo);
+      window.location.hash = escreverRota({ nome: 'aprender', estrutura, algoritmo: algoritmo.id });
       return;
     }
 
@@ -171,6 +178,8 @@ export function Aprender(): JSX.Element {
 
       <div className="aprender-palco">
         <div className="aprender-controles">
+          <BarraDeLinguagem atual={linguagem} onTrocar={setLinguagem} />
+
           {editavel && (
             <label className="controle">
               <span>entrada</span>
@@ -222,8 +231,11 @@ export function Aprender(): JSX.Element {
         )}
 
         <CBLeaguePlayer
-          key={ativo}
+          key={`${ativo}-${linguagem}`}
           trace={trace}
+          {...(fonte.tipo === 'catalogo'
+            ? { fonte: fonte.algoritmo.fontes?.[linguagem] ?? fonte.algoritmo.fonte }
+            : {})}
           tema="dark"
           nivelDeNarracao={nivel}
           titulo={fonte.tipo === 'arquivo' ? fonte.nome : fonte.algoritmo.titulo}

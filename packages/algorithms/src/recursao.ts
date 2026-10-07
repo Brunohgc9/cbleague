@@ -32,6 +32,100 @@ função backtrack(inicio, atual):
     atual.remove_ultimo()        // desfaz
 `.trim();
 
+const SUB_JS = `
+function subsets(nums) {
+  const resultado = [];
+  function backtrack(inicio, atual) {
+    resultado.push([...atual]);
+    for (let i = inicio; i < nums.length; i++) {
+      atual.push(nums[i]);
+      backtrack(i + 1, atual);
+      atual.pop();
+    }
+  }
+  return resultado;
+}
+`.trim();
+
+const SUB_CS = `
+List<int[]> Subsets(List<int> nums) {
+  var resultado = new List<int[]>();
+  Backtrack(nums, 0, new List<int>(), resultado);
+  return resultado;
+}
+
+void Backtrack(List<int> nums, int inicio, List<int> atual, List<int[]> resultado) {
+  resultado.Add(atual.ToArray());
+  for (int i = inicio; i < nums.Count; i++) {
+    atual.Add(nums[i]);
+    Backtrack(nums, i + 1, atual, resultado);
+    atual.RemoveAt(atual.Count - 1);
+  }
+}
+`.trim();
+
+const SUB_C = `
+void subsets(int* nums, int n) {
+  int resultado[1<<n][n], sizes[1<<n];
+  void backtrack(int inicio, int* atual, int sz) {
+    memcpy(resultado[sizes[0]++], atual, sz * sizeof(int));
+    for (int i = inicio; i < n; i++) {
+      atual[sz] = nums[i];
+      backtrack(i + 1, atual, sz + 1);
+    }
+  }
+  int atual[16];
+  backtrack(0, atual, 0);
+}
+`.trim();
+
+const SUB_CPP = `
+vector<vector<int>> subsets(vector<int> nums) {
+  vector<vector<int>> resultado;
+  backtrack(nums, 0, {}, resultado);
+  return resultado;
+}
+
+void backtrack(vector<int> nums, int inicio, vector<int> atual, vector<vector<int>>& resultado) {
+  resultado.push_back(atual);
+  for (int i = inicio; i < nums.size(); i++) {
+    atual.push_back(nums[i]);
+    backtrack(nums, i + 1, atual, resultado);
+    atual.pop_back();
+  }
+}
+`.trim();
+
+const SUB_JAVA = `
+List<List<Integer>> subsets(List<Integer> nums) {
+  List<List<Integer>> resultado = new ArrayList<>();
+  backtrack(nums, 0, new ArrayList<>(), resultado);
+  return resultado;
+}
+
+void backtrack(List<Integer> nums, int inicio, List<Integer> atual, List<List<Integer>> resultado) {
+  resultado.add(new ArrayList<>(atual));
+  for (int i = inicio; i < nums.size(); i++) {
+    atual.add(nums.get(i));
+    backtrack(nums, i + 1, atual, resultado);
+    atual.remove(atual.size() - 1);
+  }
+}
+`.trim();
+
+const SUB_PY = `
+def subsets(nums):
+  result = []
+  def backtrack(inicio, atual):
+    result.append(list(atual))
+    for i in range(inicio, len(nums)):
+      atual.append(nums[i])
+      backtrack(i + 1, atual)
+      atual.pop()
+  backtrack(0, [])
+  return result
+`.trim();
+
 export const subsets: Algoritmo<number[]> = {
   id: 'lc78-subsets',
   titulo: '78. Subsets — backtracking',
@@ -39,6 +133,7 @@ export const subsets: Algoritmo<number[]> = {
   complexidade: 'O(n · 2ⁿ)',
   estruturas: ['array', 'recursão', 'pilha de chamadas'],
   fonte: FONTE_SUBSETS,
+  fontes: { javascript: SUB_JS, csharp: SUB_CS, c: SUB_C, cpp: SUB_CPP, java: SUB_JAVA, python: SUB_PY },
   entradaPadrao: [1, 2, 3],
 
   executar(entrada = [1, 2, 3]) {
@@ -159,6 +254,71 @@ função fib(n):
   return resultado
 `.trim();
 
+const FIB_JS = `
+const memo = new Map();
+function fib(n) {
+  if (n <= 1) return n;
+  if (memo.has(n)) return memo.get(n);
+  const result = fib(n - 1) + fib(n - 2);
+  memo.set(n, result);
+  return result;
+}
+`.trim();
+
+const FIB_CS = `
+static Dictionary<int,int> memo = new();
+int Fib(int n) {
+  if (n <= 1) return n;
+  if (memo.ContainsKey(n)) return memo[n];
+  int result = Fib(n - 1) + Fib(n - 2);
+  memo[n] = result;
+  return result;
+}
+`.trim();
+
+const FIB_C = `
+int* memo;
+int fib(int n) {
+  if (n <= 1) return n;
+  if (memo[n] != 0) return memo[n];
+  int result = fib(n - 1) + fib(n - 2);
+  memo[n] = result;
+  return result;
+}
+`.trim();
+
+const FIB_CPP = `
+unordered_map<int,int> memo;
+int fib(int n) {
+  if (n <= 1) return n;
+  if (memo.count(n)) return memo[n];
+  int result = fib(n - 1) + fib(n - 2);
+  memo[n] = result;
+  return result;
+}
+`.trim();
+
+const FIB_JAVA = `
+Map<Integer,Integer> memo = new HashMap<>();
+int fib(int n) {
+  if (n <= 1) return n;
+  if (memo.containsKey(n)) return memo.get(n);
+  int result = fib(n - 1) + fib(n - 2);
+  memo.put(n, result);
+  return result;
+}
+`.trim();
+
+const FIB_PY = `
+memo = {}
+def fib(n):
+  if n <= 1: return n
+  if n in memo: return memo[n]
+  result = fib(n - 1) + fib(n - 2)
+  memo[n] = result
+  return result
+`.trim();
+
 export const fibMemo: Algoritmo<number> = {
   id: 'fib-memo',
   titulo: 'Fibonacci com memo — subproblemas que se repetem',
@@ -166,6 +326,7 @@ export const fibMemo: Algoritmo<number> = {
   complexidade: 'O(n) com memo · O(2ⁿ) sem',
   estruturas: ['recursão', 'hash map', 'pilha de chamadas'],
   fonte: FONTE_FIB,
+  fontes: { javascript: FIB_JS, csharp: FIB_CS, c: FIB_C, cpp: FIB_CPP, java: FIB_JAVA, python: FIB_PY },
   entradaPadrao: 6,
 
   executar(entrada = 6) {

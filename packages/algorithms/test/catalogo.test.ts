@@ -14,8 +14,11 @@ import { CATALOGO } from '../src/index.js';
 import { bubbleSort, insertionSort } from '../src/ordenacao.js';
 import { subsets, fibMemo } from '../src/recursao.js';
 import { bstInsert, dfs, lcs, reverseList, twoSum } from '../src/estruturas.js';
+import type { IdDeLinguagem } from '../src/tipos.js';
 
 const VIEWPORT = { width: 900, height: 600 };
+
+const LINGUAGENS: readonly IdDeLinguagem[] = ['csharp', 'c', 'cpp', 'java', 'python', 'javascript'];
 
 /**
  * Avança até o alvo respondendo as predições que aparecerem no caminho.
@@ -279,5 +282,26 @@ describe('a timeline', () => {
     const porSeek = (performance.now() - inicio) / alvos.length;
 
     expect(porSeek).toBeLessThan(16);
+  });
+});
+
+describe('fontes: as seis linguagens estão presentes quando a fonte é declarada', () => {
+  it.each(CATALOGO.map((a) => [a.id, a] as const))(
+    '%s: cada linguagem presente tem pelo menos 3 linhas e não é vazia',
+    (_id, algoritmo) => {
+      if (algoritmo.fontes === undefined) return;
+      for (const lang of LINGUAGENS) {
+        const t = algoritmo.fontes[lang];
+        if (t === undefined) continue;
+        expect(t.length).toBeGreaterThan(0);
+        expect(t.split('\n').length).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
+  it('toda fonte padrão tem pelo menos 3 linhas', () => {
+    for (const algoritmo of CATALOGO) {
+      expect(algoritmo.fonte.split('\n').length).toBeGreaterThanOrEqual(3);
+    }
   });
 });

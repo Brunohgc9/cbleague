@@ -23,6 +23,66 @@ função inserir(raiz, valor):
   return raiz
 `.trim();
 
+const BST_JS = `
+function insert(root, value) {
+  if (root === null) return new Node(value);
+  if (value < root.value)
+    root.left = insert(root.left, value);
+  else
+    root.right = insert(root.right, value);
+  return root; }
+`.trim();
+
+const BST_CS = `
+Node Insert(Node root, int value) {
+  if (root == null) return new Node(value);
+  if (value < root.value)
+    root.left = Insert(root.left, value);
+  else
+    root.right = Insert(root.right, value);
+  return root; }
+`.trim();
+
+const BST_C = `
+Node* Insert(Node* root, int value) {
+  if (root == NULL) return newNode(value);
+  if (value < root->value)
+    root->left = Insert(root->left, value);
+  else
+    root->right = Insert(root->right, value);
+  return root; }
+`.trim();
+
+const BST_CPP = `
+Node* Insert(Node* root, int value) {
+  if (root == nullptr) return new Node(value);
+  if (value < root->value)
+    root->left = Insert(root->left, value);
+  else
+    root->right = Insert(root->right, value);
+  return root; }
+`.trim();
+
+const BST_JAVA = `
+Node Insert(Node root, int value) {
+  if (root == null) return new Node(value);
+  if (value < root.value)
+    root.left = Insert(root.left, value);
+  else
+    root.right = Insert(root.right, value);
+  return root; }
+`.trim();
+
+const BST_PY = `
+def insert(root, value):
+  if root is None: return Node(value)
+  if value < root.value:
+    root.left = insert(root.left, value)
+  else:
+    root.right = insert(root.right, value)
+  return root
+`.trim();
+
 export const bstInsert: Algoritmo<number[]> = {
   id: 'bst-insert',
   titulo: 'Inserção em árvore binária de busca',
@@ -30,6 +90,7 @@ export const bstInsert: Algoritmo<number[]> = {
   complexidade: 'O(h) por inserção',
   estruturas: ['árvore', 'recursão'],
   fonte: FONTE_BST,
+  fontes: { javascript: BST_JS, csharp: BST_CS, c: BST_C, cpp: BST_CPP, java: BST_JAVA, python: BST_PY },
   entradaPadrao: [50, 30, 70, 20, 40, 60, 80, 35],
 
   executar(entrada = [50, 30, 70, 20, 40, 60, 80, 35]) {
@@ -147,6 +208,48 @@ const GRAFO_PADRAO: EntradaDeGrafo = {
   inicio: 'A',
 };
 
+const DFS_JS = `
+function dfs(v) {
+  visitados.add(v);
+  for (const w of grafo[v]) if (!visitados.has(w)) dfs(w);
+}
+`.trim();
+
+const DFS_CS = `
+void dfs(int v) {
+  visitados.add(v);
+  for (int w : grafo[v]) if (!visitados.count(w)) dfs(w);
+}
+`.trim();
+
+const DFS_C = `
+void dfs(int v) {
+  visitados.add(v);
+  for (int i = 0; i < n; i++) if (!visitados.has(grafo[v][i])) dfs(grafo[v][i]);
+}
+`.trim();
+
+const DFS_CPP = `
+void dfs(int v) {
+  visitados.insert(v);
+  for (int w : grafo[v]) if (!visitados.count(w)) dfs(w);
+}
+`.trim();
+
+const DFS_JAVA = `
+void dfs(int v) {
+  visitados.add(v);
+  for (int w : grafo[v]) if (!visitados.contains(w)) dfs(w);
+}
+`.trim();
+
+const DFS_PY = `
+def dfs(v):
+  visitados.add(v)
+  for w in grafo.get(v, []):
+    if w not in visitados: dfs(w)
+`.trim();
+
 export const dfs: Algoritmo = {
   id: 'dfs',
   titulo: 'DFS — busca em profundidade',
@@ -154,6 +257,7 @@ export const dfs: Algoritmo = {
   complexidade: 'O(V + E)',
   estruturas: ['grafo', 'recursão', 'pilha de chamadas'],
   fonte: FONTE_DFS,
+  fontes: { javascript: DFS_JS, csharp: DFS_CS, c: DFS_C, cpp: DFS_CPP, java: DFS_JAVA, python: DFS_PY },
   entradaPadrao: GRAFO_PADRAO as unknown as Record<string, never>,
 
   executar(entrada) {
@@ -241,6 +345,77 @@ função reverte(cabeca):
   return anterior
 `.trim();
 
+const REV_JS = `
+function reverse(head) {
+  let prev = null, cur = head;
+  while (cur != null) {
+    let next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev; }
+`.trim();
+
+const REV_CS = `
+Node Reverse(Node head) {
+  Node prev = null, cur = head;
+  while (cur != null) {
+    Node next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev; }
+`.trim();
+
+const REV_C = `
+Node* reverse(Node* head) {
+  Node* prev = NULL, *cur = head;
+  while (cur != NULL) {
+    Node* next = cur->next;
+    cur->next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev; }
+`.trim();
+
+const REV_CPP = `
+Node* reverse(Node* head) {
+  Node* prev = nullptr, *cur = head;
+  while (cur != nullptr) {
+    Node* next = cur->next;
+    cur->next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev; }
+`.trim();
+
+const REV_JAVA = `
+Node reverse(Node head) {
+  Node prev = null, cur = head;
+  while (cur != null) {
+    Node next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev; }
+`.trim();
+
+const REV_PY = `
+def reverse(head):
+  prev, cur = None, head
+  while cur is not None:
+    nxt = cur.next
+    cur.next = prev
+    prev = cur
+    cur = nxt
+  return prev
+`.trim();
+
 export const reverseList: Algoritmo<number[]> = {
   id: 'lc206-reverse-list',
   titulo: '206. Reverse Linked List',
@@ -248,6 +423,7 @@ export const reverseList: Algoritmo<number[]> = {
   complexidade: 'O(n)',
   estruturas: ['lista ligada'],
   fonte: FONTE_REVERSE,
+  fontes: { javascript: REV_JS, csharp: REV_CS, c: REV_C, cpp: REV_CPP, java: REV_JAVA, python: REV_PY },
   entradaPadrao: [1, 2, 3, 4, 5],
 
   executar(entrada = [1, 2, 3, 4, 5]) {
@@ -340,6 +516,70 @@ função twoSum(nums, alvo):
     visto[nums[i]] = i
 `.trim();
 
+const TWS_JS = `
+function twoSum(nums, alvo) {
+  const visto = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const falta = alvo - nums[i];
+    if (visto.has(falta)) return [visto.get(falta), i];
+    visto.set(nums[i], i);
+  }
+}
+`.trim();
+
+const TWS_CS = `
+int[] TwoSum(int[] nums, int alvo) {
+  var visto = new Dictionary<int,int>();
+  for (int i = 0; i < nums.Length; i++) {
+    int falta = alvo - nums[i];
+    if (visto.ContainsKey(falta)) return new[] { visto[falta], i };
+    visto[nums[i]] = i;
+  }
+}
+`.trim();
+
+const TWS_C = `
+int* twoSum(int nums[], int n, int alvo, int* tamanho) {
+  int visto[1000] = {0};
+  for (int i = 0; i < n; i++) {
+    int falta = alvo - nums[i];
+    if (visto[falta] != 0) { *tamanho = 2; return (int[]){visto[falta]-1, i}; }
+    visto[nums[i]] = i + 1;
+  }
+}
+`.trim();
+
+const TWS_CPP = `
+vector<int> twoSum(vector<int>& nums, int alvo) {
+  unordered_map<int,int> visto;
+  for (int i = 0; i < nums.size(); i++) {
+    int falta = alvo - nums[i];
+    if (visto.count(falta)) return {visto[falta], i};
+    visto[nums[i]] = i;
+  }
+}
+`.trim();
+
+const TWS_JAVA = `
+int[] twoSum(int[] nums, int alvo) {
+  Map<Integer,Integer> visto = new HashMap<>();
+  for (int i = 0; i < nums.length; i++) {
+    int falta = alvo - nums[i];
+    if (visto.containsKey(falta)) return new int[]{visto.get(falta), i};
+    visto.put(nums[i], i);
+  }
+}
+`.trim();
+
+const TWS_PY = `
+def two_sum(nums, alvo):
+  visto = {}
+  for i in range(len(nums)):
+    falta = alvo - nums[i]
+    if falta in visto: return [visto[falta], i]
+    visto[nums[i]] = i
+`.trim();
+
 export const twoSum: Algoritmo<number[]> = {
   id: 'lc1-two-sum',
   titulo: '1. Two Sum — com hash map',
@@ -347,6 +587,7 @@ export const twoSum: Algoritmo<number[]> = {
   complexidade: 'O(n)',
   estruturas: ['array', 'hash map'],
   fonte: FONTE_TWOSUM,
+  fontes: { javascript: TWS_JS, csharp: TWS_CS, c: TWS_C, cpp: TWS_CPP, java: TWS_JAVA, python: TWS_PY },
   entradaPadrao: [2, 7, 11, 15, 3, 6],
 
   executar(entrada = [2, 7, 11, 15, 3, 6]) {
@@ -421,6 +662,99 @@ função lcs(a, b):
   return dp[|a|][|b|]
 `.trim();
 
+const LCS_JS = `
+function lcs(a, b) {
+  const dp = Array.from({length: a.length + 1}, () => Array(b.length + 1).fill(0));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      if (a[i - 1] === b[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+  return dp[a.length][b.length];
+}
+`.trim();
+
+const LCS_CS = `
+int[,] LCS(string[] a, string[] b) {
+  int[,] dp = new int[a.Length + 1, b.Length + 1];
+  for (int i = 1; i <= a.Length; i++) {
+    for (int j = 1; j <= b.Length; j++) {
+      if (a[i - 1] == b[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.Max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+  return dp;
+}
+`.trim();
+
+const LCS_C = `
+int** LCS(char** a, int n, char** b, int m) {
+  int** dp = (int**)malloc((n + 1) * sizeof(int*));
+  for (int i = 0; i <= n; i++) dp[i] = (int*)calloc(m + 1, sizeof(int));
+  for (int i = 1; i <= n; i++) {
+    for (int j = 1; j <= m; j++) {
+      if (a[i - 1][0] == b[j - 1][0]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = (dp[i - 1][j] > dp[i][j - 1]) ? dp[i - 1][j] : dp[i][j - 1];
+      }
+    }
+  }
+  return dp;
+}
+`.trim();
+
+const LCS_CPP = `
+vector<vector<int>> LCS(const vector<string>& a, const vector<string>& b) {
+  vector<vector<int>> dp(a.size() + 1, vector<int>(b.size() + 1, 0));
+  for (size_t i = 1; i <= a.size(); i++) {
+    for (size_t j = 1; j <= b.size(); j++) {
+      if (a[i - 1] == b[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+  return dp;
+}
+`.trim();
+
+const LCS_JAVA = `
+int[][] LCS(String[] a, String[] b) {
+  int[][] dp = new int[a.length + 1][b.length + 1];
+  for (int i = 1; i <= a.length; i++) {
+    for (int j = 1; j <= b.length; j++) {
+      if (a[i - 1].equals(b[j - 1])) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+  return dp;
+}
+`.trim();
+
+const LCS_PY = `
+def lcs(a, b):
+  dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+  for i in range(1, len(a) + 1):
+    for j in range(1, len(b) + 1):
+      if a[i - 1] == b[j - 1]:
+        dp[i][j] = dp[i - 1][j - 1] + 1
+      else:
+        dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+  return dp[-1][-1]
+`.trim();
+
 export const lcs: Algoritmo<string[]> = {
   id: 'lcs',
   titulo: 'Maior subsequência comum — a grade que se preenche',
@@ -428,6 +762,7 @@ export const lcs: Algoritmo<string[]> = {
   complexidade: 'O(n·m)',
   estruturas: ['matriz'],
   fonte: FONTE_LCS,
+  fontes: { javascript: LCS_JS, csharp: LCS_CS, c: LCS_C, cpp: LCS_CPP, java: LCS_JAVA, python: LCS_PY },
   entradaPadrao: ['ABCBDAB', 'BDCABA'],
 
   executar(entrada = ['ABCBDAB', 'BDCABA']) {
