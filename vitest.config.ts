@@ -14,6 +14,13 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['packages/*/test/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
+    include: [
+      'packages/*/test/**/*.test.ts',
+      'packages/*/src/**/*.test.ts',
+      // `apps/*` entrou por causa do cliente do juiz: ele mora perto da tela
+      // que vai usá-lo, não numa biblioteca, e um teste que não roda no `npm
+      // test` da raiz é um teste que ninguém vê quebrar.
+      'apps/*/src/**/*.test.ts',
+    ],
   },
 });

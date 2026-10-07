@@ -1,0 +1,86 @@
+# O juiz multilinguagem: a API que o browser conversa, e o motor que executa.
+#
+# Subir:      docker compose -f infra/docker-compose.yml up -d
+# Provisionar (só na primeira vez, com internet):
+#             bash infra/provisionar-piston.sh
+#
+# A separação de redes abaixo é a coisa mais importante deste arquivo.
+
+services:
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    # `borda` para o browser chegar; `juiz` para alcançar o Piston. Ela é a
+    # única ponte entre as duas, e é por isso que ela não executa nada.
+    networks: [borda, juiz]
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Sublinhado duplo é como o ASP.NET Core lê seção aninhada de variável de
+      # ambiente: `Juiz__UrlDoPiston` é `Juiz:UrlDoPiston`.
+      Juiz__UrlDoPiston: http://piston:2000
+      Juiz__TempoDeParedeMs: "3000"
+      Juiz__TempoDeCompilacaoMs: "10000"
+      Juiz__MemoriaMaximaKb: "262144"
+      Juiz__SaidaMaximaBytes: "65536"
+      Juiz__CodigoMaximoBytes: "65536"
+      Juiz__OrcamentoDaSubmissaoMs: "30000"
+      OrigensPermitidas__0: http://localhost:5173
+    depends_on:
+      - piston
+    restart: unless-stopped
+
+  piston:
+    image: ghcr.io/engineer-man/piston:latest
+    # ------------------------------------------------------------------------
+    # Por que este contêiner não tem rede externa
+    #
+    # Ele executa código escrito por desconhecidos. Um programa que consegue
+    # abrir socket faz três coisas que acabam com o produto: exfiltra o que
+    # achar dentro do contêiner, usa nossa infraestrutura para atacar terceiros
+    # (e o IP que aparece no log da vítima é o nosso), e busca a resposta do
+    # desafio num servidor do próprio autor — o que transforma o rating inteiro
+    # em ficção.
+    #
+    # `internal: true` na rede `juiz` faz o Docker **não criar rota de saída**
+    # para ela. Não é firewall, não é regra que alguém desliga sem perceber
+    # editando iptables: o gateway não existe. Um `curl` de dentro do código do
+    # aluno falha na resolução, antes de qualquer pacote sair.
+    #
+    # O CLAUDE.md diz "o juiz é um host isolado, sem rede". Esta é a linha que
+    # cumpre essa frase, e é a única razão de o compose existir em vez de a API
+    # simplesmente chamar um Piston qualquer.
+    #
+    # O preço: instalar os pacotes das linguagens precisa de internet. Isso é
+    # feito uma vez, com a sobreposição `docker-compose.provisionamento.yml`,
+    # que anexa uma rede com saída e é removida logo depois. Estado normal do
+    # sistema é este arquivo, sem saída.
+    # ------------------------------------------------------------------------
+    networks: [juiz]
+    # O Piston usa `isolate`, que precisa criar cgroups e namespaces. Sem isto
+    # ele sobe e falha na primeira execução.
+    privileged: true
+    volumes:
+      # Os pacotes de linguagem são gigabytes e sobrevivem ao contêiner —
+      # reprovisionar a cada `docker compose up` seria inviável.
+      - pacotes-do-piston:/piston/packages
+    tmpfs:
+      # Os diretórios de trabalho das execuções moram em memória: some tudo
+      # quando o contêiner reinicia, e nada do código de um aluno encosta no
+      # disco do host.
+      - /piston/jobs:exec,size=512m
+    restart: unless-stopped
+
+networks:
+  borda:
+    driver: bridge
+
+  juiz:
+    driver: bridge
+    # A linha inteira do parágrafo acima. Sem gateway, sem NAT, sem saída.
+    internal: true
+
+volumes:
+  pacotes-do-piston:

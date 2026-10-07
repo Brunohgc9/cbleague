@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CBLeague.Api/CBLeague.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CBLeague.Api.Testes/CBLeague.Api.Testes.csproj" />
+  </Folder>
+</Solution>

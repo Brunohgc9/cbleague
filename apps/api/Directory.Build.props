@@ -1,0 +1,21 @@
+<Project>
+
+  <!--
+    Vale para a API e para os testes.
+
+    `TreatWarningsAsErrors` está ligado porque o juiz é o único lugar do produto
+    onde um aviso ignorado vira nota errada para um aluno: um `null` não tratado
+    na resposta do motor não quebra a tela, ele devolve "resposta-errada" para
+    quem acertou.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>
