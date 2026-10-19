@@ -51,6 +51,22 @@ export interface DesafioDeCodigo {
   /** Solução de referência. Alimenta o piloto automático e valida os casos. */
   readonly solucao: string;
   readonly dica: string;
+  /**
+   * O que a inferência lê da **solução de referência** rodando no primeiro caso
+   * visível. É o que o adversário bot aparece construindo numa partida.
+   *
+   * Não é escrito à mão: é **medido**, e `test/estruturas-de-referencia.test.ts`
+   * roda a inferência de verdade e falha se o declarado divergir. Um rótulo
+   * inventado seria a tela afirmando algo sobre uma execução que nunca
+   * aconteceu — exatamente o que o produto existe para não fazer.
+   *
+   * Por isso alguns surpreendem: `duas-somas` lê **sequência**, não mapa. O
+   * `Map` existe no código, mas com a entrada daquele caso ele nunca passa de
+   * duas chaves antes do retorno — e a inferência relata a execução, não a
+   * intenção. É informação verdadeira, e é a mais útil: naquele tamanho de
+   * entrada, o mapa realmente não é o que está acontecendo.
+   */
+  readonly estruturaDaSolucao: { readonly classe: string; readonly confianca: number };
 }
 
 export const DESAFIOS: readonly DesafioDeCodigo[] = [
@@ -87,6 +103,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return [];
 }`,
     dica: 'Guarde o que já passou num Map: o complemento vira consulta O(1).',
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
     id: 'balanceado',
@@ -120,6 +137,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return pilha.length === 0;
 }`,
     dica: 'O último que abriu é o primeiro que fecha — isso é uma pilha.',
+    estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
   {
     id: 'melhor-lucro',
@@ -155,6 +173,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return lucro;
 }`,
     dica: 'Guarde o menor preço até aqui: cada dia responde "e se eu vendesse hoje?".',
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
     id: 'maior-substring',
@@ -190,6 +209,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return maior;
 }`,
     dica: 'A esquerda da janela pula para depois da ocorrência anterior — nunca volta.',
+    estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
   {
     id: 'anagramas',
@@ -241,6 +261,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return [...grupos.values()];
 }`,
     dica: 'Anagramas têm as mesmas letras: a palavra ordenada é a chave do grupo.',
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
     id: 'moedas',
@@ -278,6 +299,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return dp[alvo] === Infinity ? -1 : dp[alvo];
 }`,
     dica: 'Guloso falha: com {1,3,4} e alvo 6, pegar 4 primeiro dá 3 moedas em vez de 2.',
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
     id: 'ilhas',
@@ -357,6 +379,7 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
   return ilhas;
 }`,
     dica: 'Ao achar terra nova, afunde a ilha inteira: o contador sobe uma vez por componente.',
+    estruturaDaSolucao: { classe: 'matriz', confianca: 0.95 },
   },
 ];
 

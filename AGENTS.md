@@ -33,7 +33,7 @@ montando ao lado da sua**, sem nunca ver o código dele.
 
 ## 2. Estado atual — o que funciona, com evidência
 
-**43 commits, 499 testes verdes, typecheck limpo.** Publicado em
+**44 commits, 565 testes verdes, typecheck limpo.** Publicado em
 `github.com/Brunohgc9/trilho`.
 
 | Área | O que funciona | Verificado como |
@@ -224,7 +224,7 @@ toda recompensa cosmética tem que ser **legível como prova** do que a pessoa f
 | **1** | Aprender sobe de nível | **em curso** | ✅ predição a cada 4 passos · ✅ andaime que decai · ✅ célula em pixel art · ⬜ **código real nas 6 linguagens** (hoje é pseudocódigo em português) · ⬜ catálogo em rota por lição · ⬜ nível "mudar" para árvore e grafo · ⬜ Módulo 0 |
 | **3** | Inferir o **algoritmo** | pendente | BFS, DFS, busca binária, dois ponteiros, janela, DP, backtracking, guloso — pela assinatura da execução, não pelo código. Mais **ADR-014**: Gemini como segunda camada, no backend, lendo `GEMINI_API_KEY` do ambiente, rotulado como opinião, o determinístico vence quando os dois falam |
 | **2** | Biblioteca 8 → 40 | pendente | 3 por estrutura, 6 recursivos, 4 com memo vs. ingênuo; esqueleto nas 6 linguagens |
-| **4** | Competição só de código | **em curso** | ✅ 19 quizzes e a "decisão rápida" **cortados** · ✅ placar por caso de teste, monotônico · ✅ bot com progresso parcial · ✅ Trick Towers como pele do mesmo motor · ✅ **caça ao bug**: achar a linha, o caso, a causa e **consertar** · ⬜ **estrutura do adversário ao lado da sua** (fatia D) · ⬜ eventos aleatórios religados ao motor novo · ver `docs/specs/SPEC-002` §7 |
+| **4** | Competição só de código | **em curso** | ✅ 19 quizzes e a "decisão rápida" **cortados** · ✅ placar por caso de teste, monotônico · ✅ bot com progresso parcial · ✅ Trick Towers como pele do mesmo motor · ✅ **caça ao bug**: achar a linha, o caso, a causa e **consertar** · ✅ **estrutura do adversário ao lado da sua**, inferida da execução · ✅ rastro da execução correta no fim da caça · ⬜ eventos aleatórios religados ao motor novo · ver `docs/specs/SPEC-002` §7 |
 | **5** | Identidade e progressão | pendente | avatar em peças **conquistadas** por feito nomeado; títulos escassos; NFT projetado como registro assinável, implementado depois |
 | **6** | Polimento de jogo | pendente | o momento da descoberta ("isto é um DAG") vira um momento; antes/depois com memo; juice honesto |
 | — | Juiz multilinguagem | worktree | `apps/api` (.NET 9) + Piston em Docker; ver §9 |

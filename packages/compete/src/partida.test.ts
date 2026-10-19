@@ -41,6 +41,7 @@ interface Opcoes {
   readonly semente?: number;
   readonly torre?: number;
   readonly cronogramas?: readonly (readonly number[])[];
+  readonly estruturas?: readonly ({ classe: string; confianca: number } | null)[];
 }
 
 const partidaCom = (opcoes: Opcoes = {}) => {
@@ -53,6 +54,7 @@ const partidaCom = (opcoes: Opcoes = {}) => {
     duracaoMaxima: opcoes.duracao ?? 480,
     ...(opcoes.torre !== undefined ? { alturaDaTorre: opcoes.torre } : {}),
     ...(opcoes.cronogramas ? { cronogramas: opcoes.cronogramas } : {}),
+    ...(opcoes.estruturas ? { estruturas: opcoes.estruturas } : {}),
   });
 };
 
@@ -472,5 +474,111 @@ describe('o contrato de entrada', () => {
     expect(chaves).not.toContain('codigo');
     expect(chaves).not.toContain('casos');
     expect(chaves).not.toContain('solucao');
+  });
+});
+
+describe('a estrutura do adversário', () => {
+  const ARVORE = { classe: 'arvore-binaria', confianca: 0.82 };
+
+  it('não aparece antes de ele pontuar — sem evidência, nada se afirma', () => {
+    const partida = partidaCom({ duracao: 60, cronogramas: [[20]], estruturas: [ARVORE] });
+    partida.avancar(10);
+
+    expect(partida.placar[1]?.estrutura).toBeNull();
+  });
+
+  it('aparece na primeira pontuação dele', () => {
+    const partida = partidaCom({ duracao: 60, cronogramas: [[5]], estruturas: [ARVORE] });
+    partida.avancar(10);
+
+    expect(partida.placar[1]?.estrutura).toEqual(ARVORE);
+  });
+
+  it('adversário sem inferência fica nulo, e a tela some com o rótulo', () => {
+    // A linguagem pode não ter emissor, ou a execução pode não ter construído
+    // nada. `null` é um estado legítimo, não uma falha.
+    const partida = partidaCom({ duracao: 60, cronogramas: [[5]], estruturas: [null] });
+    partida.avancar(10);
+
+    expect(partida.placar[1]?.estrutura).toBeNull();
+  });
+
+  it('cada adversário tem a sua', () => {
+    const mapa = { classe: 'mapa', confianca: 0.7 };
+    const partida = partidaCom({
+      duracao: 60,
+      ratings: [1200, 1200],
+      cronogramas: [[5], [5]],
+      estruturas: [ARVORE, mapa],
+    });
+    partida.avancar(10);
+
+    expect(partida.placar[1]?.estrutura).toEqual(ARVORE);
+    expect(partida.placar[2]?.estrutura).toEqual(mapa);
+  });
+
+  it('o rótulo não carrega o código do adversário', () => {
+    // É a regra do `CLAUDE.md`. "árvore binária, 0,82" não reconstrói solução
+    // nenhuma — é essa a diferença entre espiar e saber o que o outro constrói.
+    const partida = partidaCom({ duracao: 60, cronogramas: [[5]], estruturas: [ARVORE] });
+    partida.avancar(10);
+
+    expect(Object.keys(partida.placar[1]?.estrutura ?? {})).toEqual(['classe', 'confianca']);
+  });
+
+  it('a sua entra pela submissão, não pela configuração', () => {
+    const partida = soEu();
+    partida.submeter(3, { classe: 'mapa', confianca: 0.9 });
+
+    expect(partida.voce.estrutura).toEqual({ classe: 'mapa', confianca: 0.9 });
+  });
+});
+
+describe('a leitura da sua estrutura chega fora da submissão', () => {
+  it('a inferência avisa, e o cartão passa a ter rótulo sem jogada nenhuma', () => {
+    // A inferência roda com atraso. Quem submete rápido submete antes dela, e
+    // sem este caminho o cartão de quem joga ficava em branco para sempre.
+    const partida = soEu();
+    partida.lerEstrutura({ classe: 'mapa', confianca: 0.9 });
+
+    expect(partida.voce.estrutura).toEqual({ classe: 'mapa', confianca: 0.9 });
+  });
+
+  it('não conta tentativa nem move o placar — é leitura, não jogada', () => {
+    const partida = soEu();
+    partida.lerEstrutura({ classe: 'mapa', confianca: 0.9 });
+
+    expect(partida.voce.tentativas).toBe(0);
+    expect(partida.voce.casosPassados).toBe(0);
+    expect(partida.registro.filter((e) => e.tipo === 'submissao')).toHaveLength(0);
+  });
+
+  it('uma leitura nova substitui a anterior', () => {
+    const partida = soEu();
+    partida.lerEstrutura({ classe: 'sequencia', confianca: 0.6 });
+    partida.lerEstrutura({ classe: 'mapa', confianca: 0.95 });
+
+    expect(partida.voce.estrutura).toEqual({ classe: 'mapa', confianca: 0.95 });
+  });
+
+  it('vale depois do fim — é justamente quando chega', () => {
+    // Quem resolve de uma vez encerra a partida no mesmo instante em que
+    // submete, e a inferência termina alguns centésimos depois. Com trava de
+    // fim, o cartão de quem ganhou era o único sem rótulo.
+    const partida = soEu();
+    partida.submeter(7);
+    partida.lerEstrutura({ classe: 'mapa', confianca: 0.9 });
+
+    expect(partida.voce.estrutura).toEqual({ classe: 'mapa', confianca: 0.9 });
+  });
+
+  it('e mesmo assim não mexe no que já foi fechado', () => {
+    const partida = soEu();
+    partida.submeter(7);
+    const antes = partida.voce.casosPassados;
+    partida.lerEstrutura({ classe: 'mapa', confianca: 0.9 });
+
+    expect(partida.voce.casosPassados).toBe(antes);
+    expect(partida.resultado).toMatchObject({ tipo: 'resolvido' });
   });
 });

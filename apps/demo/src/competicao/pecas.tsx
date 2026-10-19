@@ -7,6 +7,8 @@
  */
 import type { JSX } from 'react';
 import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo, medalha } from '@cbleague/pixel';
+
+import { EstruturaDoCompetidor } from './EstruturaDoCompetidor.js';
 import {
   conquistasDe,
   rankDoRating,
@@ -233,6 +235,15 @@ export function CartaoDeCompetidor({
             ? 'nevoeiro'
             : `${competidor.tentativas} ${competidor.tentativas === 1 ? 'submissão' : 'submissões'}`}
         </span>
+
+        {/* O que ele está construindo. É a informação que transforma a derrota
+            em aula — e some sozinha quando não há evidência. */}
+        {!oculto && (
+          <EstruturaDoCompetidor
+            estrutura={competidor.estrutura}
+            seu={!competidor.perfil.ehBot}
+          />
+        )}
       </span>
     </div>
   );

@@ -771,3 +771,112 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
 .caca-vazia { gap: 6px; }
 .caca-vazia h3 { margin: 0; font-size: var(--tr-t-md); }
 .caca-vazia p { margin: 0; font-family: var(--tr-font-prose); color: var(--tr-graphite-light); }
+
+/* ── a estrutura do competidor ────────────────────────────────────────────── */
+
+/* O rótulo do que a pessoa está construindo. Fica no cartão, ao lado do placar,
+ * porque a comparação é o ponto: ver que o adversário monta um mapa enquanto
+ * você percorre dois laços é o que transforma a derrota em aula.
+ *
+ * Sem evidência este elemento **não existe** — não vira traço, não reserva
+ * espaço. Placeholder permanente ensina a ignorar aquele canto da tela. */
+.competidor-estrutura {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 6px;
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-mini);
+  white-space: nowrap;
+}
+
+/* Afirmado contra suposto: a borda muda de cor, e o rótulo ganha o til. A
+ * inferência abaixo de 0,5 mostra, mas não afirma (ADR-010) — e a tela precisa
+ * dizer a diferença sem precisar de legenda. */
+.competidor-estrutura[data-afirma='sim'] {
+  border-color: var(--tr-read);
+  color: var(--tr-chalk);
+}
+
+.competidor-estrutura-nome { letter-spacing: 0.02em; }
+
+/* ── o rastro da caça ─────────────────────────────────────────────────────── */
+
+/* A execução que durante a partida não podia aparecer. Fica dentro do diálogo
+ * de fim, depois do placar: primeiro quem ganhou, depois por quê. */
+.rastro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  max-block-size: 40vh;
+  padding-block-start: var(--tr-s2);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+  overflow-y: auto;
+}
+
+.rastro-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--tr-t-md);
+}
+
+.rastro-nota { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-mini); }
+
+.rastro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+}
+
+.rastro-item-topo { display: flex; gap: var(--tr-s2); align-items: baseline; justify-content: space-between; }
+.rastro-item-titulo { font-weight: 600; }
+.rastro-item-linha { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-mini); }
+
+/* Duas linhas, não um diff do arquivo inteiro: o defeito é de uma linha, e
+ * mostrar trinta iguais para destacar uma é esconder a resposta na resposta. */
+.rastro-diff { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+
+.rastro-diff > div {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: var(--tr-s2);
+  align-items: baseline;
+  padding-inline-start: var(--tr-s2);
+  border-inline-start: 3px solid transparent;
+}
+
+.rastro-diff dt { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-mini); }
+.rastro-diff dd { margin: 0; min-inline-size: 0; overflow-x: auto; }
+.rastro-diff code { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); white-space: pre; }
+
+.rastro-diff > div[data-lado='quebrado'] { border-inline-start-color: var(--tr-swap); }
+.rastro-diff > div[data-lado='certo'] { border-inline-start-color: var(--tr-sorted); }
+
+.rastro-porque { margin: 0; font-family: var(--tr-font-prose); font-size: var(--tr-t-md); line-height: 1.45; }
+.rastro-estrutura { min-block-size: 120px; }
+
+/* Quando o conserto não é uma linha. O código correto inteiro, com o aviso de
+ * que não há par para comparar — é mais honesto que fingir um diff. */
+.rastro-reescrito { display: flex; flex-direction: column; gap: 4px; }
+.rastro-aviso { margin: 0; font-family: var(--tr-font-prose); font-size: var(--tr-t-xs); color: var(--tr-write); }
+
+.rastro-codigo {
+  margin: 0;
+  padding: var(--tr-s2);
+  border-inline-start: 3px solid var(--tr-sorted);
+  background: var(--tr-panel);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  line-height: 1.5;
+  overflow-x: auto;
+}

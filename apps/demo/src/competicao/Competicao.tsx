@@ -36,6 +36,7 @@ import {
 import { Avatar, Medalhas, RankBadge } from './pecas.js';
 import { TelaDePerfil } from './TelaDePerfil.js';
 import { PainelDeCaca } from './PainelDeCaca.js';
+import { RastroDaCaca } from './RastroDaCaca.js';
 import { PainelDeDesafio } from './PainelDeDesafio.js';
 import { TelaDePartida } from './TelaDePartida.js';
 
@@ -169,6 +170,11 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
           semente,
           competidores: [perfil, ...oponentes],
           totalDeCasos: desafio.casos.length,
+          // Todo bot resolve **este** problema, então a estrutura dele é a que
+          // a inferência lê da solução de referência — um valor medido e
+          // provado por arnês, não inventado. Ela só entra no estado quando
+          // ele pontua pela primeira vez; o motor cuida disso.
+          estruturas: oponentes.map(() => desafio.estruturaDaSolucao),
         }),
         desafio,
         modo,
@@ -213,10 +219,14 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
               desafio={partida.desafio}
               bloqueado={partida.motor.terminou}
               espera={partida.motor.espera}
-              onSubmeter={(aprovados) => {
-                const resposta = partida.motor.submeter(aprovados);
+              onSubmeter={(aprovados, estrutura) => {
+                const resposta = partida.motor.submeter(aprovados, estrutura ?? undefined);
                 redesenhar();
                 return resposta;
+              }}
+              onEstrutura={(estrutura) => {
+                partida.motor.lerEstrutura(estrutura);
+                redesenhar();
               }}
               onDesistir={() => {
                 partida.motor.desistir();
@@ -224,6 +234,9 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
               }}
             />
           ) : null
+        }
+        aposOFim={
+          partida.caca !== undefined ? <RastroDaCaca desafios={partida.caca.escada} /> : null
         }
         onFim={registrarResultado}
         onSair={() => setPartida(null)}

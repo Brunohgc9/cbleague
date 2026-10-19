@@ -48,6 +48,8 @@ export interface TelaDePartidaProps {
    * relógio é daqui.
    */
   readonly acao: (redesenhar: () => void) => ReactNode;
+  /** O que este modo mostra depois do placar. Na caça, a execução correta. */
+  readonly aposOFim?: ReactNode;
   readonly onSair: () => void;
   readonly onRevanche: () => void;
   /**
@@ -63,6 +65,7 @@ export interface TelaDePartidaProps {
 export function TelaDePartida({
   partida,
   acao,
+  aposOFim,
   onSair,
   onRevanche,
   onFim,
@@ -227,7 +230,7 @@ export function TelaDePartida({
       </div>
 
       {contas !== null && (
-        <FimDaPartida contas={contas} onRevanche={onRevanche} onSair={onSair} />
+        <FimDaPartida contas={contas} extra={aposOFim} onRevanche={onRevanche} onSair={onSair} />
       )}
     </div>
   );

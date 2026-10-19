@@ -10,6 +10,7 @@ export default defineConfig({
       '@cbleague/core': src('./packages/core/src/index.ts'),
       '@cbleague/algorithms': src('./packages/algorithms/src/index.ts'),
       '@cbleague/compete': src('./packages/compete/src/index.ts'),
+      '@cbleague/inferencia': src('./packages/inferencia/src/index.ts'),
     },
   },
   test: {

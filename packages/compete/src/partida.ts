@@ -126,9 +126,17 @@ export function alturaDeTorre(totalDeCasos: number): number {
   return Math.max(3, Math.ceil(totalDeCasos * 0.7));
 }
 
-/** O que a inferência leu da execução — só o rótulo, nunca o código. */
+/**
+ * O que a inferência leu da execução — só o rótulo, **nunca o código**.
+ *
+ * É este tipo que torna possível mostrar a estrutura do adversário sem violar a
+ * regra do `CLAUDE.md`: a tela recebe "árvore binária, 0,82 de confiança", e não
+ * tem como reconstruir a solução dele a partir disso. A diferença entre espiar
+ * e saber o que o outro está construindo é exatamente esta linha.
+ */
 export interface EstruturaLida {
   readonly classe: string;
+  /** 0 a 1. Abaixo de 0,5 a tela mostra, mas não afirma. */
   readonly confianca: number;
 }
 
@@ -204,6 +212,15 @@ export interface ConfiguracaoDaPartida {
    * quanto o gerador sorteou. Ausente, sai de `cronogramaDoBot`.
    */
   readonly cronogramas?: readonly (readonly number[])[];
+  /**
+   * O que a inferência leu da solução de cada adversário — uma por adversário.
+   *
+   * Entra no estado dele **só quando ele pontua pela primeira vez**, e não no
+   * começo da partida. É a regra da evidência: antes de rodar alguma coisa não
+   * há o que inferir, e anunciar a estrutura de quem não executou nada seria a
+   * tela afirmando o que ela não sabe.
+   */
+  readonly estruturas?: readonly (EstruturaLida | null | undefined)[];
 }
 
 /** O competidor por dentro: os mesmos campos, mutáveis, mais o relógio dele. */
@@ -269,6 +286,7 @@ export class Partida {
 
   private readonly competidores: readonly Interno[];
   private readonly cronogramas: readonly (readonly number[])[];
+  private readonly estruturas: readonly (EstruturaLida | null | undefined)[];
   private readonly eventos: EventoDaPartida[] = [];
   private segundo = 0;
   private fim: FimDePartida | null = null;
@@ -302,6 +320,8 @@ export class Partida {
           config.cronogramas?.[i] ??
           cronogramaDoBot(config.totalDeCasos, this.duracaoMaxima, perfil.rating.rating, sorte),
       );
+
+    this.estruturas = config.estruturas ?? [];
 
     this.eventos.push({ tipo: 'inicio', em: 0 });
   }
@@ -381,6 +401,32 @@ export class Partida {
   }
 
   /**
+   * A inferência terminou e leu isto do **seu** código.
+   *
+   * Separado de `submeter` por uma questão de tempo, não de gosto: a inferência
+   * roda no Worker com um atraso, e quem submete rápido — o piloto automático,
+   * ou alguém colando uma solução pronta — submete antes de ela terminar. Com a
+   * estrutura só entrando pela submissão, o cartão de quem joga ficava **em
+   * branco para sempre** enquanto o do adversário mostrava a dele. Foi o que
+   * aconteceu na primeira versão.
+   *
+   * Não mexe no placar e não conta tentativa: é leitura, não jogada.
+   *
+   * E **vale depois do fim**, ao contrário de todo o resto. É contraintuitivo
+   * até você ver acontecer: quem resolve o problema de uma vez encerra a
+   * partida no mesmo instante em que submete, e a inferência só termina alguns
+   * centésimos depois. Com a trava de fim, o cartão de quem **ganhou** era o
+   * único sem rótulo — e a tela de resultado, que é justamente onde se compara
+   * a sua estrutura com a do adversário, ficava pela metade.
+   *
+   * É seguro porque é display: placar, rating e classificação já estão
+   * fechados, e nenhum deles lê este campo.
+   */
+  lerEstrutura(estrutura: EstruturaLida): void {
+    this.eu.estrutura = estrutura;
+  }
+
+  /**
    * Castiga quem está jogando: ele só pode submeter daqui a `segundos`.
    *
    * Existe para a caça ao bug, onde o freio é a penalidade crescente por
@@ -407,7 +453,13 @@ export class Partida {
 
       const marcos = this.cronogramas[i - 1] as readonly number[];
       const alvo = marcos.filter((m) => m <= this.segundo).length;
-      if (alvo > bot.casosPassados) this.registrar(bot, alvo);
+      if (alvo <= bot.casosPassados) continue;
+
+      // A estrutura entra na **primeira** pontuação dele, não antes: até rodar
+      // alguma coisa não há evidência, e anunciar a estrutura de quem não
+      // executou nada seria a tela afirmando o que não sabe.
+      if (bot.estrutura === null) bot.estrutura = this.estruturas[i - 1] ?? null;
+      this.registrar(bot, alvo);
     }
   }
 

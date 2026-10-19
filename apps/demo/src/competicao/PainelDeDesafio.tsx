@@ -8,12 +8,14 @@
  * testes e submete. Fica **rotulado na tela** enquanto age: demonstração que se
  * disfarça de habilidade é o começo de um produto que mente.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { assistente, type DesafioDeCodigo, type RespostaDeSubmissao, type RevisaoDeCodigo } from '@cbleague/compete';
 
+import { useInferencia } from '../desafios/useInferencia.js';
 import { EditorDeCodigo } from './EditorDeCodigo.js';
 import { executar, type ResultadoDaExecucao } from './executor.js';
+import { melhorForma } from '@cbleague/inferencia';
 
 export interface PainelDeDesafioProps {
   /**
@@ -28,8 +30,25 @@ export interface PainelDeDesafioProps {
   readonly bloqueado: boolean;
   /** Segundos até a próxima submissão ser aceita. 0 = liberada. */
   readonly espera: number;
-  /** Devolve o que o motor respondeu — inclusive a recusa por espera. */
-  readonly onSubmeter: (aprovados: number) => RespostaDeSubmissao;
+  /**
+   * Devolve o que o motor respondeu — inclusive a recusa por espera.
+   *
+   * A `estrutura` vai junto: é o que a inferência leu do código **que você
+   * acabou de submeter**, e é o que aparece no seu cartão ao lado do que o
+   * adversário está construindo. Vai só o rótulo, nunca o código.
+   */
+  readonly onSubmeter: (
+    aprovados: number,
+    estrutura: { classe: string; confianca: number } | null,
+  ) => RespostaDeSubmissao;
+  /**
+   * A inferência terminou e leu isto do código em edição.
+   *
+   * Existe porque a inferência roda com atraso: quem submete rápido submete
+   * antes dela, e sem este aviso o cartão de quem joga ficaria vazio enquanto
+   * o do adversário mostra a estrutura dele.
+   */
+  readonly onEstrutura: (estrutura: { classe: string; confianca: number }) => void;
   readonly onDesistir: () => void;
 }
 
@@ -45,6 +64,7 @@ export function PainelDeDesafio({
   bloqueado,
   espera,
   onSubmeter,
+  onEstrutura,
   onDesistir,
 }: PainelDeDesafioProps): JSX.Element {
   const [codigo, setCodigo] = useState(desafio.assinatura);
@@ -54,6 +74,24 @@ export function PainelDeDesafio({
   const [submissao, setSubmissao] = useState<RespostaDeSubmissao | null>(null);
   const [revisao, setRevisao] = useState<RevisaoDeCodigo | null>(null);
   const pilotoRef = useRef<number | null>(null);
+
+  /**
+   * A inferência roda **enquanto a pessoa digita**, no Worker, como na página
+   * de desafio. O argumento é o primeiro caso visível: é a entrada que ela tem
+   * na cabeça lendo o enunciado, e é a mesma régua que o arnês usa para medir
+   * a estrutura da solução de referência do adversário — comparar duas leituras
+   * feitas de entradas diferentes não compararia nada.
+   */
+  // `useMemo` não é zelo: sem ele o objeto é novo a cada tecla, o efeito do
+  // hook roda de novo, e o `JSON.stringify` dos argumentos acontece a cada
+  // caractere que o piloto automático digita. Com a solução de referência
+  // inteira isso dava segundos de atraso visível na demonstração.
+  const chamada = useMemo(() => {
+    const visivel = desafio.casos.find((c) => c.oculto !== true) ?? desafio.casos[0];
+    return { funcao: desafio.funcao, argumentos: [...(visivel?.entrada ?? [])] };
+  }, [desafio.id, desafio.funcao, desafio.casos]);
+
+  const inferencia = useInferencia(codigo, chamada);
 
   useEffect(() => {
     setCodigo(desafio.assinatura);
@@ -95,8 +133,32 @@ export function PainelDeDesafio({
     setRevisao(assistente.revisarCodigo(codigoSubmetido, desafio));
   };
 
+  /**
+   * A estrutura sai da execução que já está rodando enquanto a pessoa digita —
+   * a mesma que a página de desafio usa. Submeter não dispara inferência nova:
+   * esperar por ela atrasaria a submissão numa partida cronometrada, e o que
+   * interessa é o que o código **estava** construindo quando foi enviado.
+   */
+  const leitura = (): { classe: string; confianca: number } | null => {
+    if (inferencia.execucao === null) return null;
+    const forma = melhorForma(inferencia.execucao);
+    if (forma === null) return null;
+    return { classe: forma.inferencia.classe, confianca: forma.inferencia.confianca };
+  };
+
+  // A leitura é avisada assim que fica pronta, e não só na submissão. O aviso
+  // é guardado numa ref para o efeito não depender da identidade da função,
+  // que muda a cada render do pai.
+  const avisar = useRef(onEstrutura);
+  avisar.current = onEstrutura;
+
+  useEffect(() => {
+    const lida = leitura();
+    if (lida !== null) avisar.current(lida);
+  }, [inferencia.execucao]);
+
   const submeter = (resultado: ResultadoDaExecucao): void => {
-    setSubmissao(onSubmeter(resultado.aprovados));
+    setSubmissao(onSubmeter(resultado.aprovados, leitura()));
   };
 
   /** Digita a solução de referência e submete. Só para demonstração. */

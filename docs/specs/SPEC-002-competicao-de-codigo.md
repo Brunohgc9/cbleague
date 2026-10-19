@@ -172,10 +172,9 @@ build.
 - [x] A mesma semente produz a mesma partida → teste de determinismo
 - [x] O código do adversário **nunca** chega ao cliente
       → o teste automatizado que o `CLAUDE.md` já exige continua verde
-- [ ] A classe de estrutura do adversário aparece quando há evidência, e some
-      quando não há → teste de componente com os dois casos
-      · **fatia D.** O campo `estrutura` já existe no estado e é preenchido pela
-      submissão; falta a tela do adversário.
+- [x] A classe de estrutura do adversário aparece quando há evidência, e some
+      quando não há → `EstruturaDoCompetidor.componente.test.tsx`, com os dois
+      casos mais o de confiança baixa, que mostra sem afirmar
 - [x] Trick Towers derruba bloco por **caso de teste passado**
       → teste da máquina de partida
 - [x] Caça ao bug: o botão de rodar **não existe** na tela do modo
@@ -488,6 +487,63 @@ Um teste que encontra dois defeitos no primeiro dia paga a dependência.
 
 ---
 
+---
+
+*(fatia D — 2026-10-19)*
+
+### D.1 O rótulo do adversário é **medido**, não escrito
+
+Cada desafio declara o que a inferência lê da sua solução de referência, e
+`test/estruturas-de-referencia.test.ts` roda a inferência de verdade e falha se
+divergir. Era a única forma honesta: um rótulo escrito à mão seria a tela
+afirmando algo sobre uma execução que nunca aconteceu.
+
+E a medição surpreendeu. **Duas somas** lê `sequência`, não `mapa` — o `Map`
+existe no código, mas com a entrada do primeiro caso ele nunca passa de duas
+chaves antes do retorno. A inferência relata a **execução**, não a intenção, e
+naquele tamanho de entrada o mapa realmente não é o que está acontecendo.
+Deixei como está: é verdade, e é a verdade mais útil.
+
+### D.2 A estrutura aparece quando há evidência — e as fontes são diferentes
+
+A do adversário entra na **primeira pontuação** dele: antes de rodar alguma
+coisa não há o que inferir. A sua entra pela inferência que já roda enquanto
+você digita.
+
+A assimetria é proposital e explicável: do seu código você vê o processo; do
+dele você vê só o que a execução provou.
+
+### D.3 O cartão de quem **ganhava** era o único sem rótulo
+
+Defeito que só apareceu rodando, e do pior tipo: ele aparecia exatamente no
+melhor caso. A inferência roda no Worker com atraso; quem resolve o problema de
+uma vez encerra a partida no mesmo instante em que submete, e a leitura chega
+alguns centésimos **depois** — quando o motor já recusava mudanças.
+
+Duas correções: a leitura ganhou caminho próprio (`lerEstrutura`), que não conta
+tentativa nem move placar; e ela vale **depois do fim**, porque é display e
+porque é justamente aí que ela chega. Foi o piloto automático que expôs — e
+seria a demonstração em sala que o mostraria quebrado.
+
+### D.4 Inferência a cada tecla deixou o piloto lento
+
+O objeto de chamada era novo a cada render, então o efeito do hook rodava de
+novo — com `JSON.stringify` dos argumentos — a cada caractere digitado. Com a
+solução de referência inteira, segundos de atraso visível. `useMemo` resolveu.
+
+### D.5 O rastro da caça fingia um diff onde não havia
+
+O rastro mostra a linha quebrada contra a corrigida. Funciona em cinco dos seis
+desafios. No **Troco mínimo** não: o conserto troca guloso por programação
+dinâmica, e a tela exibia um `while` contra um `Math.min` em cima de um array
+de programação dinâmica, como se um virasse o outro.
+
+Agora o rastro conta quantas linhas mudaram. Até duas, o par "estava / era";
+acima disso ele diz que o conserto não é uma linha e mostra o código correto
+inteiro. Um diff que mente é pior que nenhum diff.
+
+---
+
 ### 9. O que ficou em aberto, e por quê
 
 - **Contraste — resolvido em 2026-10-07.** Eram 24 violações sérias, todas do
@@ -520,7 +576,7 @@ Três fatias, cada uma funcionando ponta a ponta:
 | **A** ✅ | Cortar quiz e "decisão rápida"; o duelo passa a pontuar por caso; bot com progresso parcial | é o coração. Se o placar não se mexe, nada mais importa |
 | **B** ✅ | Trick Towers como pele do duelo: caso passado derruba bloco | saiu junto com A: o quiz **era** o que derrubava bloco (§7.1) |
 | **C** ✅ | **Caça ao bug** — achar **e consertar** | não depende de A nem do juiz: sem execução, sem rede, e já funciona nas seis linguagens |
-| **D** | Estrutura do adversário ao lado da sua | depende de A, e é o que ninguém copia |
+| **D** ✅ | Estrutura do adversário ao lado da sua, mais o rastro da caça | depende de A, e é o que ninguém copia |
 
 A fatia **A** sozinha já responde às suas três queixas. **C** é a que mais
 ensina — é o degrau que o produto não exercitava. **D** é a que ninguém copia.

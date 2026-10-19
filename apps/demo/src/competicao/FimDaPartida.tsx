@@ -7,15 +7,24 @@
  * e porque este diálogo não depende de nada do relógio — ele lê contas já
  * fechadas.
  */
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import type { ContasDaPartida } from '@cbleague/compete';
 
 export function FimDaPartida({
   contas,
+  extra,
   onRevanche,
   onSair,
 }: {
   readonly contas: ContasDaPartida;
+  /**
+   * O que este modo tem a dizer depois do placar.
+   *
+   * Hoje é o rastro da caça — a execução correta, que durante a partida não
+   * podia aparecer. Chega de fora porque o diálogo não deve ganhar um ramo por
+   * modalidade: é assim que uma tela vira três disfarçadas de uma.
+   */
+  readonly extra?: ReactNode;
   readonly onRevanche: () => void;
   readonly onSair: () => void;
 }): JSX.Element {
@@ -53,6 +62,8 @@ export function FimDaPartida({
             </li>
           ))}
         </ol>
+
+        {extra}
 
         <div className="fim-botoes">
           <button type="button" className="botao botao-grande" onClick={onRevanche}>
