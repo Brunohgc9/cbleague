@@ -24,3 +24,8 @@ apps/demo/public/folha.html
 
 # chave do OmniRoute e ajustes pessoais do Claude Code — nunca commitar
 .claude/settings.local.json
+
+# Obsidian: estado de janela é por pessoa; a cor do grafo (graph.json) é compartilhada
+docs/vault/.obsidian/workspace*.json
+docs/vault/.obsidian/cache
+docs/vault/.obsidian/appearance.json
