@@ -49,11 +49,11 @@
 .estrutura[data-papel='sorted'] .estrutura-classe { color: var(--tr-sorted); }
 .estrutura[data-papel='visited'] .estrutura-classe { color: var(--tr-visited); }
 .estrutura[data-papel='pivot'] .estrutura-classe { color: var(--tr-pivot); }
-.estrutura[data-papel='idle'] .estrutura-classe { color: var(--tr-graphite); }
+.estrutura[data-papel='idle'] .estrutura-classe { color: var(--tr-graphite-mini); }
 
 /* Evidência fraca não afirma nome nenhum, e o selo diz isso pelo tom. */
 .estrutura-classe[data-afirma='nao'] {
-  color: var(--tr-graphite) !important;
+  color: var(--tr-graphite-mini) !important;
   font-style: italic;
   text-transform: none;
 }
@@ -67,7 +67,7 @@
 .estrutura-porque {
   flex: 1;
   min-inline-size: 12ch;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -106,7 +106,7 @@
 .pilha-nada {
   margin: 0;
   padding: var(--tr-s4);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-sm);
   font-style: italic;
   text-align: center;
@@ -192,7 +192,7 @@
 }
 
 .estrutura-medida-rotulo {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .memoria-quadro {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
   letter-spacing: 0;
   text-transform: none;
@@ -279,7 +279,7 @@
 
 .memoria-vazio {
   margin: 0;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -333,7 +333,7 @@
 
 .memoria-especie,
 .memoria-construtor {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 
@@ -344,7 +344,7 @@
 }
 
 .memoria-resto {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -383,7 +383,7 @@
 
 .pilha-porque {
   flex: 1;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-size: var(--tr-t-xs);
   font-style: italic;
 }
@@ -405,7 +405,7 @@
 }
 
 .pilha-medida dt {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 
@@ -456,7 +456,7 @@
 }
 
 .pilha-quadro[data-folha='sim'] {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .pilha-quadro[data-recalculado='sim'] {
@@ -464,13 +464,13 @@
 }
 
 .pilha-args {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .pilha-marca {
   font-size: var(--tr-t-xs);
   font-style: italic;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .pilha-marca-alerta {
@@ -478,7 +478,7 @@
 }
 
 .pilha-corte {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 

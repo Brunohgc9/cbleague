@@ -147,7 +147,7 @@
 
 .cbleague-codigo-numero {
   min-inline-size: 2ch;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   text-align: end;
   user-select: none;
 }
@@ -210,7 +210,7 @@
   fill: none;
   stroke: var(--tr-graphite);
   stroke-width: 2;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .cbleague-aresta[data-papel='active'] .cbleague-aresta-linha { stroke: var(--tr-active); color: var(--tr-active); }
@@ -436,7 +436,7 @@
 
 .cbleague-botao[aria-disabled='true'] {
   border-color: var(--tr-graphite);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   box-shadow: none;
   cursor: not-allowed;
 }

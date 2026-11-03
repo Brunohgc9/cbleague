@@ -21,17 +21,38 @@ export type Rota =
 
 export const INICIO: Rota = { nome: 'inicio' };
 
+/**
+ * `decodeURIComponent` que não derruba a tela.
+ *
+ * O hash vem de fora: um link colado, um `%` perdido. A função nativa lança
+ * `URIError` num `%` malformado, e como `lerRota` roda durante o render, uma
+ * exceção aqui vira tela branca — para um erro que só significa "esse link não
+ * existe".
+ */
+function decodificar(texto: string): string {
+  try {
+    return decodeURIComponent(texto);
+  } catch {
+    return texto;
+  }
+}
+
 /** Texto do hash → rota. Desconhecido cai no início em vez de tela branca. */
 export function lerRota(hash: string): Rota {
   const limpo = hash.replace(/^#\/?/, '').trim();
   if (limpo === '') return INICIO;
 
-  const [area = '', resto = ''] = limpo.split('/');
+  // Todos os segmentos de uma vez. A versão anterior desestruturava só dois
+  // (`[area, resto]`) e depois fazia `resto.split('/')` — mas `resto` já era o
+  // segundo segmento, sem barra nenhuma. O algoritmo nunca era lido: a URL
+  // `#/aprender/array/insertion-sort` escrevia o hash certo e, ao recarregar,
+  // a tela mostrava a lição padrão. Todo link de lição compartilhado abria a
+  // lição errada, sem erro em lugar nenhum.
+  const [area = '', primeiro = '', segundo = ''] = limpo.split('/');
+
   if (area === 'aprender') {
-    if (resto === '') return { nome: 'aprender' };
-    const partes = resto.split('/');
-    const estruturaVal = partes[0] ?? '';
-    const algoritmoVal = partes[1] ?? '';
+    const estruturaVal = decodificar(primeiro);
+    const algoritmoVal = decodificar(segundo);
     return {
       nome: 'aprender',
       ...(estruturaVal !== '' ? { estrutura: estruturaVal } : {}),
@@ -40,7 +61,9 @@ export function lerRota(hash: string): Rota {
   }
   if (area === 'competir') return { nome: 'competir' };
   if (area === 'desafios') {
-    return resto === '' ? { nome: 'desafios' } : { nome: 'desafio', id: decodeURIComponent(resto) };
+    // O id é tudo depois de `desafios/`, para não depender de ele não ter barra.
+    const id = decodificar(limpo.slice('desafios/'.length));
+    return primeiro === '' ? { nome: 'desafios' } : { nome: 'desafio', id };
   }
   return INICIO;
 }

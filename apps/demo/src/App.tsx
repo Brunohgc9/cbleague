@@ -195,7 +195,9 @@ export function App(): JSX.Element {
             }}
           />
         )}
-        {rota.nome === 'aprender' && <Aprender />}
+        {rota.nome === 'aprender' && (
+          <Aprender {...(rota.algoritmo !== undefined ? { algoritmo: rota.algoritmo } : {})} />
+        )}
 
         {rota.nome === 'desafios' && (
           <ListaDeDesafios

@@ -31,9 +31,17 @@ export function Enunciado({ desafio }: EnunciadoProps): JSX.Element {
       <ul className="desafio-exemplos">
         {exemplos.map((caso, i) => (
           <li key={i}>
-            <code>{JSON.stringify(caso.entrada).slice(1, -1)}</code>
+            {/* `tabIndex={0}`: o exemplo rola na horizontal quando é longo, e uma
+                região que rola e não recebe foco é inalcançável por teclado —
+                quem não usa mouse não lê o final da entrada. Com `role` e
+                rótulo, o leitor de tela anuncia o que é, em vez de "grupo". */}
+            <code tabIndex={0} role="group" aria-label={`entrada do exemplo ${i + 1}`}>
+              {JSON.stringify(caso.entrada).slice(1, -1)}
+            </code>
             <span aria-hidden="true">→</span>
-            <code>{JSON.stringify(caso.esperado)}</code>
+            <code tabIndex={0} role="group" aria-label={`saída esperada do exemplo ${i + 1}`}>
+              {JSON.stringify(caso.esperado)}
+            </code>
           </li>
         ))}
       </ul>

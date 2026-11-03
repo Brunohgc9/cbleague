@@ -180,6 +180,12 @@
   overflow-x: auto;
 }
 
+/* Recebe foco (é uma região que rola), então o foco tem que aparecer. */
+.desafio-exemplos code:focus-visible {
+  outline: var(--tr-border) solid var(--tr-fio-vivo);
+  outline-offset: 2px;
+}
+
 .desafio-editor {
   display: flex;
   flex-direction: column;
@@ -255,7 +261,7 @@
 }
 
 .regua-rotulo {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 
@@ -273,7 +279,7 @@
 }
 
 .regua-linha {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 
@@ -281,11 +287,11 @@
 
 @media (max-width: 1000px) {
   .desafio-corpo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .memoria {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

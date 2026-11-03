@@ -87,7 +87,7 @@
    * O valor fica entre o `dark5` (#737aa2) e o `fg_dark` (#a9b1d6) do
    * tokyonight — mesma família de matiz, nenhuma cor inventada.
    */
-  --tr-graphite-mini: #8b93bd;
+  --tr-graphite-mini: #939bc7;
   --tr-graphite-light: var(--tn-fg-dark); /* texto secundário, ainda legível */
   --tr-fio: var(--tn-fg-gutter); /* o fio de 1px que separa tudo */
   --tr-fio-vivo: var(--tn-blue); /* o mesmo fio, no painel com foco */
@@ -119,7 +119,10 @@
   --tr-sintaxe-palavra: var(--tn-magenta);
   --tr-sintaxe-texto: var(--tn-green);
   --tr-sintaxe-numero: var(--tn-orange);
-  --tr-sintaxe-comentario: var(--tn-comment);
+  /* O comentário de código é, nos exercícios, a **instrução** ("// devolva
+   * uma lista de grupos"). Em #565f89 dava 2,67:1; comentário de editor pode ser
+   * discreto, mas não ilegível quando é a única descrição do que escrever. */
+  --tr-sintaxe-comentario: var(--tr-graphite-mini);
   --tr-sintaxe-funcao: var(--tn-blue);
   --tr-sintaxe-tipo: var(--tn-cyan);
   --tr-sintaxe-campo: var(--tn-green1);
@@ -237,13 +240,29 @@
  * `night` em código (`Util.invert`), então estes valores foram calculados uma
  * vez e escritos por extenso. Inventar um claro parecido daria outra coisa.
  */
+/* ── Tons de destaque do `day`, escurecidos para WCAG AA ──────────────────
+   * Os valores originais são o tokyonight day literal, e ele não foi desenhado
+   * para texto pequeno sobre a barra de abas, que no day é a superfície mais
+   * escura (#c4c8da): 12 pares de cor ficavam entre 2,3:1 e 3,7:1. Cada tom
+   * abaixo é o mais próximo do original — mesma matiz e saturação, só a
+   * luminosidade desce — que passa de 4,5:1 sobre #c4c8da; se passa nela, passa
+   * nas duas superfícies mais claras. O tema fica mais denso e continua o mesmo
+   * tema. Para voltar ao original, restaure o bloco do git. */
+/* ── Tons de destaque do day, escurecidos para WCAG AA ───────────────────
+ * Os valores originais são o tokyonight day literal, e ele não foi desenhado
+ * para texto pequeno sobre a barra de abas, que no day é a superfície mais
+ * escura (#c4c8da): 12 pares de cor ficavam entre 2,3:1 e 3,7:1. Cada tom
+ * abaixo é o mais próximo do original — mesma matiz e saturação, só a
+ * luminosidade desce — que passa de 4,5:1 sobre #c4c8da; se passa nela, passa
+ * nas duas superfícies mais claras. O tema fica mais denso e continua o mesmo
+ * tema. Para voltar ao original, restaure este bloco do git. */
 .cbleague[data-cbleague-theme='day'] {
   --tn-bg: #e1e2e7;
   --tn-bg-dark: #d0d5e3;
   --tn-bg-dark1: #c4c8da;
   --tn-bg-highlight: #d4d6e4;
-  --tn-fg: #3760bf;
-  --tn-fg-dark: #6172b0;
+  --tn-fg: #2d4f9d;
+  --tn-fg-dark: #425083;
   --tn-fg-gutter: #a8aecb;
   --tn-comment: #848cb5;
 
@@ -262,23 +281,23 @@
   --tn-dark5: #68709a;
   --tn-terminal-black: #b4b5b9;
 
-  --tn-blue: #2e7de9;
+  --tn-blue: #1150a5;
   --tn-blue0: #7890dd;
-  --tn-blue5: #006a83;
+  --tn-blue5: #00596f;
   --tn-blue7: #92a6d5;
-  --tn-cyan: #007197;
-  --tn-green: #587539;
-  --tn-green1: #387068;
-  --tn-green2: #33635c;
-  --tn-magenta: #9854f1;
-  --tn-purple: #7847bd;
-  --tn-orange: #b15c00;
-  --tn-yellow: #8c6c3e;
-  --tn-red: #f52a65;
-  --tn-red1: #c64343;
-  --tn-teal: #118c74;
+  --tn-cyan: #005a78;
+  --tn-green: #435a2c;
+  --tn-green1: #2d5a53;
+  --tn-green2: #2e5953;
+  --tn-magenta: #6a12dc;
+  --tn-purple: #663ba3;
+  --tn-orange: #814300;
+  --tn-yellow: #674f2e;
+  --tn-red: #a70836;
+  --tn-red1: #952d2d;
+  --tn-teal: #0b5c4c;
 
-  --tr-chalk: #3760bf;
+  --tr-chalk: #2d4f9d;
   color-scheme: light;
 }
 

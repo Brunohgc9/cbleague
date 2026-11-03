@@ -8,7 +8,10 @@
 
 .aprender {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) 1fr;
+  /* `minmax(0, 1fr)` e não `1fr`: `1fr` equivale a `minmax(auto, 1fr)`, então o
+   * conteúdo mais largo de dentro manda na coluna. O catálogo tinha 490px de
+   * conteúdo e esticava a página inteira para além de 360px. */
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
   min-block-size: 100%;
 }
 
@@ -86,7 +89,7 @@
 
 .arvore-chevron {
   inline-size: 1ch;
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .arvore-nome {
@@ -214,10 +217,18 @@
 /* Abaixo de 900px a árvore vira o cabeçalho: no celular não há duas colunas. */
 @media (max-width: 900px) {
   .aprender {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .aprender-lateral {
+    /* Quem tem conteúdo largo rola por dentro, não empurra a página. */
+    min-inline-size: 0;
+    overflow-x: auto;
+    /* E a altura também é limitada: em 360px o catálogo ocupava 708px antes de
+     * aparecer o algoritmo — a pessoa abria uma lição e via só a lista. Com 40%
+     * da tela, a lição já está à vista e o catálogo rola por dentro. */
+    max-block-size: 40dvh;
+    overflow-y: auto;
     border-inline-end: 0;
     border-block-end: var(--tr-border) solid var(--tr-fio);
   }

@@ -16,7 +16,7 @@
  * voltar. Numa tela onde o gesto principal é **comparar** dois algoritmos, o
  * catálogo tem que ficar parado enquanto o palco muda.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { CATALOGO, type Algoritmo } from '@cbleague/algorithms';
 import { parseTrace, type Trace } from '@cbleague/core';
@@ -69,12 +69,32 @@ function pastaDe(algoritmo: Algoritmo): string {
   return PRIORIDADE.find((e) => algoritmo.estruturas.includes(e)) ?? 'array';
 }
 
-export function Aprender(): JSX.Element {
-  const [fonte, setFonte] = useState<Fonte>({
-    tipo: 'catalogo',
-    algoritmo: CATALOGO[0] as Algoritmo,
-  });
-  const [entrada, setEntrada] = useState('5, 2, 9, 1, 7, 3');
+export interface AprenderProps {
+  /**
+   * O algoritmo que a URL pede (`#/aprender/<estrutura>/<algoritmo>`).
+   *
+   * Sem isto a tela sempre abria no primeiro do catálogo: o hash era escrito
+   * certo ao clicar numa lição e **ignorado** ao recarregar. Todo link de lição
+   * compartilhado abria o Bubble sort, sem erro em lugar nenhum.
+   */
+  readonly algoritmo?: string;
+}
+
+/** Texto da entrada padrão de um algoritmo, ou o padrão geral da tela. */
+function entradaDe(algoritmo: Algoritmo): string {
+  return Array.isArray(algoritmo.entradaPadrao)
+    ? (algoritmo.entradaPadrao as unknown[]).join(', ')
+    : '5, 2, 9, 1, 7, 3';
+}
+
+export function Aprender({ algoritmo: idDaRota }: AprenderProps = {}): JSX.Element {
+  // Id desconhecido na URL cai no primeiro do catálogo em vez de tela quebrada.
+  const inicial =
+    (idDaRota !== undefined ? CATALOGO.find((a: Algoritmo) => a.id === idDaRota) : undefined) ??
+    (CATALOGO[0] as Algoritmo);
+
+  const [fonte, setFonte] = useState<Fonte>({ tipo: 'catalogo', algoritmo: inicial });
+  const [entrada, setEntrada] = useState(() => entradaDe(inicial));
   const [erro, setErro] = useState<string | undefined>(undefined);
   const [nivel, setNivel] = useState<0 | 1 | 2>(2);
   const [linguagem, setLinguagem] = useState<IdDeLinguagem>(LINGUAGEM_PADRAO);
@@ -135,13 +155,29 @@ export function Aprender(): JSX.Element {
     }
   }, [fonte, entrada]);
 
+  // A URL mudou por fora — botão voltar/avançar, link colado com a aba aberta.
+  // Se ela já aponta para o que está na tela (o caso de um clique, que escreve o
+  // hash e depois volta aqui), não há nada a fazer: é isso que impede o laço
+  // clique → hash → rota → efeito → clique.
+  useEffect(() => {
+    if (idDaRota === undefined) return;
+    if (fonte.tipo === 'catalogo' && fonte.algoritmo.id === idDaRota) return;
+    const alvo = CATALOGO.find((a: Algoritmo) => a.id === idDaRota);
+    if (alvo === undefined) return;
+
+    setFonte({ tipo: 'catalogo', algoritmo: alvo });
+    setErro(undefined);
+    setEntrada(entradaDe(alvo));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só reage à URL
+  }, [idDaRota]);
+
   const escolher = async (id: string): Promise<void> => {
     const algoritmo = CATALOGO.find((a: Algoritmo) => a.id === id);
     if (algoritmo !== undefined) {
       setFonte({ tipo: 'catalogo', algoritmo });
       setErro(undefined);
       if (Array.isArray(algoritmo.entradaPadrao)) {
-        setEntrada((algoritmo.entradaPadrao as unknown[]).join(', '));
+        setEntrada(entradaDe(algoritmo));
       }
       // Hash routing: escrever #/aprender/{estrutura}/{algoritmo}
       const estrutura = pastaDe(algoritmo);

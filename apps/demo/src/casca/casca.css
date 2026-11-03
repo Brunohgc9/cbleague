@@ -205,7 +205,7 @@ body {
   align-items: center;
   gap: var(--tr-s4);
   padding-inline: var(--tr-s3);
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
 }
 
 .statusline-bloco {
@@ -222,7 +222,7 @@ body {
 /* ── Meta-texto ───────────────────────────────────────────────────────────── */
 
 .comentario {
-  color: var(--tr-graphite);
+  color: var(--tr-graphite-mini);
   font-style: italic;
 }
 

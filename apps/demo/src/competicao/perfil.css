@@ -245,7 +245,7 @@
   letter-spacing: 0.08em;
 }
 
-.conquista-quantos { color: var(--tr-graphite); letter-spacing: 0; font-style: italic; }
+.conquista-quantos { color: var(--tr-graphite-mini); letter-spacing: 0; font-style: italic; }
 
 /* ── desafio direto ───────────────────────────────────────────────────────── */
 

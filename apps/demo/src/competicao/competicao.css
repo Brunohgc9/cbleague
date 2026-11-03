@@ -112,7 +112,7 @@
 
 .rank[data-compacto='sim'] .rank-rotulo { font-size: var(--tr-t-xs); }
 
-.rank[data-faixa='ferro'] { color: var(--tr-graphite); }
+.rank[data-faixa='ferro'] { color: var(--tr-graphite-mini); }
 .rank[data-faixa='bronze'] { color: var(--tr-write); }
 .rank[data-faixa='prata'] { color: var(--tr-graphite-light); }
 .rank[data-faixa='ouro'] { color: var(--tr-compare); }
