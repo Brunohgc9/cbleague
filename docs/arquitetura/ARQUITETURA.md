@@ -187,7 +187,7 @@ sequenceDiagram
   A-->>C: caso-passou ×N, estado do adversário (WS)
 ```
 
-O passo 9 é a mudança central: **o motor deixa de receber `passados` do cliente e
+O passo 11 é a mudança central: **o motor deixa de receber `passados` do cliente e
 passa a receber um veredito assinado pelo juiz.** O resto do motor, incluindo a
 monotonicidade do placar e o desempate, não muda uma linha.
 
