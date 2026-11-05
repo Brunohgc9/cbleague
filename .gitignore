@@ -29,3 +29,6 @@ apps/demo/public/folha.html
 docs/vault/.obsidian/workspace*.json
 docs/vault/.obsidian/cache
 docs/vault/.obsidian/appearance.json
+
+# Obsidian reescreve estes arquivos a cada abertura (zoom, painéis); não é conteúdo
+docs/vault/.obsidian/
