@@ -50,6 +50,14 @@
  * testar o placar sem relógio de verdade.
  */
 import { criarSorte, type Sorte } from './aleatorio.js';
+import {
+  orcamentoDoModo,
+  proximoIntervalo,
+  sortearEvento,
+  type EventoAleatorio,
+  type EventoAtivo,
+  type OrcamentoDeEventos,
+} from './eventos.js';
 import type { PerfilDeJogador } from './jogadores.js';
 
 /** `caca` entra na fatia C; o tipo já existe para a tela não mudar de forma. */
@@ -166,6 +174,14 @@ export type EventoDaPartida =
   | { readonly tipo: 'bloco-caiu'; readonly em: number; readonly quem: string; readonly restantes: number }
   | { readonly tipo: 'caiu'; readonly em: number; readonly quem: string }
   | { readonly tipo: 'submissao'; readonly em: number; readonly quem: string; readonly avancou: boolean }
+  | {
+      /** Auditoria de um evento aleatório: o que, quando e a favor de quem (ou contra). */
+      readonly tipo: 'evento';
+      readonly em: number;
+      readonly fase: 'anunciado' | 'comecou' | 'acabou';
+      readonly id: string;
+      readonly alvo: string | null;
+    }
   | { readonly tipo: 'fim'; readonly em: number; readonly motivo: FimDePartida['tipo'] };
 
 export type FimDePartida =
@@ -270,6 +286,17 @@ export function cronogramaDoBot(
   return marcos;
 }
 
+/** Segundos entre o aviso de um evento e o efeito dele (princípio: avisar antes). */
+export const AVISO_DO_EVENTO = 5;
+/** Nenhum evento sorteia, começa ou dura dentro dos últimos segundos da partida. */
+export const SEM_EVENTO_NO_FIM = 20;
+
+export interface EventoPendente {
+  readonly evento: EventoAleatorio;
+  readonly comecaEm: number;
+  readonly alvo: string | null;
+}
+
 export class Partida {
   readonly modo: Modo;
   readonly totalDeCasos: number;
@@ -285,9 +312,19 @@ export class Partida {
   readonly alturaDaTorre: number;
 
   private readonly competidores: readonly Interno[];
-  private readonly cronogramas: readonly (readonly number[])[];
+  private readonly cronogramas: (readonly number[])[];
   private readonly estruturas: readonly (EstruturaLida | null | undefined)[];
   private readonly eventos: EventoDaPartida[] = [];
+
+  // Eventos aleatórios. Fluxo próprio de sorte, derivado da semente: o sorteio
+  // dos eventos não pode deslocar o dos bots, senão ligar os eventos mudaria o
+  // ritmo de partidas que já estavam gravadas.
+  private readonly sorteDosEventos: Sorte;
+  private readonly orcamentoDosEventos: OrcamentoDeEventos;
+  private readonly jaSairam: string[] = [];
+  private proximoEvento: number;
+  private pendente: EventoPendente | null = null;
+  private ativo: EventoAtivo | null = null;
   private segundo = 0;
   private fim: FimDePartida | null = null;
 
@@ -323,7 +360,30 @@ export class Partida {
 
     this.estruturas = config.estruturas ?? [];
 
+    this.sorteDosEventos = criarSorte(config.semente ^ 0x9e3779b9);
+    this.orcamentoDosEventos = orcamentoDoModo(config.modo);
+    // A caça não tem evento no catálogo: o freio dela é a penalidade por palpite.
+    this.proximoEvento =
+      config.modo === 'caca'
+        ? Number.POSITIVE_INFINITY
+        : proximoIntervalo(config.modo, this.sorteDosEventos);
+
     this.eventos.push({ tipo: 'inicio', em: 0 });
+  }
+
+  /** O evento em vigor agora, ou `null`. */
+  get eventoAtivo(): EventoAtivo | null {
+    return this.ativo;
+  }
+
+  /** O evento já anunciado que ainda não começou, ou `null`. */
+  get eventoAnunciado(): EventoPendente | null {
+    return this.pendente;
+  }
+
+  /** A tela deve esconder o placar dos adversários de quem joga? (nevoeiro) */
+  get nevoeiro(): boolean {
+    return this.ativo?.evento.efeito === 'nevoeiro' && this.ativo.alvo === this.eu.perfil.id;
   }
 
   get agora(): number {
@@ -384,6 +444,7 @@ export class Partida {
   avancar(ate: number): void {
     while (this.segundo < ate && this.fim === null) {
       this.segundo += 1;
+      this.passoDosEventos();
       this.passoDosBots();
       if (this.segundo >= this.duracaoMaxima && this.fim === null) {
         this.encerrar({ tipo: 'tempo', placar: this.ordenado() });
@@ -444,6 +505,100 @@ export class Partida {
   private esperaDe(quem: Interno): number {
     const porPiso = quem.ultimaSubmissao + this.esperaEntreSubmissoes;
     return Math.max(0, Math.ceil(Math.max(porPiso, quem.liberadoEm) - this.segundo));
+  }
+
+  /**
+   * Um segundo de eventos aleatórios: encerra, começa ou sorteia — nessa ordem,
+   * e no máximo um evento por vez.
+   *
+   * Regras que o motor garante, e não a tela: o orçamento de impacto, o aviso
+   * antes do efeito e a janela final sem interferência (`SEM_EVENTO_NO_FIM`).
+   * Um evento só é sorteado se **terminar** antes dessa janela, e não apenas se
+   * começar antes dela.
+   */
+  private passoDosEventos(): void {
+    if (this.ativo !== null && this.segundo >= this.ativo.ate) {
+      this.registrarEvento('acabou', this.ativo.evento.id, this.ativo.alvo);
+      this.ativo = null;
+    }
+
+    if (this.pendente !== null && this.ativo === null && this.segundo >= this.pendente.comecaEm) {
+      const { evento, alvo } = this.pendente;
+      this.pendente = null;
+      this.ativo = { evento, desde: this.segundo, ate: this.segundo + evento.duracaoSegundos, alvo };
+      this.registrarEvento('comecou', evento.id, alvo);
+      this.aplicarAoComecar(this.ativo);
+      this.proximoEvento = this.ativo.ate + proximoIntervalo(this.modo, this.sorteDosEventos);
+      return;
+    }
+
+    if (this.pendente !== null || this.ativo !== null || this.segundo < this.proximoEvento) return;
+
+    const limite = this.duracaoMaxima - SEM_EVENTO_NO_FIM;
+    const evento = sortearEvento(this.modo, this.orcamentoDosEventos, this.jaSairam, this.sorteDosEventos);
+    if (evento === null) {
+      this.proximoEvento = Number.POSITIVE_INFINITY;
+      return;
+    }
+    if (this.segundo + AVISO_DO_EVENTO + evento.duracaoSegundos > limite) {
+      // Tarde demais para este evento. `sortearEvento` já debitou o orçamento,
+      // mas nada mais vai sair: a janela final só encolhe.
+      this.proximoEvento = Number.POSITIVE_INFINITY;
+      return;
+    }
+
+    this.jaSairam.push(evento.id);
+    const alvo = this.alvoDe(evento);
+    this.pendente = { evento, comecaEm: this.segundo + AVISO_DO_EVENTO, alvo };
+    this.registrarEvento('anunciado', evento.id, alvo);
+  }
+
+  /**
+   * Quem o evento mira. Os que ajudam miram **quem está atrás** (azarão volta
+   * ao jogo, e um evento nunca fecha a partida a favor de quem já vence); o que
+   * pune mira o líder. Empate no fundo da tabela fica com quem joga.
+   */
+  private alvoDe(evento: EventoAleatorio): string | null {
+    const vivos = this.competidores.filter((c) => c.vivo);
+    switch (evento.efeito) {
+      case 'escudo':
+      case 'congelamento':
+      case 'nevoeiro': {
+        const minimo = Math.min(...vivos.map((c) => c.casosPassados));
+        const atras = vivos.filter((c) => c.casosPassados === minimo);
+        return (atras.includes(this.eu) ? this.eu : (atras[0] as Interno)).perfil.id;
+      }
+      case 'caca-ao-lider':
+        return (this.ordenado()[0] as EstadoDoCompetidor).perfil.id;
+      case 'dano-dobrado':
+      case 'terremoto':
+        return null;
+    }
+  }
+
+  /** O que muda no instante em que o efeito pega (os que dependem de ataque agem em `tirarBlocos`). */
+  private aplicarAoComecar(ativo: EventoAtivo): void {
+    if (ativo.evento.efeito === 'terremoto') {
+      for (const torre of this.competidores) this.tirarBlocos(torre, 1, 1);
+      this.conferirUltimaTorre();
+    }
+
+    if (ativo.evento.efeito === 'congelamento') {
+      const duracao = ativo.evento.duracaoSegundos;
+      // Congelar bot é empurrar o cronograma: se ele só ficasse calado, os
+      // casos atrasados chegariam todos juntos no degelo, e o congelamento
+      // viraria apenas um atraso na animação.
+      this.competidores.forEach((c, i) => {
+        if (i === 0 || c.perfil.id === ativo.alvo) return;
+        const marcos = this.cronogramas[i - 1] as readonly number[];
+        this.cronogramas[i - 1] = marcos.map((m) => (m > this.segundo ? m + duracao : m));
+      });
+      if (this.eu.perfil.id !== ativo.alvo) this.penalizar(duracao);
+    }
+  }
+
+  private registrarEvento(fase: 'anunciado' | 'comecou' | 'acabou', id: string, alvo: string | null): void {
+    this.eventos.push({ tipo: 'evento', em: this.segundo, fase, id, alvo });
   }
 
   private passoDosBots(): void {
@@ -507,23 +662,54 @@ export class Partida {
 
   /** Regra 4: o acerto de quem joga tira um bloco de cada adversário vivo. */
   private derrubarBlocos(autor: Interno): void {
+    const efeito = this.ativo?.evento.efeito;
+    const escudo = this.ativo;
+
     for (const outro of this.competidores) {
       if (outro === autor || !outro.vivo || outro.blocosDePe === undefined) continue;
 
-      outro.blocosDePe -= 1;
+      // O escudo come o **próximo ataque** que o alvo recebe e se desfaz.
+      if (efeito === 'escudo' && this.ativo === escudo && escudo?.alvo === outro.perfil.id) {
+        this.registrarEvento('acabou', escudo.evento.id, escudo.alvo);
+        this.ativo = null;
+        continue;
+      }
+
+      const dobra =
+        efeito === 'dano-dobrado' || (efeito === 'caca-ao-lider' && this.ativo?.alvo === outro.perfil.id);
+      this.tirarBlocos(outro, dobra ? 2 : 1);
+    }
+
+    this.conferirUltimaTorre();
+  }
+
+  /**
+   * Derruba até `quantos` blocos, um evento de registro por bloco.
+   *
+   * `preservar` é o piso: o terremoto cai em todas as torres ao mesmo tempo, e
+   * sem piso poderia derrubar as últimas duas juntas — uma partida sem vencedor
+   * por causa de um sorteio.
+   */
+  private tirarBlocos(torre: Interno, quantos: number, preservar = 0): void {
+    for (let i = 0; i < quantos; i += 1) {
+      if (!torre.vivo || torre.blocosDePe === undefined || torre.blocosDePe <= preservar) return;
+
+      torre.blocosDePe -= 1;
       this.eventos.push({
         tipo: 'bloco-caiu',
         em: this.segundo,
-        quem: outro.perfil.id,
-        restantes: outro.blocosDePe,
+        quem: torre.perfil.id,
+        restantes: torre.blocosDePe,
       });
 
-      if (outro.blocosDePe <= 0) {
-        outro.vivo = false;
-        this.eventos.push({ tipo: 'caiu', em: this.segundo, quem: outro.perfil.id });
+      if (torre.blocosDePe <= 0) {
+        torre.vivo = false;
+        this.eventos.push({ tipo: 'caiu', em: this.segundo, quem: torre.perfil.id });
       }
     }
+  }
 
+  private conferirUltimaTorre(): void {
     const vivos = this.competidores.filter((c) => c.vivo);
     if (vivos.length === 1 && this.fim === null) {
       this.encerrar({ tipo: 'torre', vencedor: (vivos[0] as Interno).perfil.id, em: this.segundo });

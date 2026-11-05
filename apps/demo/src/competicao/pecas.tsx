@@ -10,11 +10,13 @@ import { Sprite, BLOCO_CAINDO, BLOCO_INTEIRO, BLOCO_RACHADO, escudo, medalha } f
 
 import { EstruturaDoCompetidor } from './EstruturaDoCompetidor.js';
 import {
+  EVENTOS,
   conquistasDe,
   rankDoRating,
   type EstadoDoCompetidor,
   type EventoAtivo,
   type EventoDaPartida,
+  type EventoPendente,
   type PerfilDeJogador,
 } from '@cbleague/compete';
 
@@ -249,20 +251,54 @@ export function CartaoDeCompetidor({
   );
 }
 
-export function FaixaDeEvento({ ativo }: { readonly ativo: EventoAtivo | null }): JSX.Element | null {
-  if (ativo === null) return null;
+/**
+ * O evento em curso — ou, nos 5s antes, o evento anunciado.
+ *
+ * O aviso existe para a pessoa poder reagir (submeter antes do congelamento,
+ * guardar o caso para depois do escudo); um evento que cai sem aviso é sorte,
+ * não decisão.
+ */
+export function FaixaDeEvento({
+  ativo,
+  anunciado = null,
+  agora = 0,
+  nomes,
+}: {
+  readonly ativo: EventoAtivo | null;
+  readonly anunciado?: EventoPendente | null;
+  readonly agora?: number;
+  readonly nomes?: ReadonlyMap<string, string>;
+}): JSX.Element | null {
+  const mostrado = ativo ?? anunciado;
+  if (mostrado === null) return null;
+
+  const evento = mostrado.evento;
+  const emBreve = ativo === null && anunciado !== null;
+  const alvo = mostrado.alvo === null ? null : (nomes?.get(mostrado.alvo) ?? mostrado.alvo);
+  const restam = emBreve ? Math.max(0, anunciado.comecaEm - agora) : 0;
 
   return (
-    <div className="evento" data-cor={ativo.evento.cor} role="status">
+    <div
+      className="evento"
+      data-cor={evento.cor}
+      data-fase={emBreve ? 'aviso' : 'ativo'}
+      role="status"
+    >
       <span className="evento-glifo" aria-hidden="true">
-        {ativo.evento.glifo}
+        {evento.glifo}
       </span>
       <span className="evento-texto">
-        <strong>{ativo.evento.nome}</strong>
-        <span>{ativo.evento.descricao}</span>
+        <strong>
+          {evento.nome}
+          {emBreve && ` em ${restam}s`}
+        </strong>
+        <span>
+          {evento.descricao}
+          {alvo !== null && ` — alvo: ${alvo}`}
+        </span>
       </span>
       <span className="evento-impacto" title="impacto no orçamento da partida">
-        {'▮'.repeat(ativo.evento.impacto)}
+        {'▮'.repeat(evento.impacto)}
       </span>
     </div>
   );
@@ -274,6 +310,7 @@ const ICONE_DO_EVENTO: Record<EventoDaPartida['tipo'], string> = {
   submissao: '↵',
   'bloco-caiu': '↯',
   caiu: '☠',
+  evento: '⚑',
   fim: '■',
 };
 
@@ -309,6 +346,11 @@ export function Registro({
         return `${quem(evento.quem)} perdeu um bloco — restam ${evento.restantes}`;
       case 'caiu':
         return `${quem(evento.quem)} ficou sem torre`;
+      case 'evento': {
+        const nome = EVENTOS.find((e) => e.id === evento.id)?.nome ?? evento.id;
+        if (evento.fase === 'anunciado') return `${nome} a caminho`;
+        return evento.fase === 'comecou' ? `${nome} começou` : `${nome} acabou`;
+      }
       case 'fim':
         return `fim: ${evento.motivo}`;
     }

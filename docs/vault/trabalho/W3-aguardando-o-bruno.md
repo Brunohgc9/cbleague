@@ -38,7 +38,7 @@ Traga cada uma **com a recomendação**, não em branco.
 
 1. ~~Tirar a metade privada do bundle~~ ([[PR03-bundle-vaza-gabaritos|PR03]]) — feito em 2026-11-05 (ADR-018); os endpoints de gabarito seguem sem barreira até a PR04.
 2. **Ligar o juiz à tela de desafios** ([[PR01-juiz-desligado|PR01]]) — ligado no código; falta validar com um Piston real.
-3. Religar os eventos aleatórios ([[PR06-eventos-desligados|PR06]]).
+3. ~~Religar os eventos aleatórios~~ ([[PR06-eventos-desligados|PR06]]) — feito em 2026-11-05; falta o nevoeiro ter efeito visível em Trick Towers ([[C2-eventos-aleatorios|C2]]).
 4. Instalar medição de cobertura, antes de o rating ir para o servidor ([[PR08-cobertura-nunca-medida|PR08]]).
 
 Critério de saída da Fase 0: `grep` por casos ocultos e soluções no `dist/` retorna vazio; as 6 linguagens executam e julgam na tela.

@@ -7,7 +7,7 @@
 - [[PR03-bundle-vaza-gabaritos|PR03]] [resolvido] O bundle do navegador carrega os casos ocultos e os gabaritos
 - [[PR04-partida-confia-no-cliente|PR04]] [aberto] A partida aceita do cliente quantos casos passaram
 - [[PR05-biblioteca-pequena|PR05]] [aberto] A biblioteca é pequena demais para o formato
-- [[PR06-eventos-desligados|PR06]] [aberto] Eventos aleatórios desligados do motor novo
+- [[PR06-eventos-desligados|PR06]] [resolvido] Eventos aleatórios desligados do motor novo
 - [[PR07-worktrees-nao-integradas|PR07]] [aberto] Duas worktrees de agentes nunca integradas
 - [[PR08-cobertura-nunca-medida|PR08]] [aberto] Cobertura exigida, nunca medida
 - [[PR09-momento-magico|PR09]] [aberto] O momento da descoberta passa despercebido

@@ -36,7 +36,7 @@ import {
 } from '@cbleague/compete';
 
 import { FimDaPartida } from './FimDaPartida.js';
-import { CartaoDeCompetidor, Registro, Torre, formatarTempo } from './pecas.js';
+import { CartaoDeCompetidor, FaixaDeEvento, Registro, Torre, formatarTempo } from './pecas.js';
 
 const VELOCIDADES = [1, 2, 8] as const;
 
@@ -198,6 +198,13 @@ export function TelaDePartida({
 
       <div className="arena-corpo">
         <section className="arena-palco">
+          <FaixaDeEvento
+            ativo={partida.eventoAtivo}
+            anunciado={partida.eventoAnunciado}
+            agora={partida.agora}
+            nomes={nomes}
+          />
+
           {partida.modo === 'torres' ? (
             <div className="torres">
               {partida.placar.map((competidor) => (
@@ -217,7 +224,7 @@ export function TelaDePartida({
                   competidor={competidor}
                   posicao={i + 1}
                   lider={competidor.perfil.id === lider?.perfil.id}
-                  escondido={false}
+                  escondido={partida.nevoeiro && competidor.perfil.id !== eu.perfil.id}
                 />
               ))}
             </div>
