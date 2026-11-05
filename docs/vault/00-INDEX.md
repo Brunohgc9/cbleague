@@ -31,7 +31,7 @@ status: vigente
 - Contrato e regras: [[RG-regras-de-codigo|RG]] · arquitetura-alvo (proposta): [[AR-arquitetura-alvo|AR]] · ADRs: [[ADR-indice-das-adrs|ADR]]
 - Decisões: [[DC1-duas-camadas-de-execucao|DC1]] [[DC2-backend-aspnet-core|DC2]] [[DC3-glicko-2|DC3]] [[DC4-big-o-empirico|DC4]] [[DC5-sem-detector-de-ia|DC5]] · princípios [[PP1-nunca-so-assistir|PP1]] [[PP2-ensinar-a-maquina-primeiro|PP2]] [[PP3-um-unico-campo-de-visao|PP3]] [[PP4-o-andaime-tem-que-morrer|PP4]]
 - **Parado esperando o Bruno + próximo passo:** [[W3-aguardando-o-bruno|W3]]
-- Trabalho: [[W1-como-o-bruno-trabalha|W1]] · chaves de API: [[S2-seguranca-de-chaves|S2]] · armadilhas: [[areas/armadilhas|lista]]
+- Trabalho: [[W1-como-o-bruno-trabalha|W1]] · fontes completas de contexto: [[FT-fontes-de-contexto-completas|FT]] · chaves de API: [[S2-seguranca-de-chaves|S2]] · armadilhas: [[areas/armadilhas|lista]]
 
 ## Hubs
 - [[areas/codigo|Código como está]] · [[areas/decisoes|Decisões]] · [[areas/trabalho|Como trabalhar]]
