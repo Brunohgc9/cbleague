@@ -1,5 +1,7 @@
 # CBLeague — Arquitetura-alvo
 
+> **Reconciliação (2026-11-05).** Esta proposta foi escrita **sem ler** `docs/origem/`. Duas correções: (1) a preferência por .NET na origem (`origem/ADR-002`) se justifica por **competência do time**, não por motivo pessoal; (2) faltam aqui os módulos Identity (contas próprias), Progress (FSRS por padrão), Scoring e o transporte SignalR atrás de `IMatchTransport`. Mapa completo: `docs/vault/decisoes/OR-origem-e-divergencias.md`.
+
 > **Estado:** proposta para decisão · **Autor:** revisão de arquitetura sem os vieses do projeto · **Data:** 2026-11-03
 >
 > Este documento responde a uma pergunta: *se eu começasse o backend hoje, com o

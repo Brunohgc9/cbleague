@@ -136,6 +136,7 @@ const ROTULO_DE_AREA = {
   identidade: 'Identidade e progressão',
   plataforma: 'Plataforma',
   problemas: 'Problemas',
+  codigo: 'Código como está',
   decisoes: 'Decisões',
   armadilhas: 'Armadilhas',
   trabalho: 'Como trabalhar',
@@ -213,6 +214,9 @@ function gerarIndice(notas) {
 
   linhas.push(
     '',
+    '## O código como está (comece aqui para entender o projeto)',
+    '- [[MC-mapa-do-codigo|MC mapa]] · [[RN-regras-de-negocio|RN regras]] · [[AS-arquitetura-como-construida|AS arquitetura]] · [[ID-ideia-do-projeto|ID ideia]] · [[OR-origem-e-divergencias|OR origem]]',
+    '',
     '## O que decide tudo',
     '- Contrato e regras: [[RG-regras-de-codigo|RG]] · arquitetura-alvo (proposta): [[AR-arquitetura-alvo|AR]] · ADRs: [[ADR-indice-das-adrs|ADR]]',
     '- Decisões: [[DC1-duas-camadas-de-execucao|DC1]] [[DC2-backend-aspnet-core|DC2]] [[DC3-glicko-2|DC3]] [[DC4-big-o-empirico|DC4]] [[DC5-sem-detector-de-ia|DC5]] · princípios [[PP1-nunca-so-assistir|PP1]] [[PP2-ensinar-a-maquina-primeiro|PP2]] [[PP3-um-unico-campo-de-visao|PP3]] [[PP4-o-andaime-tem-que-morrer|PP4]]',
@@ -220,7 +224,7 @@ function gerarIndice(notas) {
     '- Trabalho: [[W1-como-o-bruno-trabalha|W1]] · chaves de API: [[S2-seguranca-de-chaves|S2]] · armadilhas: [[areas/armadilhas|lista]]',
     '',
     '## Hubs',
-    `- ${['decisoes', 'trabalho'].map((a) => `[[${AREAS_GERADAS}/${a}|${ROTULO_DE_AREA[a]}]]`).join(' · ')}`,
+    `- ${['codigo', 'decisoes', 'trabalho'].map((a) => `[[${AREAS_GERADAS}/${a}|${ROTULO_DE_AREA[a]}]]`).join(' · ')}`,
   );
 
   return linhas.join('\n') + '\n';

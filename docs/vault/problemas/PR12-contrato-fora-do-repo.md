@@ -2,13 +2,13 @@
 id: PR12
 tipo: problema
 area: problemas
-status: aberto
+status: resolvido
 prioridade: media
 depende_de: []
-arquivos: [AGENTS.md]
-verificado: 2026-11-03
+arquivos: [CLAUDE.md, AGENTS.md]
+verificado: 2026-11-05
 ---
-# PR12 — O contrato do projeto (CLAUDE.md) mora fora do repositório
+# PR12 — O contrato do projeto (CLAUDE.md) morava fora do repositório
 
 **Resumo:** o `CLAUDE.md` com as regras de código e as 5 decisões está em `C:\Users\hgc9b\Downloads\CLAUDE.md`, um nível acima do repositório; só o `AGENTS.md` é versionado.
 

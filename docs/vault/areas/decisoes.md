@@ -1,6 +1,6 @@
 # Decisões
 
-**Resumo:** 21 notas. Gerado por `npm run vault` — não edite à mão.
+**Resumo:** 22 notas. Gerado por `npm run vault` — não edite à mão.
 
 - [[ADR-indice-das-adrs|ADR]] [vigente] Índice das ADRs
 - [[AR-arquitetura-alvo|AR]] [proposta] Arquitetura-alvo (proposta)
@@ -13,6 +13,7 @@
 - [[E1-estetica-arcade-de-precisao|E1]] [vigente] Estética: LazyVim + tokyonight + pixel art
 - [[E2-inferencia-por-forma|E2]] [vigente] Inferência por forma do heap
 - [[G1-recompensa-legivel-como-prova|G1]] [vigente] Recompensa cosmética tem que ser prova
+- [[OR-origem-e-divergencias|OR]] [vigente] Documentos de origem e onde divergem do código e da proposta
 - [[PP1-nunca-so-assistir|PP1]] [vigente] Nunca deixar a pessoa só assistir
 - [[PP2-ensinar-a-maquina-primeiro|PP2]] [vigente] Ensinar a máquina antes do algoritmo
 - [[PP3-um-unico-campo-de-visao|PP3]] [vigente] Um único campo de visão

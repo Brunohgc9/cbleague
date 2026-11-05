@@ -17,12 +17,15 @@ status: vigente
 - [[areas/identidade|Identidade e progressão]]: 4 feito · 0 parcial · 3 falta
 - [[areas/plataforma|Plataforma]]: 4 feito · 2 parcial · 1 falta · 1 bloqueado
 
-## Problemas abertos (12) · resolvidos: 3
+## Problemas abertos (14) · resolvidos: 4
 - [[PR01-juiz-desligado|PR01]] [alta] O juiz está pronto e desligado
 - [[PR02-deploy-parado|PR02]] [alta] Deploy parado
 - [[PR03-bundle-vaza-gabaritos|PR03]] [alta] O bundle do navegador carrega os casos ocultos e os gabaritos
 - [[PR04-partida-confia-no-cliente|PR04]] [alta] A partida aceita do cliente quantos casos passaram
-- demais (8): [[PR05-biblioteca-pequena|PR05]] [[PR06-eventos-desligados|PR06]] [[PR07-worktrees-nao-integradas|PR07]] [[PR11-conta-em-localstorage|PR11]] [[PR12-contrato-fora-do-repo|PR12]] [[PR08-cobertura-nunca-medida|PR08]] [[PR09-momento-magico|PR09]] [[PR10-contador-de-terceiros|PR10]] — ver [[areas/problemas|problemas]]
+- demais (10): [[PR05-biblioteca-pequena|PR05]] [[PR06-eventos-desligados|PR06]] [[PR07-worktrees-nao-integradas|PR07]] [[PR11-conta-em-localstorage|PR11]] [[PR13-vocabulario-de-trace-duplicado|PR13]] [[PR14-escopo-vs-contraescopo|PR14]] [[PR08-cobertura-nunca-medida|PR08]] [[PR09-momento-magico|PR09]] [[PR10-contador-de-terceiros|PR10]] [[PR15-repositorio-github-com-nome-antigo|PR15]] — ver [[areas/problemas|problemas]]
+
+## O código como está (comece aqui para entender o projeto)
+- [[MC-mapa-do-codigo|MC mapa]] · [[RN-regras-de-negocio|RN regras]] · [[AS-arquitetura-como-construida|AS arquitetura]] · [[ID-ideia-do-projeto|ID ideia]] · [[OR-origem-e-divergencias|OR origem]]
 
 ## O que decide tudo
 - Contrato e regras: [[RG-regras-de-codigo|RG]] · arquitetura-alvo (proposta): [[AR-arquitetura-alvo|AR]] · ADRs: [[ADR-indice-das-adrs|ADR]]
@@ -31,4 +34,4 @@ status: vigente
 - Trabalho: [[W1-como-o-bruno-trabalha|W1]] · chaves de API: [[S2-seguranca-de-chaves|S2]] · armadilhas: [[areas/armadilhas|lista]]
 
 ## Hubs
-- [[areas/decisoes|Decisões]] · [[areas/trabalho|Como trabalhar]]
+- [[areas/codigo|Código como está]] · [[areas/decisoes|Decisões]] · [[areas/trabalho|Como trabalhar]]
