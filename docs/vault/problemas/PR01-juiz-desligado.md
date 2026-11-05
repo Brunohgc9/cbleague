@@ -6,13 +6,15 @@ status: aberto
 prioridade: alta
 depende_de: []
 arquivos: [apps/api, apps/demo/src/desafios/juiz.ts, apps/demo/src/desafios/linguagens.ts]
-verificado: 2026-11-03
+verificado: 2026-11-05
 ---
 # PR01 — O juiz está pronto e desligado
 
 **Resumo:** O backend compila e tem 41 testes.
 
 O backend compila e tem 41 testes. Nenhuma tela chama `criarClienteDoJuiz` (só a definição e os testes). O seletor do editor oferece 6 linguagens; 5 não executam. A tela é honesta sobre isso — avisa e desliga rodar/submeter —, mas é a maior distância do projeto entre "construído" e "usável". **Resolve:** Fase 0 da arquitetura.
+
+**Atualização 2026-11-05:** "submeter" (página de desafio e partida) e a correção da caça já chamam a API (`juizDaApi.ts`). **Falta:** rodar contra um Piston real (Docker parado) e as linguagens compiladas na tela. Ver docs/adr/ADR-018-gabaritos-no-servidor.md.
 
 ## Relacionados
 - [[D10-compilador-de-verdade|D10]]

@@ -18,11 +18,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { DESAFIOS } from '../src/desafios.js';
-import type { DesafioDeCodigo } from '../src/desafios.js';
+import { DESAFIOS_COMPLETOS as DESAFIOS, type DesafioCompleto } from './privado.js';
 
 /** Avalia a solução de referência e devolve a função que os casos chamam. */
-function carregar(desafio: DesafioDeCodigo): (...args: unknown[]) => unknown {
+function carregar(desafio: DesafioCompleto): (...args: unknown[]) => unknown {
   const criar = new Function(`${desafio.solucao}\n;return ${desafio.funcao};`) as () => unknown;
   const fn = criar();
   if (typeof fn !== 'function') {

@@ -9,7 +9,8 @@
  *
  * O que ele deliberadamente **não** faz: tocar em React, guardar estado global,
  * ou decidir o que a tela mostra. É `fetch` tipado mais uma máquina de estados
- * de quatro casos. Quem liga isso numa tela é outro arquivo, ainda não escrito.
+ * de quatro casos. Quem liga isso numa tela é `juizDaApi.ts` e as telas de
+ * desafio e de caça.
  */
 
 /** As seis linguagens do contrato. Bate com `CatalogoDeLinguagens` no backend. */
@@ -129,6 +130,18 @@ interface ProblemaHttp {
 
 const semBarraFinal = (url: string): string => url.replace(/\/+$/, '');
 
+const enviarCodigo = (codigo: string, sinal?: AbortSignal): RequestInit => ({
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ codigo }),
+  ...(sinal ? { signal: sinal } : {}),
+});
+
+const ler = (sinal?: AbortSignal): RequestInit => ({
+  method: 'GET',
+  ...(sinal ? { signal: sinal } : {}),
+});
+
 /**
  * Transforma a resposta ruim numa frase legível.
  *
@@ -154,9 +167,27 @@ const explicar = async (resposta: Response): Promise<ErroDoJuiz> => {
   return new ErroDoJuiz(mensagem, resposta.status);
 };
 
+/**
+ * A solução de referência de um desafio, ou o código correto de uma caça.
+ *
+ * Mora no servidor desde a PR03: o que estava no bundle estava na mão de quem
+ * abrisse o DevTools. Quem pede é o piloto automático e o rastro da caça, e a
+ * barreira de quem pode pedir é regra de partida (PR04, ADR-018).
+ */
+export interface Gabarito {
+  readonly id: string;
+  readonly codigo: string;
+}
+
 export interface ClienteDoJuiz {
   linguagens(sinal?: AbortSignal): Promise<readonly LinguagemDoJuiz[]>;
   submeter(pedido: PedidoDeSubmissao, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
+  /** Julga JavaScript contra **todos** os casos do desafio, os ocultos inclusive. */
+  submeterDesafio(id: string, codigo: string, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
+  /** Julga a correção de uma caça contra os casos dela. */
+  corrigirCaca(id: string, codigo: string, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
+  solucao(id: string, sinal?: AbortSignal): Promise<Gabarito>;
+  correto(id: string, sinal?: AbortSignal): Promise<Gabarito>;
 }
 
 export const criarClienteDoJuiz = ({ baseUrl, fetch: buscar }: OpcoesDoCliente): ClienteDoJuiz => {
@@ -194,6 +225,18 @@ export const criarClienteDoJuiz = ({ baseUrl, fetch: buscar }: OpcoesDoCliente):
         body: JSON.stringify(pedido),
         ...(sinal ? { signal: sinal } : {}),
       }),
+
+    submeterDesafio: (id, codigo, sinal) =>
+      pedir<ResultadoDaSubmissao>(`/desafios/${encodeURIComponent(id)}/submissoes`, enviarCodigo(codigo, sinal)),
+
+    corrigirCaca: (id, codigo, sinal) =>
+      pedir<ResultadoDaSubmissao>(`/cacas/${encodeURIComponent(id)}/correcoes`, enviarCodigo(codigo, sinal)),
+
+    solucao: (id, sinal) =>
+      pedir<Gabarito>(`/desafios/${encodeURIComponent(id)}/solucao`, ler(sinal)),
+
+    correto: (id, sinal) =>
+      pedir<Gabarito>(`/cacas/${encodeURIComponent(id)}/correto`, ler(sinal)),
   };
 };
 

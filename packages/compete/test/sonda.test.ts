@@ -19,11 +19,10 @@
 import { describe, expect, it } from 'vitest';
 import { executar, melhorForma } from '@cbleague/inferencia';
 
-import { DESAFIOS } from '../src/desafios.js';
-import type { DesafioDeCodigo } from '../src/desafios.js';
+import { DESAFIOS_COMPLETOS as DESAFIOS, type DesafioCompleto } from './privado.js';
 
 /** Monta o programa completo: a solução mais uma chamada com o caso visível. */
-function programa(desafio: DesafioDeCodigo): string {
+function programa(desafio: DesafioCompleto): string {
   const caso = desafio.casos.find((c) => c.oculto !== true) ?? desafio.casos[0];
   const args = (caso?.entrada ?? []).map((e) => JSON.stringify(e)).join(', ');
   return `${desafio.solucao}\n${desafio.funcao}(${args});`;
@@ -69,7 +68,7 @@ describe('a inferência atravessa todos os desafios', () => {
     const anagramas = DESAFIOS.find((d) => d.id === 'anagramas');
     expect(anagramas, 'sumiu o desafio de anagramas').toBeDefined();
 
-    const melhor = melhorForma(executar(programa(anagramas as DesafioDeCodigo)));
+    const melhor = melhorForma(executar(programa(anagramas as DesafioCompleto)));
     expect(melhor?.inferencia.classe).not.toBe('grafo');
     expect(melhor?.inferencia.classe).not.toBe('dag');
   });

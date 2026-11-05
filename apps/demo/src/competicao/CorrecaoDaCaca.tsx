@@ -21,7 +21,7 @@ import type { JSX } from 'react';
 import type { DesafioDeCaca } from '@cbleague/compete';
 
 import { EditorDeCodigo } from './EditorDeCodigo.js';
-import { executar } from './executor.js';
+import { juizDaApi } from '../desafios/juizDaApi.js';
 
 export interface CorrecaoDaCacaProps {
   readonly desafio: DesafioDeCaca;
@@ -47,16 +47,20 @@ export function CorrecaoDaCaca({
     setRodando(true);
     setFalha(null);
 
-    const resultado = await executar({
-      codigo,
-      funcao: desafio.funcao,
-      casos: desafio.casos,
-      comparador: desafio.comparador,
-    });
-
-    setRodando(false);
-    setFalha(resultado.falhaGeral ?? null);
-    onSubmeter(resultado.aprovados, resultado.total);
+    try {
+      const resultado = await juizDaApi.corrigirCaca(desafio.id, codigo);
+      setFalha(
+        resultado.veredito === 'erro-de-execucao' || resultado.veredito === 'erro-de-compilacao'
+          ? (resultado.casos.find((c) => c.detalhe)?.detalhe ?? 'o código não rodou')
+          : null,
+      );
+      onSubmeter(resultado.aprovados, resultado.total);
+    } catch (erro) {
+      // O juiz não respondeu: não houve submissão, então nada é contado.
+      setFalha(`o juiz não respondeu (${erro instanceof Error ? erro.message : 'erro'}). Nada foi submetido.`);
+    } finally {
+      setRodando(false);
+    }
   };
 
   return (

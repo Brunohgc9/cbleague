@@ -17,10 +17,9 @@ status: vigente
 - [[areas/identidade|Identidade e progressão]]: 4 feito · 0 parcial · 3 falta
 - [[areas/plataforma|Plataforma]]: 4 feito · 2 parcial · 1 falta · 1 bloqueado
 
-## Problemas abertos (14) · resolvidos: 4
+## Problemas abertos (13) · resolvidos: 5
 - [[PR01-juiz-desligado|PR01]] [alta] O juiz está pronto e desligado
 - [[PR02-deploy-parado|PR02]] [alta] Deploy parado
-- [[PR03-bundle-vaza-gabaritos|PR03]] [alta] O bundle do navegador carrega os casos ocultos e os gabaritos
 - [[PR04-partida-confia-no-cliente|PR04]] [alta] A partida aceita do cliente quantos casos passaram
 - demais (10): [[PR05-biblioteca-pequena|PR05]] [[PR06-eventos-desligados|PR06]] [[PR07-worktrees-nao-integradas|PR07]] [[PR11-conta-em-localstorage|PR11]] [[PR13-vocabulario-de-trace-duplicado|PR13]] [[PR14-escopo-vs-contraescopo|PR14]] [[PR08-cobertura-nunca-medida|PR08]] [[PR09-momento-magico|PR09]] [[PR10-contador-de-terceiros|PR10]] [[PR15-repositorio-github-com-nome-antigo|PR15]] — ver [[areas/problemas|problemas]]
 

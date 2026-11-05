@@ -39,7 +39,7 @@ Nome 3–18 caracteres, `[\p{L}\p{N}._-]`. Guardada em `localStorage`, sem e-mai
 10: Fundador, Desafiante, Veterano (mil partidas), Dominante, Demolidor, Sequência de dez, Mil problemas, Poliglota, Primeira vitória, Persistente. Raridades: comum, incomum, rara, lendária.
 
 ## Juiz (`apps/api`)
-Parede **3.000 ms**, compilação **10.000 ms**, memória **262.144 KB**, orçamento da submissão 30.000 ms. Vereditos: Aceito, ErroDeCompilacao, ErroDeExecucao, TempoExcedido, MemoriaExcedida. Caso oculto não devolve esperado.
+Parede **3.000 ms**, compilação **10.000 ms**, memória **262.144 KB**, orçamento da submissão 30.000 ms. Vereditos: Aceito, ErroDeCompilacao, ErroDeExecucao, TempoExcedido, MemoriaExcedida. Caso oculto não devolve esperado. Casos ocultos e gabaritos moram na API (ADR-018); "submeter" sempre vai ao juiz.
 
 ## Inferência (`forma.ts`, `heap.ts`)
 Classes: sequência, matriz, mapa, lista, lista-dupla, lista-circular, árvore-binária, árvore, dag, grafo, indeterminada. Foto do heap: até **4.000 nós, profundidade 64, 512 campos**. Confiança baixa = indeterminada, nunca chute (DC4 no espírito).

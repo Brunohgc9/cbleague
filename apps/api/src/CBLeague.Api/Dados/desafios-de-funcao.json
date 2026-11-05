@@ -1,0 +1,678 @@
+[
+ {
+  "id": "duas-somas",
+  "funcao": "duasSomas",
+  "comparador": "exato",
+  "solucao": "function duasSomas(nums, alvo) {\n  const visto = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const falta = alvo - nums[i];\n    if (visto.has(falta)) return [visto.get(falta), i];\n    visto.set(nums[i], i);\n  }\n  return [];\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      2,
+      7,
+      11,
+      15
+     ],
+     9
+    ],
+    "esperado": [
+     0,
+     1
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      3,
+      2,
+      4
+     ],
+     6
+    ],
+    "esperado": [
+     1,
+     2
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      3,
+      3
+     ],
+     6
+    ],
+    "esperado": [
+     0,
+     1
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      -1,
+      -2,
+      -3,
+      -4,
+      -5
+     ],
+     -8
+    ],
+    "esperado": [
+     2,
+     4
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      0,
+      4,
+      3,
+      0
+     ],
+     0
+    ],
+    "esperado": [
+     0,
+     3
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     9
+    ],
+    "esperado": [
+     3,
+     4
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      5,
+      75,
+      25
+     ],
+     100
+    ],
+    "esperado": [
+     1,
+     2
+    ],
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "balanceado",
+  "funcao": "estaBalanceado",
+  "comparador": "exato",
+  "solucao": "function estaBalanceado(s) {\n  const par = { ')': '(', ']': '[', '}': '{' };\n  const pilha = [];\n  for (const c of s) {\n    if (c === '(' || c === '[' || c === '{') pilha.push(c);\n    else if (pilha.pop() !== par[c]) return false;\n  }\n  return pilha.length === 0;\n}",
+  "casos": [
+   {
+    "entrada": [
+     "()"
+    ],
+    "esperado": true,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "()[]{}"
+    ],
+    "esperado": true,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "(]"
+    ],
+    "esperado": false,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "([)]"
+    ],
+    "esperado": false,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "{[]}"
+    ],
+    "esperado": true,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     ""
+    ],
+    "esperado": true,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     "((("
+    ],
+    "esperado": false,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "melhor-lucro",
+  "funcao": "melhorLucro",
+  "comparador": "exato",
+  "solucao": "function melhorLucro(precos) {\n  let menor = Infinity;\n  let lucro = 0;\n  for (const preco of precos) {\n    if (preco < menor) menor = preco;\n    else if (preco - menor > lucro) lucro = preco - menor;\n  }\n  return lucro;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      7,
+      1,
+      5,
+      3,
+      6,
+      4
+     ]
+    ],
+    "esperado": 5,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      7,
+      6,
+      4,
+      3,
+      1
+     ]
+    ],
+    "esperado": 0,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      2,
+      4,
+      1
+     ]
+    ],
+    "esperado": 2,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1
+     ]
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      3,
+      3,
+      3,
+      3
+     ]
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      2,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ]
+    ],
+    "esperado": 2,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      5,
+      4,
+      3,
+      2,
+      1,
+      10
+     ]
+    ],
+    "esperado": 9,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "maior-substring",
+  "funcao": "maiorSubstring",
+  "comparador": "exato",
+  "solucao": "function maiorSubstring(s) {\n  const ultimo = new Map();\n  let inicio = 0;\n  let maior = 0;\n  for (let i = 0; i < s.length; i++) {\n    const c = s[i];\n    if (ultimo.has(c) && ultimo.get(c) >= inicio) inicio = ultimo.get(c) + 1;\n    ultimo.set(c, i);\n    maior = Math.max(maior, i - inicio + 1);\n  }\n  return maior;\n}",
+  "casos": [
+   {
+    "entrada": [
+     "abcabcbb"
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "bbbbb"
+    ],
+    "esperado": 1,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     "pwwkew"
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     ""
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     "abba"
+    ],
+    "esperado": 2,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     "dvdf"
+    ],
+    "esperado": 3,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "anagramas",
+  "funcao": "agruparAnagramas",
+  "comparador": "conjunto",
+  "solucao": "function agruparAnagramas(palavras) {\n  const grupos = new Map();\n  for (const palavra of palavras) {\n    const chave = palavra.split('').sort().join('');\n    if (!grupos.has(chave)) grupos.set(chave, []);\n    grupos.get(chave).push(palavra);\n  }\n  return [...grupos.values()];\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      "ovo",
+      "voo",
+      "sol",
+      "los",
+      "amor",
+      "roma"
+     ]
+    ],
+    "esperado": [
+     [
+      "ovo",
+      "voo"
+     ],
+     [
+      "sol",
+      "los"
+     ],
+     [
+      "amor",
+      "roma"
+     ]
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      ""
+     ]
+    ],
+    "esperado": [
+     [
+      ""
+     ]
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      "a"
+     ]
+    ],
+    "esperado": [
+     [
+      "a"
+     ]
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      "eat",
+      "tea",
+      "tan",
+      "ate",
+      "nat",
+      "bat"
+     ]
+    ],
+    "esperado": [
+     [
+      "eat",
+      "tea",
+      "ate"
+     ],
+     [
+      "tan",
+      "nat"
+     ],
+     [
+      "bat"
+     ]
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     []
+    ],
+    "esperado": [],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      "abc",
+      "bca",
+      "cab",
+      "xyz"
+     ]
+    ],
+    "esperado": [
+     [
+      "abc",
+      "bca",
+      "cab"
+     ],
+     [
+      "xyz"
+     ]
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      "aa",
+      "aa",
+      "aa"
+     ]
+    ],
+    "esperado": [
+     [
+      "aa",
+      "aa",
+      "aa"
+     ]
+    ],
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "moedas",
+  "funcao": "moedas",
+  "comparador": "exato",
+  "solucao": "function moedas(moedas, alvo) {\n  const dp = new Array(alvo + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let valor = 1; valor <= alvo; valor++) {\n    for (const moeda of moedas) {\n      if (moeda <= valor) dp[valor] = Math.min(dp[valor], dp[valor - moeda] + 1);\n    }\n  }\n  return dp[alvo] === Infinity ? -1 : dp[alvo];\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      1,
+      3,
+      4
+     ],
+     6
+    ],
+    "esperado": 2,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1,
+      2,
+      5
+     ],
+     11
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      2
+     ],
+     3
+    ],
+    "esperado": -1,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1
+     ],
+     0
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      186,
+      419,
+      83,
+      408
+     ],
+     6249
+    ],
+    "esperado": 20,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      2,
+      5,
+      10
+     ],
+     1
+    ],
+    "esperado": -1,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      1,
+      5,
+      10,
+      25
+     ],
+     30
+    ],
+    "esperado": 2,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "ilhas",
+  "funcao": "numeroDeIlhas",
+  "comparador": "exato",
+  "solucao": "function numeroDeIlhas(grade) {\n  const linhas = grade.length;\n  const colunas = linhas > 0 ? grade[0].length : 0;\n  const visto = grade.map((linha) => linha.map(() => false));\n  let ilhas = 0;\n\n  const afundar = (i, j) => {\n    const pilha = [[i, j]];\n    while (pilha.length > 0) {\n      const [y, x] = pilha.pop();\n      if (y < 0 || x < 0 || y >= linhas || x >= colunas) continue;\n      if (visto[y][x] || grade[y][x] === 0) continue;\n      visto[y][x] = true;\n      pilha.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);\n    }\n  };\n\n  for (let i = 0; i < linhas; i++) {\n    for (let j = 0; j < colunas; j++) {\n      if (grade[i][j] === 1 && !visto[i][j]) {\n        ilhas++;\n        afundar(i, j);\n      }\n    }\n  }\n  return ilhas;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      [
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    "esperado": 0,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      [
+       1,
+       0,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ]
+    ],
+    "esperado": 1,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      [
+       1
+      ]
+     ]
+    ],
+    "esperado": 1,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      [
+       0
+      ]
+     ]
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "esperado": 2,
+    "oculto": true
+   }
+  ]
+ }
+]

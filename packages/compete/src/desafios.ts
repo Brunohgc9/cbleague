@@ -7,10 +7,11 @@
  * contra casos de teste. As duas coisas convivem numa partida porque medem
  * habilidades diferentes: uma é leitura de problema, a outra é execução.
  *
- * Cada desafio carrega a **solução de referência**. Ela serve para duas coisas:
- * validar os próprios casos de teste no CI, e alimentar o piloto automático —
- * que digita a solução na tela para demonstrar a mecânica sem depender de
- * alguém codar ao vivo na frente de uma sala.
+ * **Aqui mora só o que o aluno pode ver.** Os casos ocultos e a solução de
+ * referência moram em `apps/api/src/CBLeague.Api/Dados/`: tudo que está neste
+ * pacote vai para o bundle do navegador, e um caso oculto que viaja no bundle
+ * deixa de ser oculto (PR03, ADR-018). O juiz da API é quem corrige; a solução
+ * de referência chega sob demanda, pelo endpoint de gabarito.
  */
 
 /**
@@ -26,7 +27,7 @@ export type Comparador = 'exato' | 'conjunto';
 export interface CasoDeTeste {
   readonly entrada: readonly unknown[];
   readonly esperado: unknown;
-  /** Caso escondido: aparece só depois da submissão, como num juiz de verdade. */
+  /** Caso escondido. Só existe no lado do servidor; no pacote público a marca não aparece. */
   readonly oculto?: boolean;
 }
 
@@ -41,15 +42,20 @@ export interface DesafioDeCodigo {
   readonly funcao: string;
   /** O que já vem escrito no editor. */
   readonly assinatura: string;
+  /** Só os casos visíveis. Os ocultos moram no servidor. */
   readonly casos: readonly CasoDeTeste[];
+  /**
+   * Quantos casos o juiz roda, visíveis e ocultos. É o que a partida pontua:
+   * a conta de casos não pode depender de ter os ocultos em mãos.
+   * `test/desafios-privados.test.ts` prova que bate com o dado privado.
+   */
+  readonly totalDeCasos: number;
   /**
    * `exato` compara com igualdade profunda; `conjunto` ignora a ordem — usado
    * quando o problema aceita qualquer ordem de saída, e cobrar ordem seria
    * reprovar uma resposta certa.
    */
   readonly comparador: Comparador;
-  /** Solução de referência. Alimenta o piloto automático e valida os casos. */
-  readonly solucao: string;
   readonly dica: string;
   /**
    * O que a inferência lê da **solução de referência** rodando no primeiro caso
@@ -86,22 +92,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[2, 7, 11, 15], 9], esperado: [0, 1] },
       { entrada: [[3, 2, 4], 6], esperado: [1, 2] },
       { entrada: [[3, 3], 6], esperado: [0, 1] },
-      { entrada: [[-1, -2, -3, -4, -5], -8], esperado: [2, 4], oculto: true },
-      { entrada: [[0, 4, 3, 0], 0], esperado: [0, 3], oculto: true },
-      // Os dois últimos números: pega quem varre só o começo do vetor.
-      { entrada: [[1, 2, 3, 4, 5], 9], esperado: [3, 4], oculto: true },
-      { entrada: [[5, 75, 25], 100], esperado: [1, 2], oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'exato',
-    solucao: `function duasSomas(nums, alvo) {
-  const visto = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    const falta = alvo - nums[i];
-    if (visto.has(falta)) return [visto.get(falta), i];
-    visto.set(nums[i], i);
-  }
-  return [];
-}`,
     dica: 'Guarde o que já passou num Map: o complemento vira consulta O(1).',
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
@@ -122,20 +115,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: ['()[]{}'], esperado: true },
       { entrada: ['(]'], esperado: false },
       { entrada: ['([)]'], esperado: false },
-      { entrada: ['{[]}'], esperado: true, oculto: true },
-      { entrada: [''], esperado: true, oculto: true },
-      { entrada: ['((('], esperado: false, oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'exato',
-    solucao: `function estaBalanceado(s) {
-  const par = { ')': '(', ']': '[', '}': '{' };
-  const pilha = [];
-  for (const c of s) {
-    if (c === '(' || c === '[' || c === '{') pilha.push(c);
-    else if (pilha.pop() !== par[c]) return false;
-  }
-  return pilha.length === 0;
-}`,
     dica: 'O último que abriu é o primeiro que fecha — isso é uma pilha.',
     estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
@@ -155,23 +137,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[7, 1, 5, 3, 6, 4]], esperado: 5 },
       { entrada: [[7, 6, 4, 3, 1]], esperado: 0 },
       { entrada: [[2, 4, 1]], esperado: 2 },
-      { entrada: [[1]], esperado: 0, oculto: true },
-      { entrada: [[3, 3, 3, 3]], esperado: 0, oculto: true },
-      // Vale e volta: o melhor par não é o menor com o maior do vetor.
-      { entrada: [[2, 1, 2, 1, 0, 1, 2]], esperado: 2, oculto: true },
-      // O maior lucro está no fim, depois de uma queda longa.
-      { entrada: [[5, 4, 3, 2, 1, 10]], esperado: 9, oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'exato',
-    solucao: `function melhorLucro(precos) {
-  let menor = Infinity;
-  let lucro = 0;
-  for (const preco of precos) {
-    if (preco < menor) menor = preco;
-    else if (preco - menor > lucro) lucro = preco - menor;
-  }
-  return lucro;
-}`,
     dica: 'Guarde o menor preço até aqui: cada dia responde "e se eu vendesse hoje?".',
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
@@ -191,23 +159,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: ['abcabcbb'], esperado: 3 },
       { entrada: ['bbbbb'], esperado: 1 },
       { entrada: ['pwwkew'], esperado: 3 },
-      { entrada: [''], esperado: 0, oculto: true },
-      { entrada: ['abba'], esperado: 2, oculto: true },
-      { entrada: ['dvdf'], esperado: 3, oculto: true },
     ],
+    totalDeCasos: 6,
     comparador: 'exato',
-    solucao: `function maiorSubstring(s) {
-  const ultimo = new Map();
-  let inicio = 0;
-  let maior = 0;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (ultimo.has(c) && ultimo.get(c) >= inicio) inicio = ultimo.get(c) + 1;
-    ultimo.set(c, i);
-    maior = Math.max(maior, i - inicio + 1);
-  }
-  return maior;
-}`,
     dica: 'A esquerda da janela pula para depois da ocorrência anterior — nunca volta.',
     estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
@@ -234,32 +188,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       },
       { entrada: [['']], esperado: [['']] },
       { entrada: [['a']], esperado: [['a']] },
-      {
-        entrada: [['eat', 'tea', 'tan', 'ate', 'nat', 'bat']],
-        esperado: [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']],
-        oculto: true,
-      },
-      // Lista vazia: o acumulador tem que nascer vazio, não quebrar.
-      { entrada: [[]], esperado: [], oculto: true },
-      // Três do mesmo grupo e um sozinho, com letras que não se repetem.
-      {
-        entrada: [['abc', 'bca', 'cab', 'xyz']],
-        esperado: [['abc', 'bca', 'cab'], ['xyz']],
-        oculto: true,
-      },
-      // Palavras idênticas: cada uma entra no grupo, nenhuma é descartada.
-      { entrada: [['aa', 'aa', 'aa']], esperado: [['aa', 'aa', 'aa']], oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'conjunto',
-    solucao: `function agruparAnagramas(palavras) {
-  const grupos = new Map();
-  for (const palavra of palavras) {
-    const chave = palavra.split('').sort().join('');
-    if (!grupos.has(chave)) grupos.set(chave, []);
-    grupos.get(chave).push(palavra);
-  }
-  return [...grupos.values()];
-}`,
     dica: 'Anagramas têm as mesmas letras: a palavra ordenada é a chave do grupo.',
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
@@ -279,25 +210,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       { entrada: [[1, 3, 4], 6], esperado: 2 },
       { entrada: [[1, 2, 5], 11], esperado: 3 },
       { entrada: [[2], 3], esperado: -1 },
-      { entrada: [[1], 0], esperado: 0, oculto: true },
-      { entrada: [[186, 419, 83, 408], 6249], esperado: 20, oculto: true },
-      // Alvo menor que a menor moeda: impossível, e não é zero.
-      { entrada: [[2, 5, 10], 1], esperado: -1, oculto: true },
-      // Guloso erra aqui se o conjunto não for canônico; este é canônico e
-      // dá 25+5 — serve de contraste com o caso [1,3,4] lá em cima.
-      { entrada: [[1, 5, 10, 25], 30], esperado: 2, oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'exato',
-    solucao: `function moedas(moedas, alvo) {
-  const dp = new Array(alvo + 1).fill(Infinity);
-  dp[0] = 0;
-  for (let valor = 1; valor <= alvo; valor++) {
-    for (const moeda of moedas) {
-      if (moeda <= valor) dp[valor] = Math.min(dp[valor], dp[valor - moeda] + 1);
-    }
-  }
-  return dp[alvo] === Infinity ? -1 : dp[alvo];
-}`,
     dica: 'Guloso falha: com {1,3,4} e alvo 6, pegar 4 primeiro dá 3 moedas em vez de 2.',
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
@@ -327,57 +242,9 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
       },
       { entrada: [[[0, 0], [0, 0]]], esperado: 0 },
       { entrada: [[[1, 0, 1, 0, 1]]], esperado: 3 },
-      {
-        entrada: [
-          [
-            [1, 1, 1],
-            [0, 1, 0],
-            [1, 1, 1],
-          ],
-        ],
-        esperado: 1,
-        oculto: true,
-      },
-      // Uma célula só, e nenhuma: as duas bordas da grade mínima.
-      { entrada: [[[1]]], esperado: 1, oculto: true },
-      { entrada: [[[0]]], esperado: 0, oculto: true },
-      /**
-       * A diagonal **não** liga.
-       *
-       * É o defeito clássico deste problema: quem varre os oito vizinhos em
-       * vez de quatro responde 1 aqui, e passa em todos os outros casos. Sem
-       * este caso, a solução errada é aprovada.
-       */
-      { entrada: [[[1, 0], [0, 1]]], esperado: 2, oculto: true },
     ],
+    totalDeCasos: 7,
     comparador: 'exato',
-    solucao: `function numeroDeIlhas(grade) {
-  const linhas = grade.length;
-  const colunas = linhas > 0 ? grade[0].length : 0;
-  const visto = grade.map((linha) => linha.map(() => false));
-  let ilhas = 0;
-
-  const afundar = (i, j) => {
-    const pilha = [[i, j]];
-    while (pilha.length > 0) {
-      const [y, x] = pilha.pop();
-      if (y < 0 || x < 0 || y >= linhas || x >= colunas) continue;
-      if (visto[y][x] || grade[y][x] === 0) continue;
-      visto[y][x] = true;
-      pilha.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
-    }
-  };
-
-  for (let i = 0; i < linhas; i++) {
-    for (let j = 0; j < colunas; j++) {
-      if (grade[i][j] === 1 && !visto[i][j]) {
-        ilhas++;
-        afundar(i, j);
-      }
-    }
-  }
-  return ilhas;
-}`,
     dica: 'Ao achar terra nova, afunde a ilha inteira: o contador sobe uma vez por componente.',
     estruturaDaSolucao: { classe: 'matriz', confianca: 0.95 },
   },

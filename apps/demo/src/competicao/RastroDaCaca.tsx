@@ -19,17 +19,27 @@
  * uma linha, e mostrar trinta linhas iguais para destacar uma é esconder a
  * resposta dentro da resposta.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import type { DesafioDeCaca } from '@cbleague/compete';
 import { executar, melhorForma } from '@cbleague/inferencia';
 import { Estrutura } from '@cbleague/visual';
 
+import type { Gabarito } from '../desafios/juiz.js';
+import { juizDaApi } from '../desafios/juizDaApi.js';
+
+/** Como o rastro obtém o código certo. Injetável para o teste não precisar de rede. */
+export type BuscarCorreto = (id: string, sinal?: AbortSignal) => Promise<Gabarito>;
+
 export interface RastroDaCacaProps {
   readonly desafios: readonly DesafioDeCaca[];
+  readonly buscarCorreto?: BuscarCorreto;
 }
 
-export function RastroDaCaca({ desafios }: RastroDaCacaProps): JSX.Element | null {
+export function RastroDaCaca({
+  desafios,
+  buscarCorreto = juizDaApi.correto,
+}: RastroDaCacaProps): JSX.Element | null {
   if (desafios.length === 0) return null;
 
   return (
@@ -42,7 +52,7 @@ export function RastroDaCaca({ desafios }: RastroDaCacaProps): JSX.Element | nul
       </h3>
 
       {desafios.map((desafio) => (
-        <UmRastro key={desafio.id} desafio={desafio} />
+        <UmRastro key={desafio.id} desafio={desafio} buscarCorreto={buscarCorreto} />
       ))}
     </section>
   );
@@ -68,25 +78,41 @@ function linhasQueMudaram(quebrado: string, correto: string): number {
   return diferentes + sobras;
 }
 
-function UmRastro({ desafio }: { readonly desafio: DesafioDeCaca }): JSX.Element {
-  const quebrada = desafio.codigo.split('\n')[desafio.linhaDoDefeito - 1]?.trim() ?? '';
-  const corrigida = desafio.correto.split('\n')[desafio.linhaDoDefeito - 1]?.trim() ?? '';
-  // Foi o `Troco mínimo` que mostrou isto rodando: o conserto dele troca guloso
-  // por programação dinâmica, e o par de linhas exibia um `while` contra um
-  // `dp[valor] = Math.min(...)` como se um virasse o outro.
-  const reescrito = linhasQueMudaram(desafio.codigo, desafio.correto) > 2;
+type Correto =
+  | { readonly estado: 'carregando' }
+  | { readonly estado: 'erro' }
+  | { readonly estado: 'pleno'; readonly codigo: string };
 
-  // A inferência roda uma vez, no fim, e só sobre a **nossa** solução. É código
-  // nosso: o Worker existe para conter laço infinito de aluno, e aqui não há
-  // aluno. `useMemo` porque o diálogo de fim re-renderiza com o relógio do pai.
-  const forma = useMemo(() => {
-    const caso = desafio.casos.find((c) => c.oculto !== true) ?? desafio.casos[0];
-    const execucao = executar(desafio.correto, {
-      entrada: desafio.funcao,
-      argumentos: [...(caso?.entrada ?? [])],
-    });
-    return melhorForma(execucao);
-  }, [desafio.correto, desafio.funcao, desafio.casos, desafio.id]);
+/**
+ * O código certo mora na API (ADR-018): o bundle não o carrega. Este rastro só
+ * existe depois que a partida acabou, que é quando pedir o gabarito faz sentido.
+ */
+function useCorreto(id: string, buscar: BuscarCorreto): Correto {
+  const [correto, setCorreto] = useState<Correto>({ estado: 'carregando' });
+
+  useEffect(() => {
+    const controle = new AbortController();
+    setCorreto({ estado: 'carregando' });
+    buscar(id, controle.signal).then(
+      (g) => setCorreto({ estado: 'pleno', codigo: g.codigo }),
+      () => {
+        if (!controle.signal.aborted) setCorreto({ estado: 'erro' });
+      },
+    );
+    return () => controle.abort();
+  }, [id, buscar]);
+
+  return correto;
+}
+
+function UmRastro({
+  desafio,
+  buscarCorreto,
+}: {
+  readonly desafio: DesafioDeCaca;
+  readonly buscarCorreto: BuscarCorreto;
+}): JSX.Element {
+  const correto = useCorreto(desafio.id, buscarCorreto);
 
   return (
     <article className="rastro-item">
@@ -95,13 +121,58 @@ function UmRastro({ desafio }: { readonly desafio: DesafioDeCaca }): JSX.Element
         <span className="rastro-item-linha">linha {desafio.linhaDoDefeito}</span>
       </header>
 
+      {correto.estado === 'carregando' && (
+        <p className="rastro-aviso" role="status">
+          buscando o código certo…
+        </p>
+      )}
+      {correto.estado === 'erro' && (
+        <p className="rastro-aviso" role="alert">
+          Não deu para buscar o código certo agora: o juiz está fora do ar.
+        </p>
+      )}
+      {correto.estado === 'pleno' && <ComCorreto desafio={desafio} correto={correto.codigo} />}
+
+      <p className="rastro-porque">{desafio.causas[desafio.causaCerta]}</p>
+    </article>
+  );
+}
+
+function ComCorreto({
+  desafio,
+  correto,
+}: {
+  readonly desafio: DesafioDeCaca;
+  readonly correto: string;
+}): JSX.Element {
+  const quebrada = desafio.codigo.split('\n')[desafio.linhaDoDefeito - 1]?.trim() ?? '';
+  const corrigida = correto.split('\n')[desafio.linhaDoDefeito - 1]?.trim() ?? '';
+  // Foi o `Troco mínimo` que mostrou isto rodando: o conserto dele troca guloso
+  // por programação dinâmica, e o par de linhas exibia um `while` contra um
+  // `dp[valor] = Math.min(...)` como se um virasse o outro.
+  const reescrito = linhasQueMudaram(desafio.codigo, correto) > 2;
+
+  // A inferência roda uma vez, no fim, e só sobre a **nossa** solução. É código
+  // nosso: o Worker existe para conter laço infinito de aluno, e aqui não há
+  // aluno. `useMemo` porque o diálogo de fim re-renderiza com o relógio do pai.
+  const forma = useMemo(() => {
+    const caso = desafio.casos.find((c) => c.oculto !== true) ?? desafio.casos[0];
+    const execucao = executar(correto, {
+      entrada: desafio.funcao,
+      argumentos: [...(caso?.entrada ?? [])],
+    });
+    return melhorForma(execucao);
+  }, [correto, desafio.funcao, desafio.casos]);
+
+  return (
+    <>
       {reescrito ? (
         <div className="rastro-reescrito">
           <p className="rastro-aviso">
             Aqui o conserto não é uma linha: a abordagem inteira muda.
           </p>
           <pre className="rastro-codigo">
-            <code>{desafio.correto}</code>
+            <code>{correto}</code>
           </pre>
         </div>
       ) : (
@@ -121,13 +192,11 @@ function UmRastro({ desafio }: { readonly desafio: DesafioDeCaca }): JSX.Element
         </dl>
       )}
 
-      <p className="rastro-porque">{desafio.causas[desafio.causaCerta]}</p>
-
       {/* A estrutura que o código certo constrói. Quando a inferência não acha
           nada, a seção some — o resto do rastro continua útil sozinho. */}
       {forma !== null && forma.inferencia.classe !== 'indeterminada' && (
         <Estrutura inferencia={forma.inferencia} className="rastro-estrutura" />
       )}
-    </article>
+    </>
   );
 }

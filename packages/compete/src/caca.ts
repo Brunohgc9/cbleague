@@ -91,8 +91,11 @@ export interface DesafioDeCaca {
   /** Quatro causas plausíveis; uma certa. É o degrau "explicar". */
   readonly causas: readonly string[];
   readonly causaCerta: number;
-  /** O mesmo código sem o defeito. Vira o rastro mostrado no fim. */
-  readonly correto: string;
+  /**
+   * O código sem o defeito (que vira o rastro do fim) **não está aqui**: é a
+   * resposta da caça, e o que está neste pacote vai para o bundle. Mora em
+   * `apps/api/.../Dados/cacas.json` e chega pelo endpoint de gabarito (ADR-018).
+   */
 }
 
 /**
@@ -149,15 +152,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'Lista vazia devolve 0 por acidente, e não porque o código trate o caso.',
     ],
     causaCerta: 0,
-    correto: `function melhorLucro(precos) {
-  let menor = Infinity;
-  let lucro = 0;
-  for (const preco of precos) {
-    if (preco < menor) menor = preco;
-    else if (preco - menor > lucro) lucro = preco - menor;
-  }
-  return lucro;
-}`,
   },
 
   {
@@ -198,15 +192,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'A string vazia deveria devolver `false`, e o código devolve `true`.',
     ],
     causaCerta: 0,
-    correto: `function estaBalanceado(s) {
-  const par = { ')': '(', ']': '[', '}': '{' };
-  const pilha = [];
-  for (const c of s) {
-    if (c === '(' || c === '[' || c === '{') pilha.push(c);
-    else if (pilha.pop() !== par[c]) return false;
-  }
-  return pilha.length === 0;
-}`,
   },
 
   {
@@ -249,15 +234,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'Devolver `[]` para "não existe par" confunde com o par de índices 0 e 0.',
     ],
     causaCerta: 0,
-    correto: `function duasSomas(nums, alvo) {
-  const visto = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    const falta = alvo - nums[i];
-    if (visto.has(falta)) return [visto.get(falta), i];
-    visto.set(nums[i], i);
-  }
-  return [];
-}`,
   },
 
   {
@@ -297,15 +273,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'Palavras repetidas sobrescrevem o grupo em vez de entrar nele.',
     ],
     causaCerta: 0,
-    correto: `function agruparAnagramas(palavras) {
-  const grupos = new Map();
-  for (const palavra of palavras) {
-    const chave = palavra.split('').sort().join('');
-    if (!grupos.has(chave)) grupos.set(chave, []);
-    grupos.get(chave).push(palavra);
-  }
-  return [...grupos.values()];
-}`,
   },
 
   {
@@ -348,16 +315,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'Alvo 0 deveria devolver -1, e o código devolve 0.',
     ],
     causaCerta: 0,
-    correto: `function moedas(moedas, alvo) {
-  const dp = new Array(alvo + 1).fill(Infinity);
-  dp[0] = 0;
-  for (let valor = 1; valor <= alvo; valor++) {
-    for (const moeda of moedas) {
-      if (moeda <= valor) dp[valor] = Math.min(dp[valor], dp[valor - moeda] + 1);
-    }
-  }
-  return dp[alvo] === Infinity ? -1 : dp[alvo];
-}`,
   },
 
   {
@@ -419,33 +376,6 @@ export const CACAS: readonly DesafioDeCaca[] = [
       'A grade de uma linha só não é tratada, porque `colunas` lê `grade[0]`.',
     ],
     causaCerta: 0,
-    correto: `function numeroDeIlhas(grade) {
-  const linhas = grade.length;
-  const colunas = linhas > 0 ? grade[0].length : 0;
-  const visto = grade.map((linha) => linha.map(() => false));
-  let ilhas = 0;
-
-  const afundar = (i, j) => {
-    const pilha = [[i, j]];
-    while (pilha.length > 0) {
-      const [y, x] = pilha.pop();
-      if (y < 0 || x < 0 || y >= linhas || x >= colunas) continue;
-      if (visto[y][x] || grade[y][x] === 0) continue;
-      visto[y][x] = true;
-      pilha.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
-    }
-  };
-
-  for (let i = 0; i < linhas; i++) {
-    for (let j = 0; j < colunas; j++) {
-      if (grade[i][j] === 1 && !visto[i][j]) {
-        ilhas++;
-        afundar(i, j);
-      }
-    }
-  }
-  return ilhas;
-}`,
   },
 ];
 

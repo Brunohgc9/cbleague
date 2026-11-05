@@ -160,6 +160,8 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
 
           <PainelDeTestes
             resultado={testes.resultado}
+            veredito={testes.veredito}
+            falha={testes.falha}
             alcance={testes.alcance}
             rodando={testes.rodando}
             desligado={!aoVivo}

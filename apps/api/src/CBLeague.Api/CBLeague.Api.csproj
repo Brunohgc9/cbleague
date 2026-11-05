@@ -11,6 +11,15 @@
     <AssemblyName>CBLeague.Api</AssemblyName>
   </PropertyGroup>
 
+  <!--
+    O lado secreto dos desafios (casos ocultos, soluções, código correto da
+    caça) mora aqui, no assembly, e não em packages/compete: o que está lá vai
+    para o bundle do navegador. Ver ADR-018.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Dados\*.json" LogicalName="Dados.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="CBLeague.Api.Testes" />
   </ItemGroup>

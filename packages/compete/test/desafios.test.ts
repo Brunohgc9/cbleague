@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { DESAFIOS, type CasoDeTeste, type Comparador } from '../src/index.js';
+import type { CasoDeTeste, Comparador } from '../src/index.js';
+import { DESAFIOS_COMPLETOS as DESAFIOS } from './privado.js';
 
 /**
  * Roda a solução de referência contra os casos, do mesmo jeito que o Worker do

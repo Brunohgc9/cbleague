@@ -36,8 +36,8 @@ Traga cada uma **com a recomendação**, não em branco.
 
 ## Próximo passo recomendado (Fase 0 da arquitetura)
 
-1. **Tirar a metade privada do bundle** ([[PR03-bundle-vaza-gabaritos|PR03]]) — decisão de build, não depende de backend novo.
-2. **Ligar o juiz à tela de desafios** ([[PR01-juiz-desligado|PR01]]) — as 6 linguagens passam a executar.
+1. ~~Tirar a metade privada do bundle~~ ([[PR03-bundle-vaza-gabaritos|PR03]]) — feito em 2026-11-05 (ADR-018); os endpoints de gabarito seguem sem barreira até a PR04.
+2. **Ligar o juiz à tela de desafios** ([[PR01-juiz-desligado|PR01]]) — ligado no código; falta validar com um Piston real.
 3. Religar os eventos aleatórios ([[PR06-eventos-desligados|PR06]]).
 4. Instalar medição de cobertura, antes de o rating ir para o servidor ([[PR08-cobertura-nunca-medida|PR08]]).
 

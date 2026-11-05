@@ -73,7 +73,7 @@ interface EmJogo {
  * partida volta a ser tudo-ou-nada. Filtrar aqui é o que evita o motor jogar
  * uma exceção na cara de quem clicou em "procurar partida".
  */
-const DESAFIOS_DE_PARTIDA = DESAFIOS.filter((d) => d.casos.length >= MINIMO_DE_CASOS);
+const DESAFIOS_DE_PARTIDA = DESAFIOS.filter((d) => d.totalDeCasos >= MINIMO_DE_CASOS);
 
 /** Identidade da partida, para o React saber quando remontar a arena. */
 function chaveDaPartida(partida: EmJogo): string {
@@ -83,7 +83,7 @@ function chaveDaPartida(partida: EmJogo): string {
 
 /** `5` ou `4–5`, conforme os problemas do catálogo. */
 function faixaDeTorre(): string {
-  const alturas = DESAFIOS_DE_PARTIDA.map((d) => alturaDeTorre(d.casos.length));
+  const alturas = DESAFIOS_DE_PARTIDA.map((d) => alturaDeTorre(d.totalDeCasos));
   const menor = Math.min(...alturas);
   const maior = Math.max(...alturas);
   return menor === maior ? String(menor) : `${menor}–${maior}`;
@@ -169,7 +169,7 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
           modo,
           semente,
           competidores: [perfil, ...oponentes],
-          totalDeCasos: desafio.casos.length,
+          totalDeCasos: desafio.totalDeCasos,
           // Todo bot resolve **este** problema, então a estrutura dele é a que
           // a inferência lê da solução de referência — um valor medido e
           // provado por arnês, não inventado. Ela só entra no estado quando

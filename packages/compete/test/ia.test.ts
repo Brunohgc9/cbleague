@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  DESAFIOS,
   JOGADORES,
   VOCE,
   assistente,
   criarPartida,
-  type DesafioDeCodigo,
 } from '../src/index.js';
+import { DESAFIOS_COMPLETOS as DESAFIOS, type DesafioCompleto } from './privado.js';
 
-const duasSomas = DESAFIOS.find((d) => d.id === 'duas-somas') as DesafioDeCodigo;
-const anagramas = DESAFIOS.find((d) => d.id === 'anagramas') as DesafioDeCodigo;
+const duasSomas = DESAFIOS.find((d) => d.id === 'duas-somas') as DesafioCompleto;
+const anagramas = DESAFIOS.find((d) => d.id === 'anagramas') as DesafioCompleto;
 
 describe('revisão de código', () => {
   it('reconhece a solução ótima como dentro do alvo', () => {

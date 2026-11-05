@@ -3,6 +3,12 @@ namespace CBLeague.Api.Juiz;
 /// <summary>O corpo de <c>POST /submissoes</c>.</summary>
 public sealed record PedidoDeSubmissao(string? DesafioId, string? Linguagem, string? Codigo);
 
+/// <summary>O corpo de <c>POST /desafios/{id}/submissoes</c> e de <c>POST /cacas/{id}/correcoes</c>.</summary>
+public sealed record PedidoDeFuncao(string? Codigo);
+
+/// <summary>A solução de referência de um desafio, ou o código correto de uma caça.</summary>
+public sealed record Gabarito(string Id, string Codigo);
+
 /// <summary>Um caso julgado, como o cliente o vê.</summary>
 /// <param name="Entrada">
 /// <c>null</c> em caso oculto. Isto e os dois campos abaixo são a razão de o DTO

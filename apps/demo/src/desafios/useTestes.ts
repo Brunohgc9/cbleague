@@ -23,31 +23,43 @@
  *
  * ── Rodar × submeter ───────────────────────────────────────────────────────
  * `rodar` usa os casos visíveis — os exemplos do enunciado, os que a pessoa
- * consegue conferir na mão. `submeter` usa **todos**, inclusive os ocultos,
- * como num juiz de verdade: é a diferença entre testar e ser avaliado.
+ * consegue conferir na mão, e roda aqui no browser. `submeter` vai ao juiz da
+ * API, que guarda os casos ocultos (PR03): é a diferença entre testar e ser
+ * avaliado. O bundle não tem os ocultos, então não há como "submeter" local.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DesafioDeCodigo } from '@cbleague/compete';
 
 import { executar, type ResultadoDaExecucao } from '../competicao/executor.js';
+import type { ResultadoDaSubmissao } from './juiz.js';
+import { juizDaApi } from './juizDaApi.js';
 
 export type Alcance = 'visiveis' | 'todos';
 
 export interface EstadoDosTestes {
   readonly resultado: ResultadoDaExecucao | null;
+  /** A resposta do juiz da API, quando o alcance é `todos`. */
+  readonly veredito: ResultadoDaSubmissao | null;
+  /** Por que o juiz não julgou (fora do ar, pedido recusado). `null` se julgou. */
+  readonly falha: string | null;
   /** Com que alcance o resultado na tela foi produzido. */
   readonly alcance: Alcance | null;
   readonly rodando: boolean;
 }
 
-const PARADO: EstadoDosTestes = { resultado: null, alcance: null, rodando: false };
+const PARADO: EstadoDosTestes = { resultado: null, veredito: null, falha: null, alcance: null, rodando: false };
 
 export interface Testes extends EstadoDosTestes {
   readonly disparar: (codigo: string, alcance: Alcance) => void;
   readonly limpar: () => void;
 }
 
-export function useTestes(desafio: DesafioDeCodigo): Testes {
+export type Submeter = (id: string, codigo: string) => Promise<ResultadoDaSubmissao>;
+
+export function useTestes(
+  desafio: DesafioDeCodigo,
+  submeter: Submeter = juizDaApi.submeterDesafio,
+): Testes {
   const [estado, setEstado] = useState<EstadoDosTestes>(PARADO);
 
   // Número de série: quem clica duas vezes rápido, ou clica em "rodar" e depois
@@ -68,22 +80,33 @@ export function useTestes(desafio: DesafioDeCodigo): Testes {
     (codigo: string, alcance: Alcance) => {
       serie.current += 1;
       const minha = serie.current;
-      setEstado({ resultado: null, alcance, rodando: true });
+      setEstado({ ...PARADO, alcance, rodando: true });
 
-      const casos =
-        alcance === 'todos' ? desafio.casos : desafio.casos.filter((caso) => caso.oculto !== true);
+      if (alcance === 'todos') {
+        submeter(desafio.id, codigo).then(
+          (veredito) => {
+            if (serie.current === minha) setEstado({ ...PARADO, veredito, alcance, rodando: false });
+          },
+          (causa: unknown) => {
+            if (serie.current !== minha) return;
+            const falha = causa instanceof Error ? causa.message : 'o juiz falhou';
+            setEstado({ ...PARADO, falha, alcance, rodando: false });
+          },
+        );
+        return;
+      }
 
       void executar({
         codigo,
         funcao: desafio.funcao,
-        casos,
+        casos: desafio.casos.filter((caso) => caso.oculto !== true),
         comparador: desafio.comparador,
       }).then((resultado) => {
         if (serie.current !== minha) return;
-        setEstado({ resultado, alcance, rodando: false });
+        setEstado({ ...PARADO, resultado, alcance, rodando: false });
       });
     },
-    [desafio],
+    [desafio, submeter],
   );
 
   return { ...estado, disparar, limpar };

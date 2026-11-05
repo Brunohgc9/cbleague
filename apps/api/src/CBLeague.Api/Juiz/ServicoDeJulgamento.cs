@@ -50,13 +50,62 @@ public sealed class ServicoDeJulgamento(
                 $"o código tem {bytes} bytes e o limite é {_limites.CodigoMaximoBytes}");
         }
 
-        return await JulgarCasosAsync(desafio, linguagem, codigo, ct);
+        return await JulgarCasosAsync(desafio, linguagem, codigo, ConferirTexto, ct);
+    }
+
+    /// <summary>
+    /// Julga uma função JavaScript contra os casos do desafio — inclusive os
+    /// ocultos, que só existem aqui. O código do aluno ganha um cabeçalho de
+    /// leitura de argumentos e um rodapé que imprime o retorno atrás de um
+    /// marcador sorteado (ver <see cref="HarnessDeJavaScript"/>).
+    /// </summary>
+    public async Task<ResultadoDaSubmissao> JulgarFuncaoAsync(
+        DesafioDeFuncao desafio,
+        string? codigo,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(desafio);
+
+        var fonte = codigo ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(fonte))
+        {
+            throw new PedidoInvalidoException("codigo", "o código está vazio");
+        }
+
+        var bytes = Encoding.UTF8.GetByteCount(fonte);
+        if (bytes > _limites.CodigoMaximoBytes)
+        {
+            throw new PedidoInvalidoException(
+                "codigo",
+                $"o código tem {bytes} bytes e o limite é {_limites.CodigoMaximoBytes}");
+        }
+
+        var linguagem = linguagens.Buscar(HarnessDeJavaScript.LinguagemId)
+            ?? throw new InvalidOperationException("o catálogo não tem javascript");
+
+        var marcador = HarnessDeJavaScript.NovoMarcador();
+        var programa = HarnessDeJavaScript.Montar(fonte, desafio.Funcao, marcador);
+
+        return await JulgarCasosAsync(
+            desafio.Julgavel,
+            linguagem,
+            programa,
+            (caso, saida) => HarnessDeJavaScript.Conferir(saida, marcador, caso.Esperado, desafio.Comparador),
+            ct);
+    }
+
+    private static (bool Confere, string Obtido) ConferirTexto(CasoDeTeste caso, string saida)
+    {
+        var obtido = TradutorDeVeredito.Normalizar(saida);
+        return (TradutorDeVeredito.Normalizar(caso.Esperado) == obtido, obtido);
     }
 
     private async Task<ResultadoDaSubmissao> JulgarCasosAsync(
         Desafio desafio,
         Linguagem linguagem,
         string codigo,
+        Func<CasoDeTeste, string, (bool Confere, string Obtido)> conferir,
         CancellationToken ct)
     {
         var julgados = new List<CasoJulgado>(desafio.Casos.Count);
@@ -79,7 +128,7 @@ public sealed class ServicoDeJulgamento(
             var execucao = await motor.ExecutarAsync(linguagem, codigo, caso.Entrada, ct);
             var julgamento = TradutorDeVeredito.Traduzir(
                 execucao.Resposta,
-                caso.Esperado,
+                saida => conferir(caso, saida),
                 execucao.TempoDeParedeMs,
                 _limites);
 

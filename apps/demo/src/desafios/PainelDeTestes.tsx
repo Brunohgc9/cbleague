@@ -15,6 +15,7 @@
  */
 import type { JSX } from 'react';
 
+import { ResultadoDoJuiz } from '../competicao/ResultadoDoJuiz.js';
 import type { Alcance, EstadoDosTestes } from './useTestes.js';
 
 export interface PainelDeTestesProps extends EstadoDosTestes {
@@ -23,11 +24,13 @@ export interface PainelDeTestesProps extends EstadoDosTestes {
 
 const NOME_DO_ALCANCE: Readonly<Record<Alcance, string>> = {
   visiveis: 'exemplos do enunciado',
-  todos: 'todos os casos, inclusive os ocultos',
+  todos: 'o juiz, com os casos ocultos',
 };
 
 export function PainelDeTestes({
   resultado,
+  veredito,
+  falha,
   alcance,
   rodando,
   desligado,
@@ -41,6 +44,16 @@ export function PainelDeTestes({
       </p>
     );
   }
+
+  if (falha !== null) {
+    return (
+      <p className="problema-retorno" data-correta="nao" role="alert">
+        <strong>o juiz não respondeu</strong> {falha}. Nada foi submetido.
+      </p>
+    );
+  }
+
+  if (veredito !== null) return <ResultadoDoJuiz resultado={veredito} />;
 
   if (resultado === null) {
     return (

@@ -18,7 +18,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { ACHADOS_POR_CODIGO, CACAS, CODIGOS_POR_PARTIDA, type DesafioDeCaca } from '../src/caca.js';
+import { ACHADOS_POR_CODIGO, CODIGOS_POR_PARTIDA, type DesafioDeCaca } from '../src/caca.js';
+import { CACAS_COMPLETAS as CACAS } from './privado.js';
 import { MINIMO_DE_CASOS } from '../src/partida.js';
 import type { CasoDeTeste, Comparador } from '../src/desafios.js';
 

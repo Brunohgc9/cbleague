@@ -11,6 +11,7 @@ builder.Services.Configure<LimitesDoJuiz>(builder.Configuration.GetSection(Limit
 
 builder.Services.AddSingleton<CatalogoDeLinguagens>();
 builder.Services.AddSingleton<CatalogoDeDesafios>();
+builder.Services.AddSingleton<CatalogoDeFuncoes>();
 builder.Services.AddScoped<ServicoDeJulgamento>();
 
 // O `HttpClient` tipado é o que amarra o juiz ao motor. O timeout é o dos
@@ -81,6 +82,56 @@ app.MapPost("/submissoes", async (
             statusCode: StatusCodes.Status502BadGateway);
     }
 });
+
+// Desafios de função (JavaScript): o juiz que guarda os casos ocultos.
+app.MapPost("/desafios/{id}/submissoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
+    JulgarFuncao(catalogo.BuscarDesafio(id), id, "desafio", pedido, juiz, logs, ct));
+
+// A correção da caça: o aluno conserta o código com defeito e roda nos casos da caça.
+app.MapPost("/cacas/{id}/correcoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
+    JulgarFuncao(catalogo.BuscarCaca(id), id, "caça", pedido, juiz, logs, ct));
+
+// Gabaritos. Sem barreira nesta fatia: quem pode pedir o gabarito é regra de
+// partida (PR04) e ainda não existe sessão para ancorá-la. Ver ADR-018.
+app.MapGet("/desafios/{id}/solucao", (string id, CatalogoDeFuncoes catalogo) =>
+    catalogo.BuscarDesafio(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
+
+app.MapGet("/cacas/{id}/correto", (string id, CatalogoDeFuncoes catalogo) =>
+    catalogo.BuscarCaca(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
+
+static async Task<IResult> JulgarFuncao(
+    DesafioDeFuncao? desafio,
+    string id,
+    string tipo,
+    PedidoDeFuncao pedido,
+    ServicoDeJulgamento juiz,
+    ILoggerFactory logs,
+    CancellationToken ct)
+{
+    if (desafio is null)
+    {
+        return Results.NotFound(new { detail = $"{tipo} desconhecido: '{id}'" });
+    }
+
+    try
+    {
+        return Results.Ok(await juiz.JulgarFuncaoAsync(desafio, pedido.Codigo, ct));
+    }
+    catch (PedidoInvalidoException erro)
+    {
+        return Results.ValidationProblem(
+            new Dictionary<string, string[]> { [erro.Campo] = [erro.Message] },
+            title: "submissão inválida");
+    }
+    catch (MotorIndisponivelException erro)
+    {
+        logs.CreateLogger("Juiz").LogError(erro, "o motor de execução falhou");
+        return Results.Problem(
+            title: "o juiz está indisponível",
+            detail: erro.Message,
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}
 
 app.Run();
 

@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 
 import { executar, melhorForma } from '@cbleague/inferencia';
 
-import { DESAFIOS, type DesafioDeCodigo } from '../src/desafios.js';
+import { DESAFIOS_COMPLETOS as DESAFIOS, type DesafioCompleto } from './privado.js';
 
 /**
  * Infere como a partida infere: a solução rodando no **primeiro caso visível**.
@@ -29,7 +29,7 @@ import { DESAFIOS, type DesafioDeCodigo } from '../src/desafios.js';
  * para a execução ao vivo. Inferir de uma entrada que ninguém viu daria um
  * rótulo certo sobre uma execução que a pessoa não consegue conferir.
  */
-function inferirDaReferencia(desafio: DesafioDeCodigo) {
+function inferirDaReferencia(desafio: DesafioCompleto) {
   const caso = desafio.casos.find((c) => c.oculto !== true) ?? desafio.casos[0];
   const execucao = executar(desafio.solucao, {
     entrada: desafio.funcao,

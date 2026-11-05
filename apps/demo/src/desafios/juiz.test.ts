@@ -242,3 +242,48 @@ describe('estado da submissão', () => {
     expect(vistos).toEqual([]);
   });
 });
+
+describe('desafios de função e caça', () => {
+  it('submeterDesafio manda só o código, para o desafio certo', async () => {
+    const { fetch, chamadas } = fetchFalso(aceito);
+    const juiz = criarClienteDoJuiz({ baseUrl: 'http://api/', fetch });
+
+    const resultado = await juiz.submeterDesafio('duas-somas', 'function f(){}');
+
+    expect(resultado).toEqual(aceito);
+    expect(chamadas[0]?.url).toBe('http://api/desafios/duas-somas/submissoes');
+    expect(chamadas[0]?.init?.method).toBe('POST');
+    expect(JSON.parse(String(chamadas[0]?.init?.body))).toEqual({ codigo: 'function f(){}' });
+  });
+
+  it('corrigirCaca usa a rota de correções', async () => {
+    const { fetch, chamadas } = fetchFalso(aceito);
+    const juiz = criarClienteDoJuiz({ baseUrl: 'http://api', fetch });
+
+    await juiz.corrigirCaca('caca-moedas', 'x');
+
+    expect(chamadas[0]?.url).toBe('http://api/cacas/caca-moedas/correcoes');
+  });
+
+  it('solucao e correto são GET e escapam o id', async () => {
+    const { fetch, chamadas } = fetchFalso({ id: 'a b', codigo: 'c' });
+    const juiz = criarClienteDoJuiz({ baseUrl: 'http://api', fetch });
+
+    expect(await juiz.solucao('a b')).toEqual({ id: 'a b', codigo: 'c' });
+    await juiz.correto('a b');
+
+    expect(chamadas[0]?.url).toBe('http://api/desafios/a%20b/solucao');
+    expect(chamadas[1]?.url).toBe('http://api/cacas/a%20b/correto');
+    expect(chamadas.every((c) => c.init?.method === 'GET')).toBe(true);
+  });
+
+  it('id desconhecido vira ErroDoJuiz com o status', async () => {
+    const { fetch } = fetchFalso({ detail: 'desafio desconhecido' }, 404);
+    const juiz = criarClienteDoJuiz({ baseUrl: 'http://api', fetch });
+
+    await expect(juiz.solucao('nao-existe')).rejects.toMatchObject({
+      name: 'ErroDoJuiz',
+      status: 404,
+    });
+  });
+});

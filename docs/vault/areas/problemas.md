@@ -4,7 +4,7 @@
 
 - [[PR01-juiz-desligado|PR01]] [aberto] O juiz está pronto e desligado
 - [[PR02-deploy-parado|PR02]] [aberto] Deploy parado
-- [[PR03-bundle-vaza-gabaritos|PR03]] [aberto] O bundle do navegador carrega os casos ocultos e os gabaritos
+- [[PR03-bundle-vaza-gabaritos|PR03]] [resolvido] O bundle do navegador carrega os casos ocultos e os gabaritos
 - [[PR04-partida-confia-no-cliente|PR04]] [aberto] A partida aceita do cliente quantos casos passaram
 - [[PR05-biblioteca-pequena|PR05]] [aberto] A biblioteca é pequena demais para o formato
 - [[PR06-eventos-desligados|PR06]] [aberto] Eventos aleatórios desligados do motor novo

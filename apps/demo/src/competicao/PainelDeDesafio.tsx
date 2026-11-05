@@ -4,8 +4,8 @@
  * O **piloto automático** existe para uma situação concreta: demonstrar a
  * mecânica na frente de uma sala sem depender de alguém codar ao vivo — o que
  * sempre dá errado, sempre demora, e sempre rouba a atenção do que estava sendo
- * explicado. Ele digita a solução de referência caractere a caractere, roda os
- * testes e submete. Fica **rotulado na tela** enquanto age: demonstração que se
+ * explicado. Ele pede a solução de referência ao juiz (ela não mora no bundle:
+ * PR03), digita caractere a caractere e submete. Fica **rotulado na tela** enquanto age: demonstração que se
  * disfarça de habilidade é o começo de um produto que mente.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,9 @@ import { assistente, type DesafioDeCodigo, type RespostaDeSubmissao, type Revisa
 import { useInferencia } from '../desafios/useInferencia.js';
 import { EditorDeCodigo } from './EditorDeCodigo.js';
 import { executar, type ResultadoDaExecucao } from './executor.js';
+import { ResultadoDoJuiz } from './ResultadoDoJuiz.js';
+import { juizDaApi } from '../desafios/juizDaApi.js';
+import type { ResultadoDaSubmissao } from '../desafios/juiz.js';
 import { melhorForma } from '@cbleague/inferencia';
 
 export interface PainelDeDesafioProps {
@@ -72,6 +75,9 @@ export function PainelDeDesafio({
   const [rodando, setRodando] = useState(false);
   const [pilotando, setPilotando] = useState(false);
   const [submissao, setSubmissao] = useState<RespostaDeSubmissao | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [veredito, setVeredito] = useState<ResultadoDaSubmissao | null>(null);
+  const [falhaDoJuiz, setFalhaDoJuiz] = useState<string | null>(null);
   const [revisao, setRevisao] = useState<RevisaoDeCodigo | null>(null);
   const pilotoRef = useRef<number | null>(null);
 
@@ -98,6 +104,8 @@ export function PainelDeDesafio({
     setExecucao(null);
     setSubmissao(null);
     setRevisao(null);
+    setVeredito(null);
+    setFalhaDoJuiz(null);
   }, [desafio.id, desafio.assinatura]);
 
   useEffect(
@@ -157,8 +165,26 @@ export function PainelDeDesafio({
     if (lida !== null) avisar.current(lida);
   }, [inferencia.execucao]);
 
-  const submeter = (resultado: ResultadoDaExecucao): void => {
-    setSubmissao(onSubmeter(resultado.aprovados, leitura()));
+  /**
+   * Quem julga é o juiz da API, contra **todos** os casos — os ocultos moram lá.
+   *
+   * Se o juiz está fora do ar nada é submetido: a falha aparece na tela e o
+   * placar da partida não se mexe. Contar como zero puniria a pessoa por uma
+   * falha nossa.
+   */
+  const submeter = async (codigoSubmetido: string): Promise<void> => {
+    setEnviando(true);
+    setFalhaDoJuiz(null);
+    try {
+      const resultado = await juizDaApi.submeterDesafio(desafio.id, codigoSubmetido);
+      setVeredito(resultado);
+      revisar(codigoSubmetido);
+      setSubmissao(onSubmeter(resultado.aprovados, leitura()));
+    } catch (causa) {
+      setFalhaDoJuiz(causa instanceof Error ? causa.message : 'o juiz falhou de um jeito não previsto');
+    } finally {
+      setEnviando(false);
+    }
   };
 
   /** Digita a solução de referência e submete. Só para demonstração. */
@@ -169,28 +195,32 @@ export function PainelDeDesafio({
     setExecucao(null);
     setSubmissao(null);
     setRevisao(null);
+    setVeredito(null);
+    setFalhaDoJuiz(null);
 
-    const alvo = desafio.solucao;
-    let escrito = 0;
+    void juizDaApi
+      .solucao(desafio.id)
+      .then(({ codigo: alvo }) => {
+        let escrito = 0;
 
-    pilotoRef.current = window.setInterval(() => {
-      escrito = Math.min(alvo.length, escrito + VELOCIDADE_DO_PILOTO);
-      setCodigo(alvo.slice(0, escrito));
+        pilotoRef.current = window.setInterval(() => {
+          escrito = Math.min(alvo.length, escrito + VELOCIDADE_DO_PILOTO);
+          setCodigo(alvo.slice(0, escrito));
 
-      if (escrito >= alvo.length) {
-        if (pilotoRef.current !== null) clearInterval(pilotoRef.current);
-        pilotoRef.current = null;
+          if (escrito >= alvo.length) {
+            if (pilotoRef.current !== null) clearInterval(pilotoRef.current);
+            pilotoRef.current = null;
 
-        void rodar(alvo).then((resultado) => {
-          setPilotando(false);
-          if (resultado === null) return;
-          revisar(alvo);
-          // Submete mesmo com casos faltando: é assim que a demonstração mostra
-          // o placar subindo em degraus, que é o ponto da mecânica nova.
-          submeter(resultado);
-        });
-      }
-    }, 16);
+            // Submete mesmo com casos faltando: é assim que a demonstração mostra
+            // o placar subindo em degraus, que é o ponto da mecânica nova.
+            void submeter(alvo).then(() => setPilotando(false));
+          }
+        }, 16);
+      })
+      .catch((causa: unknown) => {
+        setPilotando(false);
+        setFalhaDoJuiz(causa instanceof Error ? causa.message : 'o juiz falhou de um jeito não previsto');
+      });
   };
 
   const visiveis = execucao?.casos.filter((caso) => !caso.oculto || execucao.aprovados > 0) ?? [];
@@ -225,6 +255,7 @@ export function PainelDeDesafio({
           className="botao"
           onClick={() => void rodar()}
           disabled={rodando || pilotando || bloqueado}
+          title="roda só os casos que o enunciado mostra; os ocultos o juiz guarda"
         >
           {rodando ? 'rodando…' : 'rodar testes'}
         </button>
@@ -232,19 +263,13 @@ export function PainelDeDesafio({
         <button
           type="button"
           className="botao botao-grande"
-          onClick={() => {
-            void rodar().then((resultado) => {
-              if (resultado === null) return;
-              revisar(codigo);
-              submeter(resultado);
-            });
-          }}
+          onClick={() => void submeter(codigo)}
           /* A espera aparece **no botão**, não só numa mensagem depois do
              clique: trava que só se descobre tentando é trava que irrita. */
-          disabled={rodando || pilotando || bloqueado || espera > 0}
+          disabled={enviando || rodando || pilotando || bloqueado || espera > 0}
           title={espera > 0 ? `a próxima submissão abre em ${espera}s` : 'manda para o juiz da partida'}
         >
-          {espera > 0 ? `submeter em ${espera}s` : 'submeter'}
+          {enviando ? 'julgando…' : espera > 0 ? `submeter em ${espera}s` : 'submeter'}
         </button>
 
         <button
@@ -272,7 +297,7 @@ export function PainelDeDesafio({
         <div className="testes" data-tudo={execucao.aprovados === execucao.total ? 'sim' : 'nao'}>
           <p className="testes-resumo">
             <strong>
-              {execucao.aprovados}/{execucao.total} casos
+              {execucao.aprovados}/{execucao.total} casos visíveis
             </strong>{' '}
             em {execucao.duracaoMs}ms
             {execucao.falhaGeral !== undefined && (
@@ -299,6 +324,14 @@ export function PainelDeDesafio({
           </ul>
         </div>
       )}
+
+      {falhaDoJuiz !== null && (
+        <p className="problema-retorno" data-correta="nao" role="alert">
+          <strong>o juiz não respondeu</strong> {falhaDoJuiz}. Nada foi submetido — seu placar não mudou.
+        </p>
+      )}
+
+      {veredito !== null && <ResultadoDoJuiz resultado={veredito} />}
 
       {submissao !== null && <RetornoDaSubmissao resposta={submissao} />}
 

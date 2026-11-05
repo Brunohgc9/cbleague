@@ -59,9 +59,31 @@ public static class TradutorDeVeredito
         RespostaDoPiston resposta,
         string esperado,
         int tempoDeParedeMs,
+        LimitesDoJuiz limites) =>
+        Traduzir(
+            resposta,
+            saida =>
+            {
+                var obtido = Normalizar(saida);
+                return (Normalizar(esperado) == obtido, obtido);
+            },
+            tempoDeParedeMs,
+            limites);
+
+    /// <summary>
+    /// A mesma tradução, com a última pergunta — "acertou?" — entregue a quem
+    /// chama. É o que deixa o juiz de função comparar JSON em vez de texto sem
+    /// duplicar as cinco perguntas que vêm antes.
+    /// </summary>
+    /// <param name="conferir">Recebe o stdout cru; devolve se confere e o que mostrar como obtido.</param>
+    public static JulgamentoDoCaso Traduzir(
+        RespostaDoPiston resposta,
+        Func<string, (bool Confere, string Obtido)> conferir,
+        int tempoDeParedeMs,
         LimitesDoJuiz limites)
     {
         ArgumentNullException.ThrowIfNull(resposta);
+        ArgumentNullException.ThrowIfNull(conferir);
         ArgumentNullException.ThrowIfNull(limites);
 
         if (resposta.Compile is { } compilacao && compilacao.Code is not (null or 0))
@@ -129,9 +151,9 @@ public static class TradutorDeVeredito
                 Detalhe: $"a saída passou de {limites.SaidaMaximaBytes} bytes");
         }
 
-        var obtido = Normalizar(stdout);
+        var (confere, obtido) = conferir(stdout);
 
-        return Normalizar(esperado) == obtido
+        return confere
             ? new JulgamentoDoCaso(Veredito.Aceito, obtido, Detalhe: null)
             : new JulgamentoDoCaso(Veredito.RespostaErrada, obtido, Detalhe: null);
     }
