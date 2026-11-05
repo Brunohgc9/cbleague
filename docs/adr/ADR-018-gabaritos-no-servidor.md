@@ -21,9 +21,11 @@ DevTools lia tudo, e o botão "submeter" rodava no próprio navegador.
 
 ## Consequências e riscos conhecidos
 
-1. **`GET /desafios/{id}/solucao` e `GET /cacas/{id}/correto` estão sem barreira.**
-   Qualquer um pede o gabarito. Fecha com a PR04 (regra de partida); até lá o
-   vazamento só mudou de lugar. Não é correção completa.
+1. **`GET /desafios/{id}/solucao` e `GET /cacas/{id}/correto` — barreira parcial.**
+   Desde 2026-11-05 respondem 403 por padrão e só abrem com `GabaritosAbertos: true`
+   (ligado só em Development, para o piloto automático). A regra definitiva — só
+   depois do fim da partida, só para quem jogou — espera a sessão de partida do
+   servidor (PR04, ADR-015). Em produção o piloto automático fica sem gabarito.
 2. Na caça, todos os casos são públicos por desenho; o segredo real é `correto`.
    (A nota do vault dizia "18 casos ocultos" na caça: estava errada.)
 3. O harness marca o resultado com uma linha `@@cb:<32 hex>:` aleatória por

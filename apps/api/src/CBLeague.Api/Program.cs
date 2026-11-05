@@ -13,6 +13,7 @@ builder.Services.AddSingleton<CatalogoDeLinguagens>();
 builder.Services.AddSingleton<CatalogoDeDesafios>();
 builder.Services.AddSingleton<CatalogoDeFuncoes>();
 builder.Services.AddScoped<ServicoDeJulgamento>();
+builder.Services.AddSingleton(PoliticaDeGabaritos.DaConfiguracao(builder.Configuration));
 
 // O `HttpClient` tipado é o que amarra o juiz ao motor. O timeout é o dos
 // limites mais uma folga: se o Piston respeitar os próprios limites ele
@@ -91,13 +92,22 @@ app.MapPost("/desafios/{id}/submissoes", (string id, PedidoDeFuncao pedido, Cata
 app.MapPost("/cacas/{id}/correcoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
     JulgarFuncao(catalogo.BuscarCaca(id), id, "caça", pedido, juiz, logs, ct));
 
-// Gabaritos. Sem barreira nesta fatia: quem pode pedir o gabarito é regra de
-// partida (PR04) e ainda não existe sessão para ancorá-la. Ver ADR-018.
-app.MapGet("/desafios/{id}/solucao", (string id, CatalogoDeFuncoes catalogo) =>
-    catalogo.BuscarDesafio(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
+// Gabaritos. Fechados por padrão (ver `PoliticaDeGabaritos`): a regra de partida
+// — só depois do fim, só para quem jogou — espera a sessão de partida do
+// servidor (PR04, ADR-015). Responde 403 e não 404 de propósito: a tela precisa
+// dizer "fechado", e a existência do recurso não é segredo.
+app.MapGet("/desafios/{id}/solucao", (string id, CatalogoDeFuncoes catalogo, PoliticaDeGabaritos politica) =>
+    !politica.Aberto ? GabaritoFechado()
+    : catalogo.BuscarDesafio(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
 
-app.MapGet("/cacas/{id}/correto", (string id, CatalogoDeFuncoes catalogo) =>
-    catalogo.BuscarCaca(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
+app.MapGet("/cacas/{id}/correto", (string id, CatalogoDeFuncoes catalogo, PoliticaDeGabaritos politica) =>
+    !politica.Aberto ? GabaritoFechado()
+    : catalogo.BuscarCaca(id) is { } d ? Results.Ok(new Gabarito(d.Id, d.Referencia)) : Results.NotFound());
+
+static IResult GabaritoFechado() => Results.Problem(
+    title: "gabarito fechado",
+    detail: "a solução de referência só abre numa partida encerrada; neste servidor ela está fechada",
+    statusCode: StatusCodes.Status403Forbidden);
 
 static async Task<IResult> JulgarFuncao(
     DesafioDeFuncao? desafio,

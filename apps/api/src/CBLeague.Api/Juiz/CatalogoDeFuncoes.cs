@@ -50,7 +50,10 @@ public sealed class CatalogoDeFuncoes
     {
     }
 
-    public CatalogoDeFuncoes(IEnumerable<DesafioDeFuncao> desafios, IEnumerable<DesafioDeFuncao> cacas)
+    // O construtor de listas é privado de propósito: público, o contêiner o
+    // escolheria (tem mais parâmetros) e satisfaria `IEnumerable<T>` com uma lista
+    // vazia — a API subia com os dois catálogos vazios e todo id dava 404.
+    private CatalogoDeFuncoes(IEnumerable<DesafioDeFuncao> desafios, IEnumerable<DesafioDeFuncao> cacas)
     {
         _desafios = desafios.ToDictionary(d => d.Id, StringComparer.Ordinal);
         _cacas = cacas.ToDictionary(d => d.Id, StringComparer.Ordinal);
