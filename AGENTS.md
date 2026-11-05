@@ -33,8 +33,10 @@ montando ao lado da sua**, sem nunca ver o código dele.
 
 ## 2. Estado atual — o que funciona, com evidência
 
-**44 commits, 565 testes verdes, typecheck limpo.** Publicado em
-`github.com/Brunohgc9/trilho`.
+**579 testes verdes, typecheck limpo** (medido em 2026-11-05; os números abaixo desta
+linha são anteriores). Pasta local `cbleague`; o remoto no GitHub ainda se chama
+`Brunohgc9/trilho` (renome pendente, ver PR15 no vault). **Estado real e atual:
+`docs/vault/00-INDEX.md`.**
 
 | Área | O que funciona | Verificado como |
 |---|---|---|
