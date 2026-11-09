@@ -13,7 +13,7 @@
   "files": ["dist", "src/pixel.css"],
   "sideEffects": ["*.css"],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copiar-fx.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": { "react": ">=18" },

@@ -45,3 +45,6 @@ export {
   TABUA,
   AGUA,
 } from './atlas.js';
+
+export { criarGolpe, GOLPES } from './golpe.js';
+export type { Golpe, NomeDoGolpe, OpcoesDoGolpe } from './golpe.js';

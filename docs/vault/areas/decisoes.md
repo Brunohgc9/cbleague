@@ -10,7 +10,7 @@
 - [[DC3-glicko-2|DC3]] [vigente] Glicko-2 para rating
 - [[DC4-big-o-empirico|DC4]] [vigente] Big O medido empiricamente
 - [[DC5-sem-detector-de-ia|DC5]] [vigente] Sem detector de código escrito por IA
-- [[E1-estetica-arcade-de-precisao|E1]] [vigente] Estética: LazyVim + tokyonight + pixel art
+- [[E1-estetica-arcade-de-precisao|E1]] [vigente (revista pela ADR-019)] Estética: LazyVim + tokyonight + pixel art
 - [[E2-inferencia-por-forma|E2]] [vigente] Inferência por forma do heap
 - [[G1-recompensa-legivel-como-prova|G1]] [vigente] Recompensa cosmética tem que ser prova
 - [[OR-origem-e-divergencias|OR]] [vigente] Documentos de origem e onde divergem do código e da proposta

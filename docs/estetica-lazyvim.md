@@ -1,5 +1,7 @@
 # Estudo — a estética LazyVim, com evidência
 
+> **Nota de 2026-11-09 (ADR-019):** este estudo continua valendo para a moldura de edição (editor, painéis, statusline). Sprites, arena e golpes seguem a pixel art detalhada descrita no `CLAUDE.md`.
+
 > Documento de referência para o redesign do **Code Behind League**. Tudo aqui foi
 > extraído da fonte: o código do tema e capturas reais da interface — não de memória
 > nem de descrição de blog.

@@ -101,19 +101,19 @@ Uma entrega está pronta quando:
 
 ---
 
-## Estética — "Arcade de Precisão"
+## Estética — pixel art detalhada (ADR-019, 2026-11-09)
 
-A referência é um manual técnico suíço dos anos 70 cruzado com um fliperama. Rigor de grade e tipografia, com cor e movimento que batem. Detalhes em `docs/origem/design-system.md` (a versão de agosto; o tema atual é tokyonight, ver `docs/estetica-lazyvim.md`).
+> Substitui o "Arcade de Precisão" de agosto por decisão do Bruno (ADR-019). A moldura de edição segue o LazyVim/tokyonight (`docs/estetica-lazyvim.md`); a **arena** e os sprites seguem esta seção.
 
-### Proibido (são os marcadores de "tela genérica de IA")
+Pixel art 2D **detalhada**: sprites maiores com sombreamento à mão, cenas escuras com uma camada de luz e vinheta, golpes com partículas (efeitos vendorizados do pixelfx em `packages/pixel/src/fx`, licença e avisos em `NOTICE.md`). Referência de clima: Ordem Paranormal: Enigma do Medo, sem copiar.
 
-Gradiente de marca · glassmorphism e blur · Inter/Geist como display · ícone de sparkle · texto com gradiente · orbes desfocados no fundo · o preset escuro do shadcn (`#0A0A0B` + borda `rgba(255,255,255,.08)`) · sombra difusa · ilustração 3D isométrica pastel · animação de 200ms com `ease-in-out`.
+### Proibido (continuam sendo os marcadores de "tela genérica de IA")
+
+Gradiente de marca · glassmorphism e blur de interface · Inter/Geist como display · ícone de sparkle · texto com gradiente · orbes desfocados no fundo · o preset escuro do shadcn · sombra difusa de UI · ilustração 3D isométrica pastel · animação de 200ms com `ease-in-out` · a fonte Patch Pixel (não é MIT).
 
 ### Exigido
 
-Superfícies chapadas · 9 cores com significado semântico **fixo** (âmbar = comparando, sempre, em todos os problemas) · cantos de 4px · borda sólida de 2px na cor do estado · sombra de **offset sólido sem blur** · grade rígida de 8px · três vozes tipográficas (grotesca condensada, monoespaçada para valores, **serifada** para prosa) · movimento com springs, antecipação e impacto.
-
-**A regra que amarra tudo:** se uma cor aparece na tela, ela está dizendo alguma coisa. É por isso que gradiente é proibido — um gradiente entre âmbar e magenta significaria o quê?
+Pixels em grade inteira (`image-rendering: pixelated`, escala inteira) · 9 cores com significado semântico **fixo** (âmbar = comparando, sempre) · todo valor de cor e medida vindo de token · luz e partículas só como **efeito de cena** (arena, golpes), nunca como decoração de tela · movimento com springs, antecipação e impacto · efeitos determinísticos por semente (a mesma luta aparece igual para todos) · cada cor que aparece diz alguma coisa.
 
 ---
 
