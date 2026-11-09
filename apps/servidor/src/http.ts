@@ -1,0 +1,113 @@
+/**
+ * A casca HTTP em `node:http`. Sem framework de propósito: a escolha entre
+ * Fastify e NestJS pede ADR e acontece junto do tempo real, não nesta fatia.
+ *
+ * Rotas (o token da partida viaja no cabeçalho `x-token`):
+ *   POST /partidas                  cria o duelo
+ *   GET  /partidas/:id              estado
+ *   POST /partidas/:id/submissoes   { codigo }: só código, nunca contagem
+ *   GET  /partidas/:id/gabarito     só depois do fim
+ */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+
+import { ErroDaSala, type FalhaDaSala, type Sala } from './sala.js';
+
+const LIMITE_DO_CORPO = 64 * 1024;
+
+const STATUS: Record<FalhaDaSala, number> = {
+  'partida-desconhecida': 404,
+  'token-invalido': 403,
+  'desafio-desconhecido': 400,
+  'modo-nao-suportado': 400,
+  'em-julgamento': 409,
+  'juiz-indisponivel': 502,
+  'veredito-incoerente': 502,
+  'gabarito-fechado': 403,
+};
+
+class CorpoInvalido extends Error {}
+
+function lerCorpo(req: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    let total = 0;
+    const pedacos: Buffer[] = [];
+    req.on('data', (p: Buffer) => {
+      total += p.length;
+      if (total > LIMITE_DO_CORPO) {
+        reject(new CorpoInvalido('corpo grande demais'));
+        req.destroy();
+        return;
+      }
+      pedacos.push(p);
+    });
+    req.on('end', () => {
+      if (total === 0) return resolve({});
+      try {
+        const json: unknown = JSON.parse(Buffer.concat(pedacos).toString('utf8'));
+        if (json === null || typeof json !== 'object' || Array.isArray(json)) throw new Error();
+        resolve(json as Record<string, unknown>);
+      } catch {
+        reject(new CorpoInvalido('JSON inválido'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function responder(res: ServerResponse, status: number, corpo: unknown): void {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(corpo));
+}
+
+const texto = (valor: unknown): string | undefined => (typeof valor === 'string' ? valor : undefined);
+
+async function rotear(sala: Sala, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const url = new URL(req.url ?? '/', 'http://servidor');
+  const caminho = url.pathname.split('/').filter(Boolean);
+  const token = req.headers['x-token'];
+  const t = typeof token === 'string' ? token : '';
+
+  if (req.method === 'GET' && url.pathname === '/saude') return responder(res, 200, { estado: 'vivo' });
+
+  if (caminho[0] !== 'partidas') return responder(res, 404, { erro: 'rota desconhecida' });
+
+  if (caminho.length === 1 && req.method === 'POST') {
+    const corpo = await lerCorpo(req);
+    const pedido: { modo: string; desafioId?: string; nome?: string } = { modo: texto(corpo.modo) ?? 'duelo' };
+    const desafioId = texto(corpo.desafioId);
+    const nome = texto(corpo.nome);
+    if (desafioId !== undefined) pedido.desafioId = desafioId;
+    if (nome !== undefined) pedido.nome = nome;
+    return responder(res, 201, sala.criar(pedido));
+  }
+
+  const id = caminho[1];
+  if (id === undefined) return responder(res, 404, { erro: 'rota desconhecida' });
+
+  if (caminho.length === 2 && req.method === 'GET') return responder(res, 200, sala.estado(id, t));
+
+  if (caminho[2] === 'submissoes' && req.method === 'POST') {
+    const codigo = texto((await lerCorpo(req)).codigo);
+    if (codigo === undefined || codigo.trim() === '') return responder(res, 400, { erro: 'envie o campo "codigo"' });
+    // Qualquer outro campo do corpo, "aprovados" inclusive, é ignorado: não é lido.
+    const { resposta, partida } = await sala.submeter(id, t, codigo);
+    return responder(res, 200, { resposta, partida });
+  }
+
+  if (caminho[2] === 'gabarito' && req.method === 'GET') {
+    return responder(res, 200, { codigo: await sala.gabarito(id, t) });
+  }
+
+  return responder(res, 404, { erro: 'rota desconhecida' });
+}
+
+export function criarServidor(sala: Sala): Server {
+  return createServer((req, res) => {
+    rotear(sala, req, res).catch((erro: unknown) => {
+      if (res.headersSent) return res.destroy();
+      if (erro instanceof ErroDaSala) return responder(res, STATUS[erro.falha], { erro: erro.message, falha: erro.falha });
+      if (erro instanceof CorpoInvalido) return responder(res, 400, { erro: erro.message });
+      return responder(res, 500, { erro: 'erro interno' });
+    });
+  });
+}
