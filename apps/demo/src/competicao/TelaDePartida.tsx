@@ -35,6 +35,7 @@ import {
   type Partida,
 } from '@cbleague/compete';
 
+import { ArenaDeDuelo } from './ArenaDeDuelo.js';
 import { FimDaPartida } from './FimDaPartida.js';
 import { CartaoDeCompetidor, FaixaDeEvento, Registro, Torre, formatarTempo } from './pecas.js';
 
@@ -136,6 +137,7 @@ export function TelaDePartida({
   // reordena o DOM em vez de remontar os cartões.
   const classificacao = contas?.classificacao ?? classificar(partida.placar);
   const lider = classificacao[0];
+  const rival = partida.placar.find((c) => c.perfil.id !== eu.perfil.id);
   const restante = Math.max(0, partida.duracaoMaxima - partida.agora);
   const espera = partida.espera;
   const nomes = new Map(partida.placar.map((c) => [c.perfil.id, c.perfil.nome]));
@@ -217,6 +219,8 @@ export function TelaDePartida({
               ))}
             </div>
           ) : (
+            <>
+            {partida.modo === 'duelo' && !partida.nevoeiro && rival !== undefined && <ArenaDeDuelo eu={eu} rival={rival} />}
             <div className="placar">
               {classificacao.map((competidor, i) => (
                 <CartaoDeCompetidor
@@ -228,6 +232,7 @@ export function TelaDePartida({
                 />
               ))}
             </div>
+            </>
           )}
 
           <Registro eventos={partida.registro} nomes={nomes} />

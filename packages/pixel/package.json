@@ -8,6 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./golpe": { "types": "./dist/golpe.d.ts", "import": "./dist/golpe.js" },
     "./pixel.css": "./src/pixel.css"
   },
   "files": ["dist", "src/pixel.css"],

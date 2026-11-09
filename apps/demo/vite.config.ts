@@ -13,6 +13,7 @@ export default defineConfig({
       // O mais específico primeiro: alias de string em Vite casa por prefixo.
       '@cbleague/react/cbleague.css': fonte('../../packages/react/src/cbleague.css'),
       '@cbleague/visual/visual.css': fonte('../../packages/visual/src/visual.css'),
+      '@cbleague/pixel/golpe': fonte('../../packages/pixel/src/golpe.ts'),
       '@cbleague/core': fonte('../../packages/core/src/index.ts'),
       '@cbleague/react': fonte('../../packages/react/src/index.ts'),
       '@cbleague/algorithms': fonte('../../packages/algorithms/src/index.ts'),

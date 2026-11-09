@@ -1,6 +1,6 @@
 # Competir
 
-**Resumo:** 10 notas. Gerado por `npm run vault` — não edite à mão.
+**Resumo:** 11 notas. Gerado por `npm run vault` — não edite à mão.
 
 - [[C1-duelo-maratona-torres|C1]] [feito] Duelo rápido, maratona e Trick Towers
 - [[C2-eventos-aleatorios|C2]] [parcial] Eventos aleatórios no meio do desafio
@@ -12,6 +12,7 @@
 - [[C8-tirar-as-perguntas-rapidas|C8]] [feito] Tirar as perguntas rápidas — só código
 - [[C9-oito-minutos-um-codigo|C9]] [feito] "Oito minutos dá para resolver um código só"
 - [[C10-competicao-real|C10]] [feito] "Não está tendo competição real"
+- [[C11-arena-do-duelo|C11]] [parcial] Arena do duelo: dois campeões, vida e um golpe por caso
 
 ## Relacionados
 - [[00-INDEX]]

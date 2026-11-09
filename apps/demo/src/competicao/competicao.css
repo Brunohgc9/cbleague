@@ -880,3 +880,71 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
   line-height: 1.5;
   overflow-x: auto;
 }
+
+/* ── arena do duelo (ADR-019) ─────────────────────────────────────────────── */
+
+.arena-duelo {
+  --arena-recuo: 240ms;
+  --arena-avanco: 200ms;
+  --arena-dano: 900ms;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  container-type: inline-size;
+  aspect-ratio: 8 / 3;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+  margin-block-end: 12px;
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  overflow: hidden;
+  /* Chão em xadrez de pedra e uma vinheta: a luz é da cena, não da tela. */
+  background:
+    radial-gradient(ellipse at 50% 60%, transparent 40%, var(--tr-ink) 100%),
+    repeating-conic-gradient(var(--sp-pedra-0) 0 25%, var(--sp-pedra-1) 0 50%) 0 0 / 12cqi 12cqi;
+}
+
+.lutador { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px; min-inline-size: 0; }
+.lutador[data-lado='rival'] { align-items: flex-end; }
+.lutador-hud { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; inline-size: 100%; z-index: 2; }
+.lutador-nome { grid-column: 1 / -1; font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lutador[data-lado='rival'] .lutador-nome { text-align: end; }
+.lutador-vida { block-size: 8px; background: var(--tr-ink); border: 1px solid var(--tr-fio); }
+.lutador[data-lado='rival'] .lutador-vida { direction: rtl; }
+.lutador-vida-cheia { display: block; block-size: 100%; background: var(--tr-sorted); transition: inline-size var(--arena-avanco) steps(4, end); }
+.lutador[data-baixa='sim'] .lutador-vida-cheia { background: var(--tr-swap); }
+.lutador-pct { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); line-height: 8px; }
+
+.lutador-palco { position: relative; display: flex; justify-content: center; align-items: flex-end; inline-size: 100%; }
+.lutador[data-lado='rival'] .lutador-corpo { scale: -1 1; }
+.lutador-avanco, .lutador-corpo { display: block; line-height: 0; }
+.lutador-corpo svg { inline-size: 16cqi; block-size: auto; image-rendering: pixelated; }
+.lutador[data-caiu='sim'] .lutador-corpo { rotate: 90deg; opacity: 0.5; }
+
+.lutador-avanco[data-bateu='sim'] { animation: arena-avanca var(--arena-avanco) steps(4, end); }
+.lutador[data-lado='eu'] { --arena-sentido: 1; }
+.lutador[data-lado='rival'] { --arena-sentido: -1; }
+.lutador-corpo[data-apanhou='sim'] { animation: arena-recua var(--arena-recuo) steps(4, end); }
+
+.lutador-dano {
+  position: absolute;
+  inset-block-start: 0;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-md);
+  font-weight: 700;
+  color: var(--tr-compare);
+  animation: arena-dano var(--arena-dano) steps(8, end) forwards;
+}
+
+.arena-duelo-golpes { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; image-rendering: pixelated; pointer-events: none; z-index: 1; }
+
+@keyframes arena-avanca { 50% { translate: calc(var(--arena-sentido) * 4cqi) 0; } }
+@keyframes arena-recua { 0% { translate: calc(var(--arena-sentido) * -3cqi) 0; filter: brightness(2); } 100% { translate: 0 0; filter: none; } }
+@keyframes arena-dano { from { translate: 0 6px; opacity: 1; } to { translate: 0 -22px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lutador-avanco[data-bateu='sim'], .lutador-corpo[data-apanhou='sim'], .lutador-dano { animation: none; }
+  .lutador-dano { opacity: 0; }
+  .lutador-vida-cheia { transition: none; }
+}

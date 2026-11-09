@@ -12,7 +12,9 @@
       "@cbleague/core": ["../../packages/core/src/index.ts"],
       "@cbleague/react": ["../../packages/react/src/index.ts"],
       "@cbleague/algorithms": ["../../packages/algorithms/src/index.ts"],
-      "@cbleague/compete": ["../../packages/compete/src/index.ts"]
+      "@cbleague/compete": ["../../packages/compete/src/index.ts"],
+      "@cbleague/pixel/golpe": ["../../packages/pixel/src/golpe.ts"],
+      "@cbleague/pixel": ["../../packages/pixel/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
