@@ -16,8 +16,8 @@ Traga cada uma **com a recomendação**, não em branco.
 
 ## Decisões de arquitetura (propostas em `docs/arquitetura/`)
 
-1. **Linguagem do núcleo do servidor** — TypeScript (recomendado: o motor, o Glicko-2 e os testes já existem e precisam rodar no servidor) ou C# (viável, ~1,6–2× o esforço, com teste golden-master obrigatório). É a única que contradiz uma decisão antiga ([[DC2-backend-aspnet-core|DC2]]). Disclosure: aprender .NET é um objetivo legítimo dele, e é critério de carreira, não de arquitetura. **ADR-016.**
-2. **Aprovar o servidor autoritativo** ([[PR04-partida-confia-no-cliente|PR04]], [[PR03-bundle-vaza-gabaritos|PR03]]). **ADR-015.**
+1. ~~Linguagem do núcleo do servidor~~ — **TypeScript, aceita em 2026-11-09** (ADR-016; substitui a D2, [[DC2-backend-aspnet-core|DC2]]).
+2. ~~Aprovar o servidor autoritativo~~ — **aceita em 2026-11-09** (ADR-015); a fatia mínima da partida no servidor é o próximo trabalho ([[PR04-partida-confia-no-cliente|PR04]]).
 3. **Aprovar "sem P2P".** **ADR-017.**
 4. **Rating por modo ou único?** Muda uma coluna; muda o que "ser Diamante" significa.
 5. **Visitante persistente ou não?**

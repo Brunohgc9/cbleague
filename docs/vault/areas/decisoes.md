@@ -6,7 +6,7 @@
 - [[AR-arquitetura-alvo|AR]] [proposta] Arquitetura-alvo (proposta)
 - [[CS-specs|CS]] [vigente] Specs
 - [[DC1-duas-camadas-de-execucao|DC1]] [vigente] Duas camadas de execução
-- [[DC2-backend-aspnet-core|DC2]] [em-revisao] Backend em ASP.NET Core
+- [[DC2-backend-aspnet-core|DC2]] [feito] Backend em ASP.NET Core
 - [[DC3-glicko-2|DC3]] [vigente] Glicko-2 para rating
 - [[DC4-big-o-empirico|DC4]] [vigente] Big O medido empiricamente
 - [[DC5-sem-detector-de-ia|DC5]] [vigente] Sem detector de código escrito por IA

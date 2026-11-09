@@ -2,7 +2,7 @@
 id: DC2
 tipo: decisao
 area: decisoes
-status: em-revisao
+status: feito
 prioridade: alta
 depende_de: []
 arquivos: [docs/adr/ADR-016-linguagem-do-nucleo-do-servidor.md]
@@ -12,7 +12,7 @@ verificado: 2026-11-03
 
 **Resumo:** Decisão original do primeiro dia, nunca comparada com alternativa.
 
-Decisão original do primeiro dia, nunca comparada com alternativa. **Em revisão** na ADR-016: o servidor autoritativo precisa rodar a mesma lógica que o cliente (TypeScript). A decisão é do Bruno.
+Decisão original do primeiro dia, nunca comparada com alternativa. **Substituída em 2026-11-09** pela ADR-016 (aceita pelo Bruno): o núcleo do servidor é TypeScript e reusa `packages/compete`; o `apps/api` em C# fica como juiz.
 
 ## Relacionados
 - [[AR-arquitetura-alvo|AR]]

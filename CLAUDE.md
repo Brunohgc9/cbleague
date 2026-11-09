@@ -29,7 +29,7 @@ O visualizador não é o produto. Ele é o tabuleiro. O produto é o loop de int
 | # | Decisão | ADR |
 |---|---|---|
 | **D1** | **Duas camadas de execução.** Python e JS rodam no browser (Web Worker), instrumentados, e produzem trace visualizável. C, C++, C#, Java, Go e Rust rodam **só** no juiz server-side e devolvem veredito/tempo/memória. Não existe visualização passo a passo para as seis. | ADR-003 |
-| **D2** | **Backend em ASP.NET Core, motor de visualização em TypeScript puro.** O motor (`packages/core`) não conhece React, não conhece DOM obrigatoriamente, não conhece o backend. | ADR-002 |
+| **D2** | **Núcleo do servidor em TypeScript (reusa `packages/compete`); `apps/api` em ASP.NET Core fica como juiz isolado. Motor de visualização em TypeScript puro.** O motor (`packages/core`) não conhece React, não conhece DOM obrigatoriamente, não conhece o backend. | ADR-002 → ADR-016 (2026-11-09) |
 | **D3** | **Glicko-2** para rating. Não Elo, não TrueSkill. | ADR-005 |
 | **D4** | **Big O é medido empiricamente**, por escalonamento de entrada e regressão log-log. Nunca inferido por análise estática do código. Quando a confiança é baixa, a classe é **indeterminada** e o peso é neutro. | ADR-006 |
 | **D5** | **Não existe detector de "código escrito por IA".** Sinais comportamentais sinalizam para revisão humana; nunca punem automaticamente. | ADR-009 |
@@ -121,7 +121,7 @@ Superfícies chapadas · 9 cores com significado semântico **fixo** (âmbar = c
 
 ```
 apps/web/           Next.js 15 + React 19 — a aplicação
-apps/api/           ASP.NET Core (.NET 9) — backend
+apps/api/           ASP.NET Core (.NET 9) — o juiz (núcleo do servidor: TypeScript, ADR-016)
 packages/core/      @cbleague/core — motor, TS puro, ZERO deps de UI
 packages/react/     @cbleague/react — bindings finos
 packages/design-system/

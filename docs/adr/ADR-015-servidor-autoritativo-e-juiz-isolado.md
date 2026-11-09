@@ -1,6 +1,6 @@
 # ADR-015 — Servidor autoritativo e juiz em domínio isolado
 
-**Data:** 2026-11-03 · **Estado:** **proposta** (aguarda decisão do Bruno)
+**Data:** 2026-11-03 · **Estado:** **aceita** em 2026-11-09 (Bruno)
 
 ## Contexto
 
