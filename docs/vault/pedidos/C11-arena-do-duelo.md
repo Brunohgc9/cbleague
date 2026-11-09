@@ -18,8 +18,10 @@ O pedido do Bruno: ver o boneco batalhando como nos vídeos de batalha em tempo 
 - **Custo:** bundle principal 176,54 kB gzip (teto 250); os golpes são um chunk carregado sob demanda, 16,93 kB gzip.
 - **Verificado no navegador:** renderiza a 360px sem rolagem horizontal; golpe desenha no canvas (≈27 mil pixels no quadro); sem erros no console. Vide [[X10-container-type-colapsa-largura|X10]].
 - **Dos vídeos enviados:** HUD de vida no topo com %, números de dano flutuantes, plateia, quatro golpes em cartas (futuro loadout), flash e linhas de velocidade em golpe final, batalha em massa por atrito (vídeo A), 1v1 estilo Battlegrounds (vídeo B).
-- **Fora desta fatia:** tipos, evolução, espectadores, ligação do demo ao `apps/servidor`.
-- **Não verificado:** `y` do golpe foi ajustado (0,55 → 0,72) depois do último print; reduced-motion só lido no código.
+- **Ligação ao servidor (2026-11-09):** com `VITE_SERVIDOR_URL` definido, o duelo tenta criar a partida em `apps/servidor` (porta 5100) e mostra o placar que ele devolve; sem a variável, ou com o servidor fora do ar, cai no motor local com um aviso. Na partida do servidor somem pausar e acelerar (o relógio é dele) e o aviso de conexão aparece após consultas perdidas. O servidor aceita o navegador por `ORIGENS_PERMITIDAS` (padrão `http://localhost:5183`). **Limite conhecido:** o jogador é visitante, então o rating só muda quando existir conta; a revanche volta ao motor local se o servidor cair.
+- **Fora desta fatia:** tipos, evolução, espectadores.
+- **Verificado ao vivo com o servidor:** criar partida, consultar a cada 750 ms, submeter (5/7 vindos do juiz, vida do rival em 29%), cooldown, aviso ao derrubar o servidor, fallback local. Só com um **juiz falso** (Docker desligado): o juiz real da API e o Piston não foram exercitados.
+- **Não verificado:** reduced-motion só lido no código; o ajuste do `y` do golpe (0,72) foi visto na tela só de passagem.
 
 ## Relacionados
 - [[E1-estetica-arcade-de-precisao|E1]]

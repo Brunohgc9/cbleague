@@ -39,6 +39,9 @@ import { PainelDeCaca } from './PainelDeCaca.js';
 import { RastroDaCaca } from './RastroDaCaca.js';
 import { PainelDeDesafio } from './PainelDeDesafio.js';
 import { TelaDePartida } from './TelaDePartida.js';
+import { servidorDaPartida } from './servidor/clienteDoServidor.js';
+import { PartidaRemota } from './servidor/PartidaRemota.js';
+import { TelaDoServidor } from './servidor/TelaDoServidor.js';
 
 type Area = 'lobby' | 'ranking';
 
@@ -103,7 +106,9 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
   const [partida, setPartida] = useState<EmJogo | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [perfilAberto, setPerfilAberto] = useState<PerfilDeJogador | null>(null);
-  const resultadoTratado = useRef<Partida | null>(null);
+  /** Duelo mantido pelo servidor, quando há um configurado e ele respondeu. */
+  const [remota, setRemota] = useState<{ partida: PartidaRemota; desafio: DesafioDeCodigo } | null>(null);
+  const resultadoTratado = useRef<object | null>(null);
 
   /** A fila: a janela de pareamento abre a cada segundo, e isso fica visível. */
   useEffect(() => {
@@ -125,8 +130,27 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
 
   /** Quando a partida termina, o rating do perfil acompanha. */
   const registrarResultado = (contas: ContasDaPartida): void => {
-    if (resultadoTratado.current === partida?.motor) return;
-    resultadoTratado.current = partida?.motor ?? null;
+    const dono = partida?.motor ?? remota?.partida ?? null;
+    if (resultadoTratado.current === dono) return;
+    resultadoTratado.current = dono;
+
+    // Partida do servidor: lá o jogador entra com id e rating de visitante
+    // (ADR-015), então o rating daqui não é mexido até existir conta. Contar
+    // a derrota ou a vitória, sim.
+    if (remota !== null) {
+      const atualizado = aplicarResultado(perfil, contas.voceVenceu, perfil.rating, {
+        resolvidos: contas.classificacao.some(
+          (quem) => quem.perfil.id === remota.partida.voce.perfil.id && quem.resolvidoEm !== null,
+        )
+          ? 1
+          : 0,
+        torresDerrubadas: 0,
+      });
+      setPerfil(atualizado);
+      onPerfilMudou?.(atualizado);
+      setAviso('partida do servidor: o rating só muda quando existir conta');
+      return;
+    }
 
     const mudanca = compararRanks(perfil.rating.rating, contas.rating.depois.rating);
     const meu = contas.classificacao.find((quem) => quem.perfil.id === perfil.id);
@@ -153,7 +177,38 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
     else setAviso(`${contas.rating.delta >= 0 ? '+' : ''}${contas.rating.delta} de rating`);
   };
 
+  /**
+   * O duelo no servidor. Devolve `false` quando não deu — sem servidor
+   * configurado, sem resposta ou com um problema que o catálogo daqui não
+   * conhece — e quem chama segue com o motor local.
+   */
+  const começarNoServidor = async (): Promise<boolean> => {
+    if (servidorDaPartida === null) return false;
+    try {
+      const criada = await servidorDaPartida.criar({ nome: perfil.nome });
+      const desafio = DESAFIOS.find((d) => d.id === criada.desafio.id);
+      if (desafio === undefined) return false;
+      setRemota({ partida: new PartidaRemota(criada, servidorDaPartida), desafio });
+      setBusca(null);
+      setPerfilAberto(null);
+      return true;
+    } catch {
+      setAviso('servidor da partida fora do ar — jogando no motor local');
+      return false;
+    }
+  };
+
   const começar = (modo: Modo, oponentes: readonly PerfilDeJogador[]): void => {
+    if (modo === 'duelo' && servidorDaPartida !== null) {
+      void começarNoServidor().then((foi) => {
+        if (!foi) começarLocal(modo, oponentes);
+      });
+      return;
+    }
+    começarLocal(modo, oponentes);
+  };
+
+  const começarLocal = (modo: Modo, oponentes: readonly PerfilDeJogador[]): void => {
     const semente = (Date.now() ^ (oponentes.length * 2654435761)) >>> 0;
 
     if (modo === 'caca') {
@@ -202,6 +257,24 @@ export function Competicao({ conta, onPerfilMudou }: CompeticaoProps = {}): JSX.
         : [];
     começar(modo, [oponente, ...acompanhantes].slice(0, MODOS[modo].jogadores - 1));
   };
+
+  if (remota !== null) {
+    return (
+      <TelaDoServidor
+        key={remota.partida.id}
+        partida={remota.partida}
+        desafio={remota.desafio}
+        onFim={registrarResultado}
+        onSair={() => setRemota(null)}
+        onRevanche={() => {
+          // Sem o servidor, a revanche volta ao lobby (com aviso): não há
+          // oponentes locais para repetir, o servidor é quem sorteia.
+          setRemota(null);
+          void começarNoServidor();
+        }}
+      />
+    );
+  }
 
   if (partida !== null) {
     return (

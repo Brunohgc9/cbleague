@@ -59,6 +59,22 @@ function responder(res: ServerResponse, status: number, corpo: unknown): void {
   res.end(JSON.stringify(corpo));
 }
 
+/**
+ * CORS por lista de origens, nunca `*`: o browser só pode ler a resposta se a
+ * origem da página estiver aqui. O token viaja em cabeçalho próprio, então ele
+ * também precisa ser declarado como permitido no preflight.
+ */
+function cabecalhosDeOrigem(req: IncomingMessage, permitidas: readonly string[]): Record<string, string> {
+  const origem = req.headers.origin;
+  if (typeof origem !== 'string' || !permitidas.includes(origem)) return {};
+  return {
+    'access-control-allow-origin': origem,
+    'access-control-allow-headers': 'content-type, x-token',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    vary: 'origin',
+  };
+}
+
 const texto = (valor: unknown): string | undefined => (typeof valor === 'string' ? valor : undefined);
 
 async function rotear(sala: Sala, req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -101,8 +117,14 @@ async function rotear(sala: Sala, req: IncomingMessage, res: ServerResponse): Pr
   return responder(res, 404, { erro: 'rota desconhecida' });
 }
 
-export function criarServidor(sala: Sala): Server {
+export function criarServidor(sala: Sala, origensPermitidas: readonly string[] = []): Server {
   return createServer((req, res) => {
+    for (const [nome, valor] of Object.entries(cabecalhosDeOrigem(req, origensPermitidas))) res.setHeader(nome, valor);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     rotear(sala, req, res).catch((erro: unknown) => {
       if (res.headersSent) return res.destroy();
       if (erro instanceof ErroDaSala) return responder(res, STATUS[erro.falha], { erro: erro.message, falha: erro.falha });

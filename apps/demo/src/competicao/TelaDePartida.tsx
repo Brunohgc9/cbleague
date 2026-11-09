@@ -32,17 +32,18 @@ import {
   classificar,
   contasDaPartida,
   type ContasDaPartida,
-  type Partida,
 } from '@cbleague/compete';
 
 import { ArenaDeDuelo } from './ArenaDeDuelo.js';
 import { FimDaPartida } from './FimDaPartida.js';
 import { CartaoDeCompetidor, FaixaDeEvento, Registro, Torre, formatarTempo } from './pecas.js';
+import type { VistaDaPartida } from './servidor/PartidaRemota.js';
 
 const VELOCIDADES = [1, 2, 8] as const;
 
 export interface TelaDePartidaProps {
-  readonly partida: Partida;
+  /** O motor local ou o retrato que o servidor mantém: a tela só lê. */
+  readonly partida: VistaDaPartida;
   /**
    * O painel onde se pontua: editor no duelo e na torre, código numerado na
    * caça. Recebe `redesenhar` para avisar a arena de que o placar mudou — o
@@ -61,6 +62,11 @@ export interface TelaDePartidaProps {
    * dispararia. Quem sabe que acabou é quem roda o relógio.
    */
   readonly onFim: (contas: ContasDaPartida) => void;
+  /**
+   * Pausar e acelerar só existem quando o relógio é daqui. Numa partida do
+   * servidor o tempo é dele (ADR-015): o botão enganaria, então não aparece.
+   */
+  readonly controlesDeTempo?: boolean;
 }
 
 export function TelaDePartida({
@@ -70,6 +76,7 @@ export function TelaDePartida({
   onSair,
   onRevanche,
   onFim,
+  controlesDeTempo = true,
 }: TelaDePartidaProps): JSX.Element {
   const [, forcarDesenho] = useState(0);
   const [velocidade, setVelocidade] = useState<number>(1);
@@ -170,21 +177,25 @@ export function TelaDePartida({
         </div>
 
         <div className="hud-controles">
-          <button type="button" className="botao botao-discreto" onClick={() => setPausado((p) => !p)}>
-            {pausado ? 'continuar' : 'pausar'}
-          </button>
-          {VELOCIDADES.map((v) => (
-            <button
-              key={v}
-              type="button"
-              className="botao botao-velocidade"
-              data-ativo={velocidade === v ? 'sim' : 'nao'}
-              onClick={() => setVelocidade(v)}
-              title={v > 1 ? 'acelera a simulação para a demonstração' : 'tempo real'}
-            >
-              {v}×
-            </button>
-          ))}
+          {controlesDeTempo && (
+            <>
+              <button type="button" className="botao botao-discreto" onClick={() => setPausado((p) => !p)}>
+                {pausado ? 'continuar' : 'pausar'}
+              </button>
+              {VELOCIDADES.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="botao botao-velocidade"
+                  data-ativo={velocidade === v ? 'sim' : 'nao'}
+                  onClick={() => setVelocidade(v)}
+                  title={v > 1 ? 'acelera a simulação para a demonstração' : 'tempo real'}
+                >
+                  {v}×
+                </button>
+              ))}
+            </>
+          )}
           <button type="button" className="botao botao-discreto" onClick={onSair}>
             sair
           </button>

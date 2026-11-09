@@ -21,6 +21,8 @@ verificado: 2026-11-05
 
 **Achado no caminho:** `CatalogoDeFuncoes` tinha dois construtores públicos e o contêiner escolhia o de listas, injetando listas vazias; a API real subia com os dois catálogos vazios e todo id dava 404 (inclusive a submissão de [[PR01-juiz-desligado|PR01]]). Os testes não pegavam porque usam `new`. Corrigido (construtor de listas privado) com teste que resolve pelo contêiner.
 
+**Atualização 2026-11-09 — o demo agora usa a partida do servidor.** Com `VITE_SERVIDOR_URL`, o duelo do demo roda em `apps/servidor`: o cliente manda só o código, a contagem vem do juiz e o relógio é do servidor ([[C11-arena-do-duelo|C11]]). Segue aberto porque o modo local continua sendo o padrão sem a variável, o servidor ainda não tem conta (rating não muda) e nada foi testado contra o juiz real.
+
 ## Relacionados
 - [[C10-competicao-real|C10]]
 - [[AR-arquitetura-alvo|AR]]

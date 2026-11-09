@@ -159,6 +159,17 @@
 
 /* O piloto automático se anuncia: demonstração disfarçada de habilidade é o
    começo de um produto que mente. */
+/* Servidor da partida sem resposta: âmbar é "atenção", o mesmo sinal do resto. */
+.aviso-de-conexao {
+  margin: 0;
+  padding: var(--tr-s2) var(--tr-s3);
+  border-inline-start: 2px solid var(--tr-visited);
+  background: var(--tr-ink);
+  color: var(--tr-visited);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+}
+
 .piloto-aviso {
   margin: 0;
   padding: var(--tr-s2) var(--tr-s3);

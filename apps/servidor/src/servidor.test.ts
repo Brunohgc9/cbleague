@@ -178,3 +178,32 @@ describe('HTTP: o cliente não escolhe a contagem', () => {
     expect(r.status).toBe(403);
   });
 });
+
+describe('HTTP: CORS só para origem listada', () => {
+  let fechar: (() => Promise<void>) | undefined;
+  afterEach(async () => fechar?.());
+
+  const subir = async () => {
+    const servidor = criarServidor(new Sala({ juiz: juizFalso(0).juiz, agora: relogio().agora }), ['http://app.local']);
+    await new Promise<void>((ok) => servidor.listen(0, '127.0.0.1', ok));
+    fechar = () => new Promise((ok) => servidor.close(() => ok()));
+    return `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
+  };
+
+  it('responde o preflight da origem permitida e libera o cabeçalho do token', async () => {
+    const base = await subir();
+    const r = await fetch(`${base}/partidas`, { method: 'OPTIONS', headers: { origin: 'http://app.local' } });
+
+    expect(r.status).toBe(204);
+    expect(r.headers.get('access-control-allow-origin')).toBe('http://app.local');
+    expect(r.headers.get('access-control-allow-headers')).toContain('x-token');
+  });
+
+  it('não devolve cabeçalho de CORS a origem fora da lista', async () => {
+    const base = await subir();
+    const r = await fetch(`${base}/saude`, { headers: { origin: 'http://outra.coisa' } });
+
+    expect(r.status).toBe(200);
+    expect(r.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});

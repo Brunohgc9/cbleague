@@ -53,6 +53,14 @@ export interface PainelDeDesafioProps {
    */
   readonly onEstrutura: (estrutura: { classe: string; confianca: number }) => void;
   readonly onDesistir: () => void;
+  /**
+   * Quem julga a submissão. Sem isto, o juiz da API, direto.
+   *
+   * Numa partida mantida pelo servidor o código vai **para ele**, e é ele quem
+   * pede o veredito ao juiz: esta tela só recebe a contagem de volta. O
+   * veredito detalhado (casos, tempos) é opcional porque o servidor não o repassa.
+   */
+  readonly julgar?: (codigo: string) => Promise<{ aprovados: number; veredito?: ResultadoDaSubmissao }>;
 }
 
 /**
@@ -69,6 +77,7 @@ export function PainelDeDesafio({
   onSubmeter,
   onEstrutura,
   onDesistir,
+  julgar,
 }: PainelDeDesafioProps): JSX.Element {
   const [codigo, setCodigo] = useState(desafio.assinatura);
   const [execucao, setExecucao] = useState<ResultadoDaExecucao | null>(null);
@@ -176,8 +185,13 @@ export function PainelDeDesafio({
     setEnviando(true);
     setFalhaDoJuiz(null);
     try {
-      const resultado = await juizDaApi.submeterDesafio(desafio.id, codigoSubmetido);
-      setVeredito(resultado);
+      const resultado =
+        julgar !== undefined
+          ? await julgar(codigoSubmetido)
+          : await juizDaApi
+              .submeterDesafio(desafio.id, codigoSubmetido)
+              .then((veredito) => ({ aprovados: veredito.aprovados, veredito }));
+      setVeredito(resultado.veredito ?? null);
       revisar(codigoSubmetido);
       setSubmissao(onSubmeter(resultado.aprovados, leitura()));
     } catch (causa) {
