@@ -41,7 +41,38 @@ export function danoPorGolpe(rival: Pick<EstadoDoCompetidor, 'totalDeCasos'>): n
   return rival.totalDeCasos <= 0 ? 0 : Math.round(100 / rival.totalDeCasos);
 }
 
-function Lutador({ lado, nome, vida, sofridos, dados, dano, bot }: {
+/** Plaqueta do topo, como no PokeArena 2D: retrato, nome, vida e progresso. */
+function Placa({ lado, nome, vida, progresso, bot }: {
+  readonly lado: 'eu' | 'rival';
+  readonly nome: string;
+  readonly vida: number;
+  /** Fração dos casos que este lado já passou. */
+  readonly progresso: number;
+  readonly bot: boolean;
+}): JSX.Element {
+  return (
+    <div className="placa" data-lado={lado} data-baixa={vida <= 0.34 ? 'sim' : 'nao'}>
+      <span className="placa-retrato" aria-hidden="true"><Sprite desenho={bot ? BOT : HEROI} escala={2} /></span>
+      <span className="placa-nome">{nome}</span>
+      <span className="placa-pct">{Math.round(vida * 100)}%</span>
+      <div
+        className="placa-vida"
+        role="meter"
+        aria-label={`vida de ${nome}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(vida * 100)}
+      >
+        <span className="placa-vida-cheia" style={{ inlineSize: `${vida * 100}%` }} />
+      </div>
+      <div className="placa-energia" aria-hidden="true">
+        <span style={{ inlineSize: `${Math.min(1, progresso) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function Lutador({ lado, nome, vida, sofridos, dados, dano, bot, final }: {
   readonly lado: 'eu' | 'rival';
   readonly nome: string;
   readonly vida: number;
@@ -51,36 +82,28 @@ function Lutador({ lado, nome, vida, sofridos, dados, dano, bot }: {
   readonly dados: number;
   readonly dano: number;
   readonly bot: boolean;
+  /** Este lado passou todos os casos. */
+  readonly final: boolean;
 }): JSX.Element {
   const caiu = vida <= 0;
   return (
-    <div className="lutador" data-lado={lado} data-caiu={caiu ? 'sim' : 'nao'} data-baixa={vida <= 0.34 ? 'sim' : 'nao'}>
-      <div className="lutador-hud">
-        <span className="lutador-nome">{nome}</span>
-        <div
-          className="lutador-vida"
-          role="meter"
-          aria-label={`vida de ${nome}`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(vida * 100)}
-        >
-          <span className="lutador-vida-cheia" style={{ inlineSize: `${vida * 100}%` }} />
-        </div>
-        <span className="lutador-pct">{Math.round(vida * 100)}%</span>
-      </div>
-      <div className="lutador-palco">
-        {sofridos > 0 && (
-          <span key={`n${sofridos}`} className="lutador-dano" aria-hidden="true">
-            −{dano}%
-          </span>
-        )}
-        <span key={`d${dados}`} className="lutador-avanco" data-bateu={dados > 0 ? 'sim' : 'nao'}>
-          <span key={`s${sofridos}`} className="lutador-corpo" data-apanhou={sofridos > 0 ? 'sim' : 'nao'}>
-            <Sprite desenho={bot ? BOT : HEROI} escala={4} />
-          </span>
+    <div className="lutador" data-lado={lado} data-caiu={caiu ? 'sim' : 'nao'} aria-label={nome}>
+      {dados > 0 && (
+        <span key={`f${dados}`} className="lutador-fala" aria-hidden="true">
+          {final ? 'Golpe final!' : `Caso ${dados}!`}
         </span>
-      </div>
+      )}
+      {sofridos > 0 && (
+        <span key={`n${sofridos}`} className="lutador-dano" aria-hidden="true">
+          −{dano}%
+        </span>
+      )}
+      <span key={`d${dados}`} className="lutador-avanco" data-bateu={dados > 0 ? 'sim' : 'nao'}>
+        <span key={`s${sofridos}`} className="lutador-corpo" data-apanhou={sofridos > 0 ? 'sim' : 'nao'}>
+          <Sprite desenho={bot ? BOT : HEROI} escala={4} />
+        </span>
+      </span>
+      <span className="lutador-anel" aria-hidden="true" />
     </div>
   );
 }
@@ -127,7 +150,7 @@ export function ArenaDeDuelo({ eu, rival }: {
     const semente = contagem.current * 7919 + (contraRival ? 1 : 2);
     void import('@cbleague/pixel/golpe').then(({ criarGolpe }) => {
       const golpe = criarGolpe(finalizou ? 'critico' : 'faisca', { semente, espelhado: !contraRival });
-      vivos.current.push({ golpe, x: (contraRival ? 0.78 : 0.22) * LARGURA * ESCALA, y: 0.72 * ALTURA * ESCALA });
+      vivos.current.push({ golpe, x: (contraRival ? 0.78 : 0.22) * LARGURA * ESCALA, y: 0.6 * ALTURA * ESCALA });
       desenharTudo.current();
     });
   };
@@ -142,15 +165,29 @@ export function ArenaDeDuelo({ eu, rival }: {
 
   return (
     <section className="arena-duelo" aria-label={`${eu.perfil.nome} contra ${rival.perfil.nome}`}>
-      <Lutador
-        lado="eu" nome={eu.perfil.nome} vida={vidaRestante(rival)} bot={false}
-        sofridos={rival.casosPassados} dados={eu.casosPassados} dano={danoPorGolpe(rival)}
-      />
-      <canvas ref={tela} className="arena-duelo-golpes" width={LARGURA * ESCALA} height={ALTURA * ESCALA} aria-hidden="true" />
-      <Lutador
-        lado="rival" nome={rival.perfil.nome} vida={vidaRestante(eu)} bot={rival.perfil.ehBot}
-        sofridos={eu.casosPassados} dados={rival.casosPassados} dano={danoPorGolpe(eu)}
-      />
+      <div className="arena-placas">
+        <Placa
+          lado="eu" nome={eu.perfil.nome} vida={vidaRestante(rival)} bot={false}
+          progresso={eu.totalDeCasos > 0 ? eu.casosPassados / eu.totalDeCasos : 0}
+        />
+        <Placa
+          lado="rival" nome={rival.perfil.nome} vida={vidaRestante(eu)} bot={rival.perfil.ehBot}
+          progresso={rival.totalDeCasos > 0 ? rival.casosPassados / rival.totalDeCasos : 0}
+        />
+      </div>
+      <div className="arena-campo">
+        <Lutador
+          lado="eu" nome={eu.perfil.nome} vida={vidaRestante(rival)} bot={false}
+          sofridos={rival.casosPassados} dados={eu.casosPassados} dano={danoPorGolpe(rival)}
+          final={eu.totalDeCasos > 0 && eu.casosPassados >= eu.totalDeCasos}
+        />
+        <Lutador
+          lado="rival" nome={rival.perfil.nome} vida={vidaRestante(eu)} bot={rival.perfil.ehBot}
+          sofridos={eu.casosPassados} dados={rival.casosPassados} dano={danoPorGolpe(eu)}
+          final={rival.totalDeCasos > 0 && rival.casosPassados >= rival.totalDeCasos}
+        />
+        <canvas ref={tela} className="arena-duelo-golpes" width={LARGURA * ESCALA} height={ALTURA * ESCALA} aria-hidden="true" />
+      </div>
     </section>
   );
 }

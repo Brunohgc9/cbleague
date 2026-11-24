@@ -881,64 +881,110 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
   overflow-x: auto;
 }
 
-/* ── arena do duelo (ADR-019) ─────────────────────────────────────────────── */
+/* ── arena do duelo (ADR-019): campo visto de cima, como no PokeArena 2D ─── */
 
 .arena-duelo {
   --arena-recuo: 240ms;
   --arena-avanco: 200ms;
   --arena-dano: 900ms;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  --arena-fala: 1400ms;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   container-type: inline-size;
-  aspect-ratio: 8 / 3;
   inline-size: 100%;
   max-inline-size: 640px;
   margin-inline: auto;
   margin-block-end: 12px;
-  border: var(--tr-border) solid var(--tr-fio);
-  border-radius: var(--tr-radius);
-  overflow: hidden;
-  /* Chão em xadrez de pedra e uma vinheta: a luz é da cena, não da tela. */
-  background:
-    radial-gradient(ellipse at 50% 60%, transparent 40%, var(--tr-ink) 100%),
-    repeating-conic-gradient(var(--sp-pedra-0) 0 25%, var(--sp-pedra-1) 0 50%) 0 0 / 12cqi 12cqi;
 }
 
-.lutador { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px; min-inline-size: 0; }
-.lutador[data-lado='rival'] { align-items: flex-end; }
-.lutador-hud { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; inline-size: 100%; z-index: 2; }
-.lutador-nome { grid-column: 1 / -1; font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lutador[data-lado='rival'] .lutador-nome { text-align: end; }
-.lutador-vida { block-size: 8px; background: var(--tr-ink); border: 1px solid var(--tr-fio); }
-.lutador[data-lado='rival'] .lutador-vida { direction: rtl; }
-.lutador-vida-cheia { display: block; block-size: 100%; background: var(--tr-sorted); transition: inline-size var(--arena-avanco) steps(4, end); }
-.lutador[data-baixa='sim'] .lutador-vida-cheia { background: var(--tr-swap); }
-.lutador-pct { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); line-height: 8px; }
+/* Plaquetas: retrato, nome, vida e uma barra fina de progresso nos casos. */
+.arena-placas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.placa {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'retrato nome pct' 'retrato vida vida' 'retrato energia energia';
+  align-items: center;
+  gap: 2px 6px;
+  padding: 3px 6px 3px 3px;
+  background: var(--tr-ink);
+  border: var(--tr-border) solid var(--tr-fio);
+  min-inline-size: 0;
+}
+.placa[data-lado='rival'] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'nome pct retrato' 'vida vida retrato' 'energia energia retrato'; text-align: end; }
+.placa-retrato { grid-area: retrato; display: grid; place-items: center; inline-size: 32px; block-size: 32px; background: var(--sp-pedra-1); border: 1px solid var(--tr-fio); overflow: hidden; line-height: 0; }
+.placa[data-lado='rival'] .placa-retrato svg { scale: -1 1; }
+.placa-nome { grid-area: nome; font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placa-pct { grid-area: pct; font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--sp-pedra-4); }
+.placa-vida { grid-area: vida; block-size: 8px; background: var(--sp-pedra-0); border: 1px solid var(--tr-fio); }
+.placa[data-lado='rival'] .placa-vida, .placa[data-lado='rival'] .placa-energia { direction: rtl; }
+.placa-vida-cheia { display: block; block-size: 100%; background: var(--tr-sorted); transition: inline-size var(--arena-avanco) steps(4, end); }
+.placa[data-baixa='sim'] .placa-vida-cheia { background: var(--tr-swap); }
+.placa-energia { grid-area: energia; block-size: 3px; background: var(--sp-pedra-0); }
+.placa-energia > span { display: block; block-size: 100%; background: var(--tr-compare); transition: inline-size var(--arena-avanco) steps(4, end); }
 
-.lutador-palco { position: relative; display: flex; justify-content: center; align-items: flex-end; inline-size: 100%; }
+/* Campo: grama em faixas, linha do meio e círculo central. A luz é da cena. */
+.arena-campo {
+  position: relative;
+  aspect-ratio: 8 / 3;
+  overflow: hidden;
+  border: var(--tr-border) solid var(--tr-compare);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 7.5cqi, var(--sp-folha-4) 7.5cqi 8.1cqi, transparent 8.1cqi) center / 100% 100% no-repeat,
+    radial-gradient(circle at 50% 50%, var(--tr-swap) 0 2cqi, var(--sp-folha-4) 2cqi 2.6cqi, transparent 2.6cqi) center / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent calc(50% - 0.3cqi), var(--sp-folha-4) calc(50% - 0.3cqi) calc(50% + 0.3cqi), transparent calc(50% + 0.3cqi)),
+    radial-gradient(ellipse at 50% 55%, transparent 50%, var(--tr-ink) 130%),
+    repeating-linear-gradient(90deg, var(--sp-folha-1) 0 10cqi, var(--sp-folha-0) 10cqi 20cqi);
+}
+
+.lutador { position: absolute; inset-block-end: 14%; inline-size: 18cqi; display: flex; justify-content: center; }
+.lutador[data-lado='eu'] { inset-inline-start: 13%; --arena-sentido: 1; }
+.lutador[data-lado='rival'] { inset-inline-end: 13%; --arena-sentido: -1; }
 .lutador[data-lado='rival'] .lutador-corpo { scale: -1 1; }
-.lutador-avanco, .lutador-corpo { display: block; line-height: 0; }
-.lutador-corpo svg { inline-size: 16cqi; block-size: auto; image-rendering: pixelated; }
+.lutador-avanco, .lutador-corpo { display: block; line-height: 0; position: relative; z-index: 2; }
+.lutador-corpo svg { inline-size: 12cqi; block-size: auto; image-rendering: pixelated; }
 .lutador[data-caiu='sim'] .lutador-corpo { rotate: 90deg; opacity: 0.5; }
 
+/* Anel sob o lutador: azul é você, vermelho é o rival. */
+.lutador-anel { position: absolute; inset-block-end: -1.5cqi; inset-inline: 2cqi; block-size: 4cqi; border: 2px solid var(--sp-agua-2); border-radius: 50%; background: var(--sp-folha-0); opacity: 0.85; z-index: 1; }
+.lutador[data-lado='rival'] .lutador-anel { border-color: var(--tr-swap); }
+
 .lutador-avanco[data-bateu='sim'] { animation: arena-avanca var(--arena-avanco) steps(4, end); }
-.lutador[data-lado='eu'] { --arena-sentido: 1; }
-.lutador[data-lado='rival'] { --arena-sentido: -1; }
 .lutador-corpo[data-apanhou='sim'] { animation: arena-recua var(--arena-recuo) steps(4, end); }
+
+/* Balão com o nome do golpe, preso ao lutador por um bico. */
+.lutador-fala {
+  position: absolute;
+  inset-block-start: -7cqi;
+  z-index: 3;
+  padding: 1px 6px;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--tr-ink);
+  background: var(--sp-fogo-2);
+  border: 2px solid var(--sp-fogo-0);
+  animation: arena-fala var(--arena-fala) steps(7, end) forwards;
+}
+.lutador-fala::after { content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; translate: -50% 0; border: 4px solid transparent; border-block-start-color: var(--sp-fogo-0); }
 
 .lutador-dano {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: -2cqi;
+  inset-inline-end: 0;
+  z-index: 3;
   font-family: var(--tr-font-mono);
   font-size: var(--tr-t-md);
   font-weight: 700;
   color: var(--tr-compare);
+  text-shadow: 1px 1px 0 var(--tr-ink);
   animation: arena-dano var(--arena-dano) steps(8, end) forwards;
 }
 
-.arena-duelo-golpes { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; image-rendering: pixelated; pointer-events: none; z-index: 1; }
+.arena-duelo-golpes { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; image-rendering: pixelated; pointer-events: none; z-index: 4; }
 
+@keyframes arena-fala { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes arena-avanca { 50% { translate: calc(var(--arena-sentido) * 4cqi) 0; } }
 @keyframes arena-recua { 0% { translate: calc(var(--arena-sentido) * -3cqi) 0; filter: brightness(2); } 100% { translate: 0 0; filter: none; } }
 @keyframes arena-dano { from { translate: 0 6px; opacity: 1; } to { translate: 0 -22px; opacity: 0; } }
@@ -946,5 +992,6 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   .lutador-avanco[data-bateu='sim'], .lutador-corpo[data-apanhou='sim'], .lutador-dano { animation: none; }
   .lutador-dano { opacity: 0; }
-  .lutador-vida-cheia { transition: none; }
+  .lutador-fala { animation: none; }
+  .placa-vida-cheia, .placa-energia > span { transition: none; }
 }
