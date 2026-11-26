@@ -12,7 +12,7 @@
 - [[D8-botao-de-rodar|D8]] [feito] Botão de rodar (não rodar sozinho)
 - [[D9-autocomplete|D9]] [feito] Autocomplete / IntelliSense
 - [[D10-compilador-de-verdade|D10]] [feito] Compilador de verdade: C#, C, C++, Java, Python, JS
-- [[D11-biblioteca-maior|D11]] [falta] Biblioteca maior de desafios
+- [[D11-biblioteca-maior|D11]] [parcial] Biblioteca maior de desafios
 - [[D12-inferir-qual-algoritmo|D12]] [falta] Inferir qual algoritmo, não só a estrutura
 - [[D13-resolvidos-no-perfil|D13]] [falta] Mostrar desafios resolvidos no perfil
 

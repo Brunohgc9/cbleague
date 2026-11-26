@@ -209,9 +209,9 @@ public sealed class CatalogoDeFuncoesTestes
     private static readonly CatalogoDeFuncoes Catalogo = new();
 
     [Fact]
-    public void Carrega_os_sete_desafios_e_as_seis_cacas()
+    public void Carrega_os_vinte_e_tres_desafios_e_as_seis_cacas()
     {
-        Assert.Equal(7, Catalogo.Desafios.Count);
+        Assert.Equal(23, Catalogo.Desafios.Count);
         Assert.Equal(6, Catalogo.Cacas.Count);
     }
 

@@ -48,7 +48,10 @@ describe('PainelDoProblema', () => {
   it('abre no enunciado, com as quatro abas', () => {
     render(<PainelDoProblema desafio={desafio} submissoes={[]} autor="diogo" onAbrirNoEditor={vi.fn()} cliente={cliente()} />);
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['enunciado', 'editorial', 'soluções', 'submissões']);
-    expect(screen.getByText(desafio.enunciado)).toBeTruthy();
+    expect(screen.getByText('Exemplo 1:')).toBeTruthy();
+    expect(screen.getByText('Restrições:')).toBeTruthy();
+    // Entrada com o nome do parâmetro, como no LeetCode.
+    expect(screen.getByLabelText('entrada do exemplo 1').textContent).toBe('precos = [7,1,5,3,6,4]');
   });
 
   it('editorial marca a abordagem ideal', () => {

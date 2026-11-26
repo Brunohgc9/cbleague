@@ -44,7 +44,8 @@
 .desafios-item {
   inline-size: 100%;
   display: grid;
-  grid-template-columns: 4ch 12px 1fr auto auto;
+  /* ✓ de resolvido · número · ícone · título · tags · dificuldade */
+  grid-template-columns: 2ch 5ch 12px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--tr-s3);
   min-block-size: 34px;
@@ -61,6 +62,185 @@
 
 .desafios-item:hover {
   background: var(--tr-panel-2);
+}
+
+.desafios-resolvido {
+  color: var(--tr-sorted);
+}
+
+/* ── tags, busca, ordenar e filtrar ─────────────────────────────────────── */
+
+.desafios-tags-nuvem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2) var(--tr-s3);
+}
+
+.desafios-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--tr-s1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tr-chalk);
+  font: inherit;
+  font-size: var(--tr-t-sm);
+  cursor: pointer;
+}
+
+.desafios-tag:hover {
+  color: var(--tr-fio-vivo);
+}
+
+.desafios-tag-conta {
+  padding: 0 var(--tr-s1);
+  border-radius: var(--tr-radius-float);
+  background: var(--tr-panel-2);
+  color: var(--tr-graphite-light);
+  font-size: var(--tr-t-xs);
+}
+
+.desafios-tag[aria-pressed='true'] {
+  color: var(--tr-fio-vivo);
+}
+
+.desafios-tag[aria-pressed='true'] .desafios-tag-conta {
+  background: var(--tr-fio-vivo);
+  color: var(--tr-ink);
+}
+
+.desafios-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tr-s2);
+  padding-block-start: var(--tr-s3);
+  border-block-start: var(--tr-border) solid var(--tr-fio);
+}
+
+.desafios-progresso {
+  color: var(--tr-graphite-light);
+  font-size: var(--tr-t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.filtros-barra {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+}
+
+.filtros-busca {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  padding: 0 var(--tr-s3);
+  min-block-size: calc(var(--tr-s5) + var(--tr-s1));
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: calc(var(--tr-s5) + var(--tr-s1));
+  background: var(--tr-panel-2);
+  color: var(--tr-graphite-light);
+}
+
+.filtros-busca:focus-within {
+  border-color: var(--tr-fio-vivo);
+}
+
+.filtros-busca input {
+  inline-size: calc(var(--tr-s6) * 4);
+  max-inline-size: 50vw;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--tr-chalk);
+  font: inherit;
+  font-size: var(--tr-t-sm);
+}
+
+.menu-suspenso {
+  position: relative;
+}
+
+.filtros-botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--tr-s5) + var(--tr-s1));
+  block-size: calc(var(--tr-s5) + var(--tr-s1));
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: 50%;
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-md);
+  cursor: pointer;
+}
+
+.filtros-botao:hover,
+.filtros-botao[aria-expanded='true'] {
+  border-color: var(--tr-fio-vivo);
+}
+
+.filtros-selo {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--tr-s1));
+  inset-inline-end: calc(-1 * var(--tr-s1));
+  min-inline-size: var(--tr-s3);
+  padding: 0 var(--tr-s1);
+  border-radius: var(--tr-s2);
+  background: var(--tr-fio-vivo);
+  color: var(--tr-ink);
+  font-size: var(--tr-t-xs);
+  line-height: var(--tr-s3);
+}
+
+.menu-suspenso-painel {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + var(--tr-s1));
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+  min-inline-size: calc(var(--tr-s6) * 5);
+  padding: var(--tr-s2) var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius-float);
+  background: var(--tr-float);
+}
+
+.menu-suspenso-titulo {
+  margin: var(--tr-s1) 0 0;
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.menu-suspenso-opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--tr-s2);
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-sm);
+  cursor: pointer;
+}
+
+.menu-suspenso-opcao[data-nivel='facil'] { color: var(--tr-sorted); }
+.menu-suspenso-opcao[data-nivel='medio'] { color: var(--tr-compare); }
+.menu-suspenso-opcao[data-nivel='dificil'] { color: var(--tr-swap); }
+
+.desafios-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tr-s2);
+  color: var(--tr-graphite-mini);
+}
+
+.desafios-vazio p {
+  margin: 0;
 }
 
 .desafios-numero {
@@ -165,37 +345,71 @@
 }
 
 .desafio-enunciado p {
-  margin: 0 0 var(--tr-s4);
+  margin: 0 0 var(--tr-s3);
   font-family: var(--tr-font-prose);
   font-size: var(--tr-t-lg);
   line-height: 1.5;
 }
 
-.desafio-exemplos {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--tr-s1);
+/* ── o enunciado no formato do LeetCode ─────────────────────────────────── */
+
+.enunciado-bloco .enunciado-lista {
+  margin: 0 0 var(--tr-s3);
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-lg);
+  line-height: 1.5;
 }
 
-.desafio-exemplos li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--tr-s2);
-  font-size: var(--tr-t-sm);
+.enunciado-lista {
+  padding-inline-start: var(--tr-s4);
 }
 
-.desafio-exemplos code {
-  color: var(--tr-read);
-  overflow-x: auto;
+.enunciado-lista li + li {
+  margin-block-start: var(--tr-s1);
 }
 
-/* Recebe foco (é uma região que rola), então o foco tem que aparecer. */
-.desafio-exemplos code:focus-visible {
+/* O código em linha tem caixinha, como no LeetCode: é o que separa `nums` (o
+   nome no código) de "nums" (a palavra na frase). */
+.enunciado-codigo,
+.enunciado-linha code {
+  padding: 0 var(--tr-s1);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-ink);
+  font-family: var(--tr-font-codigo);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.enunciado-exemplo,
+.enunciado-restricoes {
+  margin-block-start: var(--tr-s4);
+}
+
+.enunciado-exemplo-titulo {
+  margin: 0 0 var(--tr-s2);
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-md);
+  font-weight: 700;
+}
+
+.desafio-enunciado .enunciado-linha {
+  margin: 0 0 var(--tr-s1);
+  font-size: var(--tr-t-md);
+}
+
+.enunciado-linha code:focus-visible {
   outline: var(--tr-border) solid var(--tr-fio-vivo);
   outline-offset: 2px;
+}
+
+.enunciado-restricoes .enunciado-lista {
+  margin: 0;
+  font-size: var(--tr-t-md);
+}
+
+.desafio-enunciado .enunciado-acompanhamento {
+  margin-block-start: var(--tr-s4);
 }
 
 .desafio-editor {

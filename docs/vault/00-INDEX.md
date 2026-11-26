@@ -12,7 +12,7 @@ status: vigente
 
 ## Pedidos (49) — estado real
 - [[areas/aprender|Aprender]]: 7 feito · 3 parcial · 1 falta
-- [[areas/desafios|Desafios]]: 10 feito · 0 parcial · 3 falta
+- [[areas/desafios|Desafios]]: 10 feito · 1 parcial · 2 falta
 - [[areas/competir|Competir]]: 9 feito · 2 parcial · 0 falta
 - [[areas/identidade|Identidade e progressão]]: 4 feito · 0 parcial · 3 falta
 - [[areas/plataforma|Plataforma]]: 4 feito · 2 parcial · 1 falta · 1 bloqueado

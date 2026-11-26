@@ -152,6 +152,22 @@ const ALVO_POR_DESAFIO: Record<string, Complexidade> = {
   anagramas: 'O(n log n)',
   moedas: 'O(n²)',
   ilhas: 'O(n)',
+  'contem-duplicado': 'O(n)',
+  'busca-binaria': 'O(log n)',
+  escadas: 'O(n)',
+  'maior-soma': 'O(n)',
+  'produto-exceto-si': 'O(n)',
+  'mesclar-intervalos': 'O(n log n)',
+  'palindromo-valido': 'O(n)',
+  'anagrama-valido': 'O(n)',
+  'mover-zeros': 'O(n)',
+  'elemento-majoritario': 'O(n)',
+  'mais-agua': 'O(n)',
+  'soma-de-tres': 'O(n²)',
+  'roubo-de-casas': 'O(n)',
+  'busca-rotacionada': 'O(log n)',
+  'agua-da-chuva': 'O(n)',
+  'distancia-de-edicao': 'O(n²)',
 };
 
 // ── a implementação que roda hoje ───────────────────────────────────────────
