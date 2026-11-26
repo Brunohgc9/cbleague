@@ -4,7 +4,8 @@ namespace CBLeague.Api.Juiz;
 public sealed record PedidoDeSubmissao(string? DesafioId, string? Linguagem, string? Codigo);
 
 /// <summary>O corpo de <c>POST /desafios/{id}/submissoes</c> e de <c>POST /cacas/{id}/correcoes</c>.</summary>
-public sealed record PedidoDeFuncao(string? Codigo);
+/// <param name="Linguagem">Ausente é JavaScript: é o que o cliente mandava antes de haver escolha.</param>
+public sealed record PedidoDeFuncao(string? Codigo, string? Linguagem = null);
 
 /// <summary>A solução de referência de um desafio, ou o código correto de uma caça.</summary>
 public sealed record Gabarito(string Id, string Codigo);

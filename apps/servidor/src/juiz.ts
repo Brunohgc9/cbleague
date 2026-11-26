@@ -12,7 +12,8 @@ export interface VereditoDoJuiz {
 }
 
 export interface JuizRemoto {
-  julgarDesafio(desafioId: string, codigo: string): Promise<VereditoDoJuiz>;
+  /** Sem `linguagem`, JavaScript — o que a partida manda. */
+  julgarDesafio(desafioId: string, codigo: string, linguagem?: string): Promise<VereditoDoJuiz>;
   /** Solução de referência. Só o servidor chama; o cliente nunca chega aqui. */
   solucao(desafioId: string): Promise<string>;
 }
@@ -48,11 +49,11 @@ export function juizPorHttp(baseUrl: string, buscar: typeof fetch = fetch): Juiz
   };
 
   return {
-    async julgarDesafio(desafioId, codigo) {
+    async julgarDesafio(desafioId, codigo, linguagem) {
       const r = await pedir<RespostaDeJulgamento>(`/desafios/${encodeURIComponent(desafioId)}/submissoes`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ codigo }),
+        body: JSON.stringify(linguagem === undefined ? { codigo } : { codigo, linguagem }),
       });
       if (!Number.isInteger(r.aprovados) || !Number.isInteger(r.total)) {
         throw new ErroDoJuiz('resposta do juiz fora do contrato', 502);

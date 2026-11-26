@@ -18,12 +18,18 @@ namespace CBLeague.Api.Juiz;
 /// A solução (desafio) ou o código correto (caça). Nunca entra na resposta de
 /// uma submissão; só os endpoints de gabarito a devolvem.
 /// </param>
+/// <param name="Assinatura">
+/// Os tipos dos parâmetros e do retorno, que o julgamento em C, C++, C#, Java
+/// e Python precisa para escrever a chamada. <c>null</c> na caça, que só existe
+/// em JavaScript (o jogo mostra código JS para consertar).
+/// </param>
 public sealed record DesafioDeFuncao(
     string Id,
     string Funcao,
     Comparador Comparador,
     string Referencia,
-    Desafio Julgavel);
+    Desafio Julgavel,
+    Assinatura? Assinatura = null);
 
 /// <summary>
 /// Os dois catálogos de função (desafios e caças), lidos de JSON embutido no
@@ -82,19 +88,72 @@ public sealed class CatalogoDeFuncoes
             var id = item.GetProperty("id").GetString()!;
             var casos = item.GetProperty("casos").EnumerateArray()
                 .Select(c => new CasoDeTeste(
-                    c.GetProperty("entrada").GetRawText(),
-                    c.GetProperty("esperado").GetRawText(),
+                    Compacto(c.GetProperty("entrada")),
+                    Compacto(c.GetProperty("esperado")),
                     respeitarOcultos && c.GetProperty("oculto").GetBoolean()))
                 .ToArray();
 
+            var funcao = item.GetProperty("funcao").GetString()!;
+
             lista.Add(new DesafioDeFuncao(
                 id,
-                item.GetProperty("funcao").GetString()!,
+                funcao,
                 item.GetProperty("comparador").GetString() == "conjunto" ? Comparador.Conjunto : Comparador.Exato,
                 item.GetProperty(campoDaReferencia).GetString()!,
-                new Desafio(id, id, FormatoDaEntrada: string.Empty, FormatoDaSaida: string.Empty, casos)));
+                new Desafio(id, id, FormatoDaEntrada: string.Empty, FormatoDaSaida: string.Empty, casos),
+                LerAssinatura(id, funcao, item)));
         }
 
         return lista;
+    }
+
+    private static readonly JsonSerializerOptions SemEscaparAcentos = new()
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    /// <summary>
+    /// O valor numa linha só. O arquivo é indentado para leitura humana, e o
+    /// texto cru ia assim para a tela: um <c>[7,1,5]</c> chegava como seis
+    /// linhas no painel de testes.
+    /// </summary>
+    private static string Compacto(JsonElement valor) => JsonSerializer.Serialize(valor, SemEscaparAcentos);
+
+    /// <summary>
+    /// Lê e <strong>confere</strong> a assinatura: cada argumento e cada
+    /// esperado de cada caso, ocultos inclusive, tem que caber no tipo
+    /// declarado. Um caso que não cabe faria o harness de C gerar um programa
+    /// que não compila, e o aluno levaria "erro de compilação" por culpa do
+    /// dado. Melhor a API não subir.
+    /// </summary>
+    private static Assinatura? LerAssinatura(string id, string funcao, JsonElement item)
+    {
+        if (!item.TryGetProperty("parametros", out var parametros))
+        {
+            return null;
+        }
+
+        var assinatura = new Assinatura(
+            funcao,
+            parametros.EnumerateArray()
+                .Select(p => new Parametro(p.GetProperty("nome").GetString()!, TipoDeValor.Ler(p.GetProperty("tipo").GetString()!)))
+                .ToArray(),
+            TipoDeValor.Ler(item.GetProperty("retorno").GetString()!));
+
+        foreach (var caso in item.GetProperty("casos").EnumerateArray())
+        {
+            var entrada = caso.GetProperty("entrada").EnumerateArray().ToArray();
+            var cabe = entrada.Length == assinatura.Parametros.Count
+                && entrada.Zip(assinatura.Parametros).All(par => par.Second.Tipo.Aceita(par.First))
+                && assinatura.Retorno.Aceita(caso.GetProperty("esperado"));
+
+            if (!cabe)
+            {
+                throw new InvalidOperationException(
+                    $"{id}: o caso {caso.GetProperty("entrada").GetRawText()} não cabe na assinatura declarada");
+            }
+        }
+
+        return assinatura;
     }
 }

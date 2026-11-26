@@ -32,6 +32,22 @@ internal sealed record PedidoAoPiston
     [JsonPropertyName("run_timeout")]
     public required int RunTimeout { get; init; }
 
+    /// <summary>
+    /// Teto de CPU da compilação, em ms. Só vai no pedido quando a linguagem
+    /// precisa de mais que o padrão do motor (10 s): o build do C# passa disso
+    /// sozinho, porque o <c>dotnet build</c> usa vários núcleos. O motor recusa
+    /// um valor acima do teto dele (<c>PISTON_COMPILE_CPU_TIME</c>), então o
+    /// contêiner precisa ser configurado junto — ver <c>infra/docker-compose.yml</c>.
+    /// </summary>
+    /// <summary>Teto de CPU da execução, em ms. Mesma regra do de compilação: só quando a linguagem pede mais.</summary>
+    [JsonPropertyName("run_cpu_time")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RunCpuTime { get; init; }
+
+    [JsonPropertyName("compile_cpu_time")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? CompileCpuTime { get; init; }
+
     /// <summary>Em bytes. <c>-1</c> desliga; nós nunca desligamos.</summary>
     [JsonPropertyName("compile_memory_limit")]
     public required long CompileMemoryLimit { get; init; }
@@ -70,6 +86,15 @@ public sealed record EstagioDoPiston
 
     [JsonPropertyName("signal")]
     public string? Signal { get; init; }
+
+    /// <summary>
+    /// O motivo do fim, quando não foi normal: <c>TO</c> (tempo), <c>SG</c>
+    /// (sinal), <c>RE</c> (erro de execução), <c>OL</c>/<c>EL</c> (saída longa
+    /// demais). É a fonte de "passou do tempo" no julgamento em lote, onde o
+    /// relógio da API mede compilação junto e não serve.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; init; }
 }
 
 /// <summary>A resposta do Piston para uma execução.</summary>

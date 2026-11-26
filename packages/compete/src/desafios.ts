@@ -24,11 +24,47 @@ export type Dificuldade = 'facil' | 'medio' | 'dificil';
 
 export type Comparador = 'exato' | 'conjunto';
 
+type Escalar = 'int' | 'double' | 'bool' | 'string';
+
+/**
+ * O tipo de um parâmetro ou do retorno, num vocabulário que as seis linguagens
+ * escrevem: um escalar e até duas listas em volta dele.
+ *
+ * É declarado, não inferido dos casos, porque é o **contrato** entre a tela e
+ * o juiz: o esqueleto que a tela gera em C, Java ou C# e o `main` que o juiz
+ * monta em volta do código do aluno saem do mesmo texto. Inferir dos casos
+ * visíveis daria uma assinatura e, dos ocultos, outra. O juiz guarda uma cópia
+ * em `apps/api/.../Dados/` e `test/desafios-privados.test.ts` cobra que batam.
+ */
+export type TipoDeValor = Escalar | `${Escalar}[]` | `${Escalar}[][]`;
+
+export interface Parametro {
+  readonly nome: string;
+  readonly tipo: TipoDeValor;
+}
+
 export interface CasoDeTeste {
   readonly entrada: readonly unknown[];
   readonly esperado: unknown;
   /** Caso escondido. Só existe no lado do servidor; no pacote público a marca não aparece. */
   readonly oculto?: boolean;
+}
+
+/**
+ * A complexidade da melhor solução conhecida — a régua com que a avaliação por
+ * IA compara a solução do aluno, como o LeetCode faz.
+ *
+ * Escrita à mão por quem escreveu o desafio, e não perguntada ao modelo: o
+ * "deveria ser" é dado do exercício, não opinião. É pública de propósito —
+ * dizer que existe solução O(n) é a mesma informação que a `dica` já dá.
+ */
+export interface ComplexidadeIdeal {
+  readonly tempo: string;
+  readonly espaco: string;
+  /** O que cada letra significa, porque "O(m·a)" sozinho não diz nada. */
+  readonly variaveis: string;
+  /** A ideia que chega lá, em uma frase — nunca o código. */
+  readonly abordagem: string;
 }
 
 export interface DesafioDeCodigo {
@@ -40,6 +76,8 @@ export interface DesafioDeCodigo {
   readonly enunciado: string;
   /** Nome da função que os casos de teste chamam. */
   readonly funcao: string;
+  readonly parametros: readonly Parametro[];
+  readonly retorno: TipoDeValor;
   /** O que já vem escrito no editor. */
   readonly assinatura: string;
   /** Só os casos visíveis. Os ocultos moram no servidor. */
@@ -57,6 +95,7 @@ export interface DesafioDeCodigo {
    */
   readonly comparador: Comparador;
   readonly dica: string;
+  readonly complexidadeIdeal: ComplexidadeIdeal;
   /**
    * O que a inferência lê da **solução de referência** rodando no primeiro caso
    * visível. É o que o adversário bot aparece construindo numa partida.
@@ -85,6 +124,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Devolva os índices dos dois números de `nums` que somam `alvo`. Existe exatamente uma resposta, e o mesmo elemento não pode ser usado duas vezes.',
     funcao: 'duasSomas',
+    parametros: [{ nome: 'nums', tipo: 'int[]' }, { nome: 'alvo', tipo: 'int' }],
+    retorno: 'int[]',
     assinatura: `function duasSomas(nums, alvo) {
   // devolva [i, j] com nums[i] + nums[j] === alvo
 }`,
@@ -96,6 +137,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'exato',
     dica: 'Guarde o que já passou num Map: o complemento vira consulta O(1).',
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(n)',
+      variaveis: 'n = tamanho de nums',
+      abordagem: 'uma passada guardando num hash map o índice de cada número já visto',
+    },
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
@@ -107,6 +154,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Decida se a string de colchetes `()[]{}` está balanceada: toda abertura fecha na ordem certa.',
     funcao: 'estaBalanceado',
+    parametros: [{ nome: 's', tipo: 'string' }],
+    retorno: 'bool',
     assinatura: `function estaBalanceado(s) {
   // devolva true ou false
 }`,
@@ -119,6 +168,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'exato',
     dica: 'O último que abriu é o primeiro que fecha — isso é uma pilha.',
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(n)',
+      variaveis: 'n = tamanho de s',
+      abordagem: 'uma pilha com as aberturas ainda sem fechamento',
+    },
     estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
   {
@@ -130,6 +185,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Dado o preço por dia, devolva o maior lucro possível comprando num dia e vendendo em outro **depois**. Sem lucro possível, devolva 0.',
     funcao: 'melhorLucro',
+    parametros: [{ nome: 'precos', tipo: 'int[]' }],
+    retorno: 'int',
     assinatura: `function melhorLucro(precos) {
   // devolva o maior lucro, ou 0
 }`,
@@ -141,6 +198,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'exato',
     dica: 'Guarde o menor preço até aqui: cada dia responde "e se eu vendesse hoje?".',
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(1)',
+      variaveis: 'n = número de dias',
+      abordagem: 'uma passada guardando o menor preço visto até agora',
+    },
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
@@ -152,6 +215,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Devolva o tamanho da maior substring de `s` sem nenhum caractere repetido.',
     funcao: 'maiorSubstring',
+    parametros: [{ nome: 's', tipo: 'string' }],
+    retorno: 'int',
     assinatura: `function maiorSubstring(s) {
   // devolva o tamanho da maior janela sem repetição
 }`,
@@ -163,6 +228,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 6,
     comparador: 'exato',
     dica: 'A esquerda da janela pula para depois da ocorrência anterior — nunca volta.',
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(min(n, k))',
+      variaveis: 'n = tamanho de s, k = tamanho do alfabeto',
+      abordagem: 'janela deslizante com a última posição de cada caractere',
+    },
     estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
   {
@@ -174,6 +245,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Agrupe as palavras que são anagramas entre si. A ordem dos grupos e das palavras dentro de cada grupo não importa.',
     funcao: 'agruparAnagramas',
+    parametros: [{ nome: 'palavras', tipo: 'string[]' }],
+    retorno: 'string[][]',
     assinatura: `function agruparAnagramas(palavras) {
   // devolva uma lista de grupos, ex.: [["ovo","voo"],["sol"]]
 }`,
@@ -192,6 +265,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'conjunto',
     dica: 'Anagramas têm as mesmas letras: a palavra ordenada é a chave do grupo.',
+    complexidadeIdeal: {
+      tempo: 'O(n·k log k)',
+      espaco: 'O(n·k)',
+      variaveis: 'n = número de palavras, k = tamanho da maior palavra',
+      abordagem: 'agrupar num hash map pela chave canônica (as letras ordenadas)',
+    },
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
@@ -203,6 +282,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Dadas as moedas disponíveis e um valor, devolva o menor número de moedas que soma exatamente esse valor. Impossível, devolva -1.',
     funcao: 'moedas',
+    parametros: [{ nome: 'moedas', tipo: 'int[]' }, { nome: 'alvo', tipo: 'int' }],
+    retorno: 'int',
     assinatura: `function moedas(moedas, alvo) {
   // devolva o menor número de moedas, ou -1
 }`,
@@ -214,6 +295,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'exato',
     dica: 'Guloso falha: com {1,3,4} e alvo 6, pegar 4 primeiro dá 3 moedas em vez de 2.',
+    complexidadeIdeal: {
+      tempo: 'O(m·a)',
+      espaco: 'O(a)',
+      variaveis: 'm = número de moedas, a = alvo',
+      abordagem: 'programação dinâmica de baixo para cima: o mínimo de moedas para cada valor de 0 até o alvo',
+    },
     estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
   },
   {
@@ -225,6 +312,8 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     enunciado:
       'Conte as ilhas numa grade de `1` (terra) e `0` (água). Uma ilha é um grupo de terras conectadas na horizontal ou vertical.',
     funcao: 'numeroDeIlhas',
+    parametros: [{ nome: 'grade', tipo: 'int[][]' }],
+    retorno: 'int',
     assinatura: `function numeroDeIlhas(grade) {
   // devolva quantas ilhas existem
 }`,
@@ -246,6 +335,12 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     totalDeCasos: 7,
     comparador: 'exato',
     dica: 'Ao achar terra nova, afunde a ilha inteira: o contador sobe uma vez por componente.',
+    complexidadeIdeal: {
+      tempo: 'O(l·c)',
+      espaco: 'O(l·c)',
+      variaveis: 'l = linhas, c = colunas da grade',
+      abordagem: 'percorrer a grade e, a cada terra nova, afundar a ilha inteira com DFS ou BFS',
+    },
     estruturaDaSolucao: { classe: 'matriz', confianca: 0.95 },
   },
 ];

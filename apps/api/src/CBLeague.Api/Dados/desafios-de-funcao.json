@@ -3,6 +3,17 @@
   "id": "duas-somas",
   "funcao": "duasSomas",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "nums",
+    "tipo": "int[]"
+   },
+   {
+    "nome": "alvo",
+    "tipo": "int"
+   }
+  ],
+  "retorno": "int[]",
   "solucao": "function duasSomas(nums, alvo) {\n  const visto = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const falta = alvo - nums[i];\n    if (visto.has(falta)) return [visto.get(falta), i];\n    visto.set(nums[i], i);\n  }\n  return [];\n}",
   "casos": [
    {
@@ -121,6 +132,13 @@
   "id": "balanceado",
   "funcao": "estaBalanceado",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "s",
+    "tipo": "string"
+   }
+  ],
+  "retorno": "bool",
   "solucao": "function estaBalanceado(s) {\n  const par = { ')': '(', ']': '[', '}': '{' };\n  const pilha = [];\n  for (const c of s) {\n    if (c === '(' || c === '[' || c === '{') pilha.push(c);\n    else if (pilha.pop() !== par[c]) return false;\n  }\n  return pilha.length === 0;\n}",
   "casos": [
    {
@@ -178,6 +196,13 @@
   "id": "melhor-lucro",
   "funcao": "melhorLucro",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "precos",
+    "tipo": "int[]"
+   }
+  ],
+  "retorno": "int",
   "solucao": "function melhorLucro(precos) {\n  let menor = Infinity;\n  let lucro = 0;\n  for (const preco of precos) {\n    if (preco < menor) menor = preco;\n    else if (preco - menor > lucro) lucro = preco - menor;\n  }\n  return lucro;\n}",
   "casos": [
    {
@@ -274,6 +299,13 @@
   "id": "maior-substring",
   "funcao": "maiorSubstring",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "s",
+    "tipo": "string"
+   }
+  ],
+  "retorno": "int",
   "solucao": "function maiorSubstring(s) {\n  const ultimo = new Map();\n  let inicio = 0;\n  let maior = 0;\n  for (let i = 0; i < s.length; i++) {\n    const c = s[i];\n    if (ultimo.has(c) && ultimo.get(c) >= inicio) inicio = ultimo.get(c) + 1;\n    ultimo.set(c, i);\n    maior = Math.max(maior, i - inicio + 1);\n  }\n  return maior;\n}",
   "casos": [
    {
@@ -324,6 +356,13 @@
   "id": "anagramas",
   "funcao": "agruparAnagramas",
   "comparador": "conjunto",
+  "parametros": [
+   {
+    "nome": "palavras",
+    "tipo": "string[]"
+   }
+  ],
+  "retorno": "string[][]",
   "solucao": "function agruparAnagramas(palavras) {\n  const grupos = new Map();\n  for (const palavra of palavras) {\n    const chave = palavra.split('').sort().join('');\n    if (!grupos.has(chave)) grupos.set(chave, []);\n    grupos.get(chave).push(palavra);\n  }\n  return [...grupos.values()];\n}",
   "casos": [
    {
@@ -457,6 +496,17 @@
   "id": "moedas",
   "funcao": "moedas",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "moedas",
+    "tipo": "int[]"
+   },
+   {
+    "nome": "alvo",
+    "tipo": "int"
+   }
+  ],
+  "retorno": "int",
   "solucao": "function moedas(moedas, alvo) {\n  const dp = new Array(alvo + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let valor = 1; valor <= alvo; valor++) {\n    for (const moeda of moedas) {\n      if (moeda <= valor) dp[valor] = Math.min(dp[valor], dp[valor - moeda] + 1);\n    }\n  }\n  return dp[alvo] === Infinity ? -1 : dp[alvo];\n}",
   "casos": [
    {
@@ -547,6 +597,13 @@
   "id": "ilhas",
   "funcao": "numeroDeIlhas",
   "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "grade",
+    "tipo": "int[][]"
+   }
+  ],
+  "retorno": "int",
   "solucao": "function numeroDeIlhas(grade) {\n  const linhas = grade.length;\n  const colunas = linhas > 0 ? grade[0].length : 0;\n  const visto = grade.map((linha) => linha.map(() => false));\n  let ilhas = 0;\n\n  const afundar = (i, j) => {\n    const pilha = [[i, j]];\n    while (pilha.length > 0) {\n      const [y, x] = pilha.pop();\n      if (y < 0 || x < 0 || y >= linhas || x >= colunas) continue;\n      if (visto[y][x] || grade[y][x] === 0) continue;\n      visto[y][x] = true;\n      pilha.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);\n    }\n  };\n\n  for (let i = 0; i < linhas; i++) {\n    for (let j = 0; j < colunas; j++) {\n      if (grade[i][j] === 1 && !visto[i][j]) {\n        ilhas++;\n        afundar(i, j);\n      }\n    }\n  }\n  return ilhas;\n}",
   "casos": [
    {

@@ -7,10 +7,16 @@
  *   GET  /partidas/:id              estado
  *   POST /partidas/:id/submissoes   { codigo }: só código, nunca contagem
  *   GET  /partidas/:id/gabarito     só depois do fim
+ *   POST /avaliacoes                { desafioId, linguagem, codigo, resultado? }:
+ *                                   a avaliação do código por IA (avaliacao.ts)
+ *   GET  /desafios/:id/solucoes     o mural de soluções (solucoes.ts)
+ *   POST /desafios/:id/solucoes     { autor, linguagem, codigo }: só se aceita no juiz
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
+import { ErroDaAvaliacao, lerPedido, type Avaliador } from './avaliacao.js';
 import { ErroDaSala, type FalhaDaSala, type Sala } from './sala.js';
+import { ErroDoMural, type MuralDeSolucoes } from './solucoes.js';
 
 const LIMITE_DO_CORPO = 64 * 1024;
 
@@ -77,13 +83,39 @@ function cabecalhosDeOrigem(req: IncomingMessage, permitidas: readonly string[])
 
 const texto = (valor: unknown): string | undefined => (typeof valor === 'string' ? valor : undefined);
 
-async function rotear(sala: Sala, req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function rotear(
+  sala: Sala,
+  avaliador: Avaliador | undefined,
+  mural: MuralDeSolucoes | undefined,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://servidor');
   const caminho = url.pathname.split('/').filter(Boolean);
   const token = req.headers['x-token'];
   const t = typeof token === 'string' ? token : '';
 
   if (req.method === 'GET' && url.pathname === '/saude') return responder(res, 200, { estado: 'vivo' });
+
+  if (req.method === 'POST' && url.pathname === '/avaliacoes') {
+    if (avaliador === undefined) return responder(res, 503, { erro: 'a avaliação por IA não está ligada neste servidor' });
+    return responder(res, 200, await avaliador(lerPedido(await lerCorpo(req))));
+  }
+
+  if (caminho[0] === 'desafios' && caminho[2] === 'solucoes' && caminho.length === 3) {
+    if (mural === undefined) return responder(res, 503, { erro: 'o mural de soluções não está ligado neste servidor' });
+    const desafioId = caminho[1] ?? '';
+    if (req.method === 'GET') return responder(res, 200, await mural.listar(desafioId));
+    if (req.method === 'POST') {
+      const corpo = await lerCorpo(req);
+      const publicada = await mural.publicar(desafioId, {
+        autor: texto(corpo.autor) ?? '',
+        linguagem: texto(corpo.linguagem) ?? '',
+        codigo: texto(corpo.codigo) ?? '',
+      });
+      return responder(res, 201, publicada);
+    }
+  }
 
   if (caminho[0] !== 'partidas') return responder(res, 404, { erro: 'rota desconhecida' });
 
@@ -117,7 +149,12 @@ async function rotear(sala: Sala, req: IncomingMessage, res: ServerResponse): Pr
   return responder(res, 404, { erro: 'rota desconhecida' });
 }
 
-export function criarServidor(sala: Sala, origensPermitidas: readonly string[] = []): Server {
+export function criarServidor(
+  sala: Sala,
+  origensPermitidas: readonly string[] = [],
+  avaliador?: Avaliador,
+  mural?: MuralDeSolucoes,
+): Server {
   return createServer((req, res) => {
     for (const [nome, valor] of Object.entries(cabecalhosDeOrigem(req, origensPermitidas))) res.setHeader(nome, valor);
     if (req.method === 'OPTIONS') {
@@ -125,8 +162,10 @@ export function criarServidor(sala: Sala, origensPermitidas: readonly string[] =
       res.end();
       return;
     }
-    rotear(sala, req, res).catch((erro: unknown) => {
+    rotear(sala, avaliador, mural, req, res).catch((erro: unknown) => {
       if (res.headersSent) return res.destroy();
+      if (erro instanceof ErroDaAvaliacao) return responder(res, erro.status, { erro: erro.message });
+      if (erro instanceof ErroDoMural) return responder(res, erro.status, { erro: erro.message });
       if (erro instanceof ErroDaSala) return responder(res, STATUS[erro.falha], { erro: erro.message, falha: erro.falha });
       if (erro instanceof CorpoInvalido) return responder(res, 400, { erro: erro.message });
       return responder(res, 500, { erro: 'erro interno' });

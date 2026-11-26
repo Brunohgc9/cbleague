@@ -21,13 +21,16 @@
  * Perguntar qual estrutura a pessoa vai usar. O enunciado é o enunciado; o
  * resto é descoberto do que o código construiu (ADR-010).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import type { DesafioDeCodigo } from '@cbleague/compete';
 
+import { doJuiz, doNavegador, useAvaliacao } from './avaliacaoDaIa.js';
 import { BarraDeLinguagem } from './BarraDeLinguagem.js';
 import { EditorDeDesafio } from './EditorDeDesafio.js';
-import { Enunciado } from './Enunciado.js';
+import { PainelDoProblema } from './PainelDoProblema.js';
+import { novaSubmissao, useSubmissoes } from './submissoes.js';
+import { AbasDoEditor, type AbaDoEditor } from './AbasDoEditor.js';
 import { PainelDeTestes } from './PainelDeTestes.js';
 import { VistasDaExecucao } from './VistasDaExecucao.js';
 import { LINGUAGEM_PADRAO, esqueleto, linguagemDe, type IdDeLinguagem } from './linguagens.js';
@@ -35,13 +38,28 @@ import { useInferencia } from './useInferencia.js';
 import { useLinhaDoTempo } from './useLinhaDoTempo.js';
 import { useTestes } from './useTestes.js';
 
+/**
+ * Por que as outras cinco linguagens não desenham a execução. Era um parágrafo
+ * fixo de três linhas acima do editor; virou a dica do estado no topo, e o
+ * painel de estrutura embaixo diz o mesmo quando está vazio.
+ */
+const RECADO_DO_SERVIDOR =
+  'O programa compila e roda no juiz do servidor: rodar e submeter devolvem o veredito de cada caso, ' +
+  'mas não a linha do tempo. Estrutura, memória e pilha saem de instrumentar o código enquanto ele roda, ' +
+  'e essa instrumentação é de JavaScript (ADR-011).';
+
 export interface PaginaDeDesafioProps {
   readonly desafio: DesafioDeCodigo;
   readonly onVoltar: () => void;
+  /** Nome da conta, para publicar no mural de soluções. Visitante não publica. */
+  readonly autor?: string | undefined;
 }
 
-export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JSX.Element {
+export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioProps): JSX.Element {
   const [linguagem, setLinguagem] = useState<IdDeLinguagem>(LINGUAGEM_PADRAO);
+  // No lugar do editor: o código, ou a avaliação da IA (AbasDoEditor).
+  const [aba, setAba] = useState<AbaDoEditor>('codigo');
+  useEffect(() => setAba('codigo'), [desafio.id]);
 
   // Um rascunho por linguagem: trocar a aba e voltar não pode apagar o que a
   // pessoa escreveu. Ausente significa "ainda é o esqueleto gerado".
@@ -53,6 +71,7 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
   const aoVivo = escolhida.instrumentavel;
 
   const testes = useTestes(desafio);
+  const avaliacao = useAvaliacao(desafio);
 
   // A análise ao vivo só existe onde a instrumentação existe (ADR-011). Passar
   // vazio nas outras cinco desliga o Worker — melhor que mostrar o erro de um
@@ -84,10 +103,43 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
     setLinguagem(id);
     tempo.irPara(null);
     testes.limpar();
+    avaliacao.limpar();
+    setAba('codigo');
+  };
+
+  // Toda submissão julgada entra no histórico (aba "submissões") com o código
+  // que foi mandado — não com o que está no editor quando a resposta volta.
+  const submissoes = useSubmissoes(desafio.id);
+  const codigoSubmetido = useRef('');
+  const submeter = (): void => {
+    codigoSubmetido.current = codigo;
+    testes.disparar(codigo, 'todos', linguagem);
+  };
+  const { registrar } = submissoes;
+  useEffect(() => {
+    if (testes.veredito !== null && testes.alcance === 'todos') {
+      registrar(novaSubmissao(testes.veredito, codigoSubmetido.current));
+    }
+  }, [testes.veredito, testes.alcance, registrar]);
+
+  // Solução do mural ou submissão antiga: vai para o editor, na linguagem dela.
+  const abrirNoEditor = (id: IdDeLinguagem, codigoAberto: string): void => {
+    setRascunhos((antes) => ({ ...antes, [id]: codigoAberto }));
+    trocarLinguagem(id);
+  };
+
+  // Rodar e submeter valem nas seis linguagens: JavaScript roda os exemplos
+  // aqui no Worker; as outras cinco vão ao juiz do servidor (useTestes).
+  // A IA recebe o último resultado dos testes, se houver: com ele, ela explica
+  // por que um caso falhou em vez de adivinhar se o código funciona.
+  const avaliarComIa = (): void => {
+    const ultimo = testes.veredito !== null ? doJuiz(testes.veredito) : testes.resultado !== null ? doNavegador(testes.resultado) : undefined;
+    avaliacao.avaliar({ linguagem, codigo, ...(ultimo !== undefined ? { resultado: ultimo } : {}) });
+    setAba('avaliacao');
   };
 
   const rodarVisiveis = (): void => {
-    if (aoVivo && !testes.rodando) testes.disparar(codigo, 'visiveis');
+    if (!testes.rodando) testes.disparar(codigo, 'visiveis', linguagem);
   };
 
   return (
@@ -111,13 +163,24 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
       </header>
 
       <div className="desafio-corpo">
-        <Enunciado desafio={desafio} />
+        <PainelDoProblema
+          desafio={desafio}
+          submissoes={submissoes.lista}
+          autor={autor}
+          onAbrirNoEditor={abrirNoEditor}
+        />
 
         <section className="desafio-editor">
+          {/* Título, linguagens e estado numa linha só: o espaço vertical é do editor. */}
           <header className="desafio-editor-topo">
             <h2 className="desafio-secao">seu código</h2>
-            <span className="desafio-estado" data-rodando={rodando ? 'sim' : 'nao'}>
-              {!aoVivo && 'análise ao vivo só em JavaScript'}
+            <BarraDeLinguagem atual={linguagem} onTrocar={trocarLinguagem} />
+            <span
+              className="desafio-estado"
+              data-rodando={rodando ? 'sim' : 'nao'}
+              title={aoVivo ? undefined : RECADO_DO_SERVIDOR}
+            >
+              {!aoVivo && `roda no servidor · sem linha do tempo${linguagem === 'csharp' ? ' · compila em ~10 s' : ''}`}
               {aoVivo && rodando && 'analisando…'}
               {aoVivo &&
                 !rodando &&
@@ -125,22 +188,22 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
             </span>
           </header>
 
-          <BarraDeLinguagem atual={linguagem} onTrocar={trocarLinguagem} />
-
-          <EditorDeDesafio
-            valor={codigo}
-            onChange={escrever}
-            onRodar={rodarVisiveis}
-            linguagem={linguagem}
-            linhaAtual={tempo.instante?.linha}
-            rotulo={`sua solução para ${desafio.titulo}`}
-          />
+          <AbasDoEditor aba={aba} onTrocar={setAba} avaliacao={avaliacao.estado}>
+            <EditorDeDesafio
+              valor={codigo}
+              onChange={escrever}
+              onRodar={rodarVisiveis}
+              linguagem={linguagem}
+              linhaAtual={tempo.instante?.linha}
+              rotulo={`sua solução para ${desafio.titulo}`}
+            />
+          </AbasDoEditor>
 
           <div className="desafio-acoes">
             <button
               type="button"
               className="botao"
-              disabled={!aoVivo || testes.rodando}
+              disabled={testes.rodando}
               onClick={rodarVisiveis}
             >
               {testes.rodando && testes.alcance === 'visiveis' ? 'rodando…' : 'rodar'}
@@ -150,37 +213,50 @@ export function PaginaDeDesafio({ desafio, onVoltar }: PaginaDeDesafioProps): JS
             <button
               type="button"
               className="botao botao-submeter"
-              disabled={!aoVivo || testes.rodando}
-              onClick={() => testes.disparar(codigo, 'todos')}
+              disabled={testes.rodando}
+              onClick={submeter}
             >
               {testes.rodando && testes.alcance === 'todos' ? 'submetendo…' : 'submeter'}
               <kbd className="desafio-atalho">com os ocultos</kbd>
             </button>
+
+            <button
+              type="button"
+              className="botao botao-avaliar"
+              disabled={avaliacao.estado.fase === 'carregando' || codigo.trim() === ''}
+              onClick={avaliarComIa}
+            >
+              {avaliacao.estado.fase === 'carregando' ? 'avaliando…' : 'avaliar com IA'}
+            </button>
           </div>
 
-          <PainelDeTestes
-            resultado={testes.resultado}
-            veredito={testes.veredito}
-            falha={testes.falha}
-            alcance={testes.alcance}
-            rodando={testes.rodando}
-            desligado={!aoVivo}
-          />
+          {/* Em tela grande, os resultados rolam aqui dentro e o editor fica com o resto. */}
+          <div className="desafio-resultados">
+            <PainelDeTestes
+              resultado={testes.resultado}
+              veredito={testes.veredito}
+              falha={testes.falha}
+              alcance={testes.alcance}
+              rodando={testes.rodando}
+              desligado={false}
+            />
 
-          {erro !== undefined && (
-            <p className="diagnostico" role="alert">
-              <span aria-hidden="true">●</span> linha {erro.linha}: {erro.mensagem}
-            </p>
-          )}
+            {erro !== undefined && (
+              <p className="diagnostico" role="alert">
+                <span aria-hidden="true">●</span> linha {erro.linha}: {erro.mensagem}
+              </p>
+            )}
+          </div>
         </section>
-      </div>
 
-      <VistasDaExecucao
-        execucao={execucao}
-        tempo={tempo}
-        aoVivo={aoVivo}
-        rotuloDaLinguagem={escolhida.rotulo}
-      />
+        {/* Na coluna do enunciado, embaixo dele: o editor fica com a coluna inteira. */}
+        <VistasDaExecucao
+          execucao={execucao}
+          tempo={tempo}
+          aoVivo={aoVivo}
+          rotuloDaLinguagem={escolhida.rotulo}
+        />
+      </div>
     </article>
   );
 }

@@ -1,6 +1,6 @@
 # SPEC-001 — O juiz multilinguagem
 
-**Estado:** em implementação · **Depende de:** ADR-003, ADR-012 · **Data:** 2026-10-06
+**Estado:** implementado (2026-11-26) · **Depende de:** ADR-003, ADR-012 · **Data:** 2026-10-06
 
 ---
 
@@ -143,4 +143,42 @@ A resposta **nunca** devolve `entrada` nem `esperado` de caso oculto. Devolve
 
 ## 7. O que só apareceu rodando
 
-*(preencher na mesma PR da implementação)*
+Medido em 2026-11-26, Piston `latest` (gcc 10.2.0, Java 15.0.2, .NET 5.0.201,
+Python 3.10.0, Node 18.15.0) em Docker com cgroup v2. Nada disto aparecia nos
+testes com motor falso — todos estavam verdes.
+
+1. **O C# nunca compilava.** O pacote do Piston cria um projeto com
+   `dotnet new console` e roda `dotnet build`: ~10,6 s de parede e ~12,7 s de
+   CPU para um "olá". O teto de fábrica é 10 s; o motor matava a compilação com
+   `SIGKILL`. Agora `Linguagem.TempoDeCompilacaoMs` = 40 s para o C#, e o pedido
+   manda também `compile_cpu_time`.
+2. **O Java estourava o tempo de execução.** O pacote roda `java Main.java`, que
+   **compila dentro da execução**: ~1,1 s de parede e ~2,5 s de CPU (a JVM usa
+   várias threads) num "olá", contra o teto de fábrica de 3 s de CPU.
+   `Linguagem.TempoDeExecucaoMs` = 6 s para o Java.
+3. **O launcher do Java escolhe a primeira classe do arquivo** como principal.
+   A `Main` do harness vai numa linha só, colada depois do último `import` do
+   aluno — os números de linha dos erros continuam os do editor.
+4. **Um pedido por caso não serve fora do JavaScript.** O motor não guarda
+   compilação: sete casos em C# seriam sete compilações, mais de um minuto. O
+   julgamento é em **lote** (`HarnessEmLote`): um programa com todos os casos,
+   uma linha marcada por caso, `flush` a cada uma. Se o processo morre no caso
+   4, os casos 0–3 continuam julgados e o 4 leva o motivo da morte.
+5. **Os argumentos não podem estar no fonte.** A primeira versão do lote os
+   escrevia como literais. O compilador cita a linha do erro, e um `}`
+   esquecido fazia o `gcc`/`javac` mostrar linhas do harness com as **entradas
+   dos casos ocultos**. Agora vão pelo stdin (JSON para Python; números
+   separados por espaço para C, C++, C# e Java) e o harness os consome antes de
+   chamar a função do aluno.
+6. **O teto de saída de fábrica é 1 KB.** Um erro do `javac` passa disso, e o
+   motor mata o processo com o mesmo `SIGKILL` do tempo: a tela dizia "tempo
+   excedido" em 0,8 s. O teto agora é igual a `SaidaMaximaBytes` (64 KB), e o
+   `status` do motor (`OL`/`EL` × `TO`) separa as duas coisas.
+7. **O relógio da API não decide tempo excedido no lote** — ele mede a
+   compilação junto. Vale o `status`/sinal que o motor dá para a execução.
+8. Erro de compilação do Java e erro de sintaxe do Python aparecem na
+   **execução** (nenhum dos dois tem estágio de compilação no motor); são
+   tratados como `erro-de-compilacao`.
+
+Os tetos do motor estão em `infra/docker-compose.yml`. Tempos típicos de uma
+submissão: C ~0,4 s · Python ~0,1 s · C++ ~2 s · Java ~2,5 s · C# ~11 s.

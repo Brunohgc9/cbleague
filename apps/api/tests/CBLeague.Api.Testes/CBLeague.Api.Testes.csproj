@@ -18,6 +18,16 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
+  <!--
+    As soluções de referência nas seis linguagens são dado, não código do
+    projeto: os `.cs` delas declarariam sete classes `Solucao` no mesmo assembly.
+    Vão para a saída como arquivo e o teste de integração as lê do disco.
+  -->
+  <ItemGroup>
+    <Compile Remove="Gabaritos/**" />
+    <None Include="Gabaritos/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\CBLeague.Api\CBLeague.Api.csproj" />
   </ItemGroup>

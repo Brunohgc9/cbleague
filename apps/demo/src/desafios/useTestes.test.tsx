@@ -52,10 +52,22 @@ describe('useTestes: submeter', () => {
     expect(result.current.rodando).toBe(true);
 
     await waitFor(() => expect(result.current.rodando).toBe(false));
-    expect(submeter).toHaveBeenCalledWith(desafio.id, 'codigo');
+    expect(submeter).toHaveBeenCalledWith(desafio.id, 'codigo', 'javascript', 'todos');
     expect(result.current.veredito?.aprovados).toBe(3);
     expect(result.current.resultado).toBeNull();
     expect(result.current.falha).toBeNull();
+  });
+
+  it('fora do JavaScript, rodar também vai ao juiz — com a linguagem e só os visíveis', async () => {
+    const submeter = vi.fn().mockResolvedValue(resposta(2));
+    const { result } = renderHook(() => useTestes(desafio, submeter));
+
+    act(() => result.current.disparar('int f();', 'visiveis', 'c'));
+    await waitFor(() => expect(result.current.rodando).toBe(false));
+
+    expect(submeter).toHaveBeenCalledWith(desafio.id, 'int f();', 'c', 'visiveis');
+    expect(result.current.veredito?.aprovados).toBe(2);
+    expect(result.current.alcance).toBe('visiveis');
   });
 
   it('juiz fora do ar vira falha, não veredito', async () => {

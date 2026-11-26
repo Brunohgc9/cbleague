@@ -1,0 +1,223 @@
+/**
+ * O tema `estudio` — a forma.
+ *
+ * As cores, as fontes e os raios do tema estão nos tokens
+ * (`packages/tokens/cbleague.css`); aqui fica o que token não alcança: a
+ * moldura do LazyVim (abas com separador, statusline com seta, itálico de
+ * comentário) virando a de um app de criação da Adobe (abas com sublinhado,
+ * botões em pílula, nada de itálico, anel de foco azul).
+ *
+ * Tudo está preso a `[data-cbleague-theme='estudio']`: com outro tema, este
+ * arquivo não toca em nada. Nenhum valor solto — só tokens, como no resto.
+ */
+
+#raiz.cbleague[data-cbleague-theme='estudio'] {
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-sm);
+}
+
+/* O Spectrum não usa itálico. O código no editor mantém o dele (comentário). */
+.cbleague[data-cbleague-theme='estudio'] *:not(.cm-editor, .cm-editor *) {
+  font-style: normal;
+}
+
+/* ── foco: o anel azul de 2px do Spectrum ───────────────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] :focus-visible {
+  outline: 2px solid var(--tr-fio-vivo);
+  outline-offset: 2px;
+}
+
+/* ── a barra de abas ───────────────────────────────────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .bufferline {
+  gap: var(--tr-s1);
+  padding-inline-end: var(--tr-s2);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .bufferline-marca {
+  border-inline-end: 0;
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-md);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.cbleague[data-cbleague-theme='estudio'] .aba {
+  border-inline-end: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tr-graphite-light);
+  font-size: var(--tr-t-md);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .aba:hover {
+  color: var(--tr-chalk);
+}
+
+/* O indicador do Spectrum: um sublinhado embaixo da aba, não um fio em cima. */
+.cbleague[data-cbleague-theme='estudio'] .aba::before {
+  inset-block: auto 0;
+  inset-inline: var(--tr-s3);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .aba[data-ativa='sim'] {
+  background: transparent;
+  color: var(--tr-chalk);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .aba-tecla {
+  color: var(--tr-graphite);
+  font-size: var(--tr-t-xs);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .aba[data-ativa='sim'] .aba-tecla {
+  color: var(--tr-fio-vivo);
+}
+
+/* ── a barra de status ─────────────────────────────────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .statusline {
+  align-items: center;
+  gap: var(--tr-s1);
+}
+
+/* O bloco de modo vira um selo arredondado; a seta do powerline sai. */
+.cbleague[data-cbleague-theme='estudio'] .statusline-modo {
+  align-self: center;
+  margin-inline: var(--tr-s2) var(--tr-s1);
+  padding: 2px var(--tr-s2);
+  border-radius: var(--tr-radius);
+  letter-spacing: 0.04em;
+}
+
+.cbleague[data-cbleague-theme='estudio'] .statusline-seta {
+  display: none;
+}
+
+/* ── botões: a pílula do Spectrum ──────────────────────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .botao {
+  border: 2px solid var(--tr-graphite);
+  border-radius: calc(var(--tr-s5) - var(--tr-s1));
+  background: transparent;
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-display);
+  font-weight: 700;
+}
+
+.cbleague[data-cbleague-theme='estudio'] .botao:hover:not(:disabled) {
+  border-color: var(--tr-chalk);
+  background: var(--tr-panel-2);
+}
+
+/* O botão de destaque do Spectrum: azul cheio. É a ação principal da tela. */
+.cbleague[data-cbleague-theme='estudio'] .botao-submeter {
+  border-color: var(--tn-blue0);
+  background: var(--tn-blue0);
+  color: var(--tr-chalk);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .botao-submeter:hover:not(:disabled) {
+  border-color: var(--tr-fio-vivo);
+  background: var(--tr-fio-vivo);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .botao-avaliar {
+  border-style: solid;
+}
+
+.cbleague[data-cbleague-theme='estudio'] .desafio-atalho,
+.cbleague[data-cbleague-theme='estudio'] .botao kbd {
+  font-weight: 400;
+}
+
+/* Sobre o azul cheio, o cinza do atalho não se lê: vai o texto do botão. */
+.cbleague[data-cbleague-theme='estudio'] .botao-submeter .desafio-atalho {
+  color: var(--tr-chalk);
+}
+
+/* ── o seletor de linguagem: um grupo de botões do Spectrum ─────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .linguagem {
+  padding: var(--tr-s1) var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel-2);
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-sm);
+  cursor: pointer;
+}
+
+.cbleague[data-cbleague-theme='estudio'] .linguagem:hover {
+  color: var(--tr-chalk);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .linguagem[data-ativa='sim'] {
+  border-color: var(--tr-fio-vivo);
+  background: var(--tn-blue7);
+  color: var(--tr-chalk);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .linguagens-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s1);
+}
+
+/* ── o botão que alterna o estilo ──────────────────────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .alternar-estilo {
+  border-radius: var(--tr-radius);
+}
+
+/* ── o player: botões de ação "quietos" do Spectrum ────────────────────── */
+
+.cbleague[data-cbleague-theme='estudio'] .cbleague-botao {
+  border-color: transparent;
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel-2);
+}
+
+.cbleague[data-cbleague-theme='estudio'] .cbleague-botao:hover:not(:disabled) {
+  border-color: var(--tr-graphite);
+}
+
+/* O play é a ação principal do player: o mesmo azul cheio do "submeter". */
+.cbleague[data-cbleague-theme='estudio'] .cbleague-botao-principal {
+  border-color: var(--tn-blue0);
+  background: var(--tn-blue0);
+  color: var(--tr-chalk);
+}
+
+/* ── campos nativos: seletor e arquivo com a mesma pele dos botões ─────── */
+
+.cbleague[data-cbleague-theme='estudio'] select,
+.cbleague[data-cbleague-theme='estudio'] input[type='text'] {
+  padding: var(--tr-s1) var(--tr-s2);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  background: var(--tr-panel-2);
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-sm);
+}
+
+.cbleague[data-cbleague-theme='estudio'] input[type='file'] {
+  color: var(--tr-graphite-light);
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-sm);
+}
+
+.cbleague[data-cbleague-theme='estudio'] input[type='file']::file-selector-button {
+  margin-inline-end: var(--tr-s2);
+  padding: var(--tr-s1) var(--tr-s3);
+  border: 2px solid var(--tr-graphite);
+  border-radius: calc(var(--tr-s5) - var(--tr-s1));
+  background: transparent;
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-display);
+  font-weight: 700;
+  cursor: pointer;
+}

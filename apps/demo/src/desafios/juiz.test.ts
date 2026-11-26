@@ -256,6 +256,19 @@ describe('desafios de função e caça', () => {
     expect(JSON.parse(String(chamadas[0]?.init?.body))).toEqual({ codigo: 'function f(){}' });
   });
 
+  it('com linguagem, submeter e rodar levam a linguagem e usam rotas diferentes', async () => {
+    const { fetch, chamadas } = fetchFalso(aceito);
+    const juiz = criarClienteDoJuiz({ baseUrl: 'http://api', fetch });
+
+    await juiz.submeterDesafio('duas-somas', 'def f(): pass', { linguagem: 'python' });
+    await juiz.rodarDesafio('duas-somas', 'int f();', { linguagem: 'c' });
+
+    expect(chamadas[0]?.url).toBe('http://api/desafios/duas-somas/submissoes');
+    expect(JSON.parse(String(chamadas[0]?.init?.body))).toEqual({ codigo: 'def f(): pass', linguagem: 'python' });
+    expect(chamadas[1]?.url).toBe('http://api/desafios/duas-somas/execucoes');
+    expect(JSON.parse(String(chamadas[1]?.init?.body))).toEqual({ codigo: 'int f();', linguagem: 'c' });
+  });
+
   it('corrigirCaca usa a rota de correções', async () => {
     const { fetch, chamadas } = fetchFalso(aceito);
     const juiz = criarClienteDoJuiz({ baseUrl: 'http://api', fetch });

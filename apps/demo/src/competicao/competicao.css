@@ -857,7 +857,7 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
 
 .rastro-diff dt { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); color: var(--tr-graphite-mini); }
 .rastro-diff dd { margin: 0; min-inline-size: 0; overflow-x: auto; }
-.rastro-diff code { font-family: var(--tr-font-mono); font-size: var(--tr-t-xs); white-space: pre; }
+.rastro-diff code { font-family: var(--tr-font-codigo); font-size: var(--tr-t-xs); white-space: pre; }
 
 .rastro-diff > div[data-lado='quebrado'] { border-inline-start-color: var(--tr-swap); }
 .rastro-diff > div[data-lado='certo'] { border-inline-start-color: var(--tr-sorted); }
@@ -875,7 +875,7 @@ button.caca-caso-botao:hover:not(:disabled), button.caca-caso-botao:focus-visibl
   padding: var(--tr-s2);
   border-inline-start: 3px solid var(--tr-sorted);
   background: var(--tr-panel);
-  font-family: var(--tr-font-mono);
+  font-family: var(--tr-font-codigo);
   font-size: var(--tr-t-xs);
   line-height: 1.5;
   overflow-x: auto;

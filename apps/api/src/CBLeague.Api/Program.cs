@@ -22,8 +22,12 @@ builder.Services.AddSingleton(PoliticaDeGabaritos.DaConfiguracao(builder.Configu
 builder.Services.AddHttpClient<IClienteDePiston, ClienteDePiston>((servicos, http) =>
 {
     var limites = servicos.GetRequiredService<IOptions<LimitesDoJuiz>>().Value;
+    // O relógio cobre a linguagem mais lenta de compilar (C#), não o padrão.
+    var todas = servicos.GetRequiredService<CatalogoDeLinguagens>().Todas;
+    var compilacao = todas.Max(l => l.TempoDeCompilacaoMs ?? limites.TempoDeCompilacaoMs);
+    var execucao = todas.Max(l => l.TempoDeExecucaoMs ?? limites.TempoDeParedeMs);
     http.BaseAddress = new Uri(limites.UrlDoPiston);
-    http.Timeout = TimeSpan.FromMilliseconds(limites.TempoDeCompilacaoMs + limites.TempoDeParedeMs + 5_000);
+    http.Timeout = TimeSpan.FromMilliseconds(compilacao + execucao + 5_000);
 });
 
 // O browser é o único cliente, e ele vem de outra origem em desenvolvimento
@@ -84,13 +88,18 @@ app.MapPost("/submissoes", async (
     }
 });
 
-// Desafios de função (JavaScript): o juiz que guarda os casos ocultos.
+// Desafios de função, nas seis linguagens: o juiz que guarda os casos ocultos.
+// `submissoes` julga todos os casos; `execucoes` é o "rodar" da tela — só os
+// exemplos do enunciado, com entrada e saída à mostra.
 app.MapPost("/desafios/{id}/submissoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
-    JulgarFuncao(catalogo.BuscarDesafio(id), id, "desafio", pedido, juiz, logs, ct));
+    JulgarFuncao(catalogo.BuscarDesafio(id), id, "desafio", pedido, apenasVisiveis: false, juiz, logs, ct));
+
+app.MapPost("/desafios/{id}/execucoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
+    JulgarFuncao(catalogo.BuscarDesafio(id), id, "desafio", pedido, apenasVisiveis: true, juiz, logs, ct));
 
 // A correção da caça: o aluno conserta o código com defeito e roda nos casos da caça.
 app.MapPost("/cacas/{id}/correcoes", (string id, PedidoDeFuncao pedido, CatalogoDeFuncoes catalogo, ServicoDeJulgamento juiz, ILoggerFactory logs, CancellationToken ct) =>
-    JulgarFuncao(catalogo.BuscarCaca(id), id, "caça", pedido, juiz, logs, ct));
+    JulgarFuncao(catalogo.BuscarCaca(id), id, "caça", pedido, apenasVisiveis: false, juiz, logs, ct));
 
 // Gabaritos. Fechados por padrão (ver `PoliticaDeGabaritos`): a regra de partida
 // — só depois do fim, só para quem jogou — espera a sessão de partida do
@@ -114,6 +123,7 @@ static async Task<IResult> JulgarFuncao(
     string id,
     string tipo,
     PedidoDeFuncao pedido,
+    bool apenasVisiveis,
     ServicoDeJulgamento juiz,
     ILoggerFactory logs,
     CancellationToken ct)
@@ -125,7 +135,7 @@ static async Task<IResult> JulgarFuncao(
 
     try
     {
-        return Results.Ok(await juiz.JulgarFuncaoAsync(desafio, pedido.Codigo, ct));
+        return Results.Ok(await juiz.JulgarFuncaoAsync(desafio, pedido.Linguagem, pedido.Codigo, apenasVisiveis, ct));
     }
     catch (PedidoInvalidoException erro)
     {

@@ -64,8 +64,15 @@ public sealed class ClienteDePiston(HttpClient http, IOptions<LimitesDoJuiz> lim
             Version = linguagem.Versao,
             Files = [new ArquivoDoPiston { Name = linguagem.Arquivo, Content = codigo }],
             Stdin = entrada,
-            CompileTimeout = _limites.TempoDeCompilacaoMs,
-            RunTimeout = _limites.TempoDeParedeMs,
+            CompileTimeout = linguagem.TempoDeCompilacaoMs ?? _limites.TempoDeCompilacaoMs,
+            // CPU e não só parede: o build do C# é paralelo e estoura o teto de
+            // CPU padrão do motor antes do de parede. Só vai quando a linguagem
+            // pede mais que o padrão — senão o motor recusaria o pedido num
+            // contêiner configurado com os valores de fábrica.
+            CompileCpuTime = linguagem.TempoDeCompilacaoMs is { } teto ? teto * 3 / 2 : null,
+            RunTimeout = linguagem.TempoDeExecucaoMs ?? _limites.TempoDeParedeMs,
+            // A JVM compila em várias threads: a CPU passa de 2× a parede.
+            RunCpuTime = linguagem.TempoDeExecucaoMs is { } execucao ? execucao * 5 / 2 : null,
             // O Piston fala em bytes; nós falamos em KiB porque é a unidade que
             // todo juiz de competição usa no enunciado.
             CompileMemoryLimit = _limites.MemoriaMaximaKb * 1024,

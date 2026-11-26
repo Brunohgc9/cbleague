@@ -23,13 +23,29 @@ namespace CBLeague.Api.Juiz;
 /// Só Python e JavaScript. A tela usa isto para decidir se oferece o botão de
 /// visualizar ou só o de submeter — sem precisar saber a regra da ADR.
 /// </param>
+/// <param name="TempoDeCompilacaoMs">
+/// Teto de compilação desta linguagem, quando o padrão de
+/// <see cref="LimitesDoJuiz.TempoDeCompilacaoMs"/> não basta. Medido no Piston
+/// 5.0.201: o C# gasta ~10,6 s de parede e ~12,7 s de CPU só para criar o
+/// projeto e compilar um "olá" — com o teto padrão de 10 s ele <em>nunca</em>
+/// compilava. Nenhuma outra linguagem passa de 1,5 s.
+/// </param>
+/// <param name="TempoDeExecucaoMs">
+/// Teto de execução desta linguagem, quando o padrão de
+/// <see cref="LimitesDoJuiz.TempoDeParedeMs"/> não basta. É o caso do Java: o
+/// pacote do Piston roda <c>java Main.java</c>, que compila <em>dentro</em> da
+/// execução — um "olá" já gasta ~1,1 s de parede e ~2,5 s de CPU (a JVM
+/// compila em várias threads), e o teto padrão de CPU do motor é 3 s.
+/// </param>
 public sealed record Linguagem(
     string Id,
     string Nome,
     string RuntimeNoPiston,
     string Versao,
     string Arquivo,
-    bool Visualizavel);
+    bool Visualizavel,
+    int? TempoDeCompilacaoMs = null,
+    int? TempoDeExecucaoMs = null);
 
 /// <summary>
 /// As seis linguagens, e só elas.
@@ -49,8 +65,8 @@ public sealed class CatalogoDeLinguagens
         new("python", "Python", "python", "3.10.0", "main.py", Visualizavel: true),
         new("c", "C", "c", "10.2.0", "main.c", Visualizavel: false),
         new("cpp", "C++", "c++", "10.2.0", "main.cpp", Visualizavel: false),
-        new("csharp", "C#", "csharp.net", "5.0.201", "main.cs", Visualizavel: false),
-        new("java", "Java", "java", "15.0.2", "Main.java", Visualizavel: false),
+        new("csharp", "C#", "csharp.net", "5.0.201", "main.cs", Visualizavel: false, TempoDeCompilacaoMs: 40_000),
+        new("java", "Java", "java", "15.0.2", "Main.java", Visualizavel: false, TempoDeExecucaoMs: 6_000),
     ];
 
     private readonly Dictionary<string, Linguagem> _porId;

@@ -28,6 +28,8 @@ interface DesafioPrivado {
   readonly id: string;
   readonly funcao: string;
   readonly comparador: string;
+  readonly parametros: readonly { readonly nome: string; readonly tipo: string }[];
+  readonly retorno: string;
   readonly solucao: string;
   readonly casos: readonly CasoDeTeste[];
 }

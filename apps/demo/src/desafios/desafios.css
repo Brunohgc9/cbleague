@@ -132,10 +132,22 @@
 
 .desafio-corpo {
   display: grid;
-  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  /* O código é onde se trabalha: ele fica com a maior parte da largura, e a
+     coluna inteira. Estrutura, memória e pilha moram embaixo do enunciado. */
+  grid-template-columns: minmax(260px, 0.65fr) minmax(0, 1.35fr);
+  /* A primeira linha é do problema e fica com o que sobrar da altura do
+     editor; a segunda, das vistas, só com o que elas precisam. */
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'enunciado editor'
+    'vistas editor';
   gap: var(--tr-s3);
   align-items: start;
 }
+
+.desafio-corpo > .desafio-problema { grid-area: enunciado; min-inline-size: 0; align-self: stretch; }
+.desafio-corpo > .desafio-editor { grid-area: editor; }
+.desafio-corpo > .desafio-vistas { grid-area: vistas; min-inline-size: 0; }
 
 .desafio-secao {
   margin: 0 0 var(--tr-s2);
@@ -195,9 +207,19 @@
 
 .desafio-editor-topo {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--tr-s3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tr-s2) var(--tr-s3);
+}
+
+.desafio-editor-topo .desafio-estado {
+  margin-inline-start: auto;
+}
+
+.linguagens-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s1);
 }
 
 .desafio-editor-topo .desafio-secao {
@@ -232,6 +254,16 @@
 .desafio-painel {
   padding: var(--tr-s2);
   min-block-size: 260px;
+}
+
+/* Sem nada para desenhar (fora do JavaScript, ou antes de escrever), o painel
+   é só uma frase: não reserva 260px vazios que o problema poderia usar. */
+.desafio-painel:has(> .desafio-espera:only-child) {
+  min-block-size: 0;
+}
+
+.desafio-painel > .desafio-espera:only-child {
+  padding: var(--tr-s3);
 }
 
 .desafio-espera {
@@ -285,13 +317,22 @@
 
 /* ── Estreito ─────────────────────────────────────────────────────────────── */
 
+/* As vistas agora moram na coluna estreita: a memória empilha variáveis e
+   objetos em qualquer largura, em vez de espremer as duas lado a lado. */
+.desafio-vistas .memoria {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (max-width: 1000px) {
+  /* Estreito: enunciado, editor, e só então as vistas — quem escreve não
+     rola por cima da memória para chegar ao código. */
   .desafio-corpo {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .memoria {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'enunciado'
+      'editor'
+      'vistas';
   }
 }
 
@@ -331,6 +372,19 @@
   inline-size: 100%;
 }
 
+/* A área de escrever tem altura própria, como numa IDE: mais da metade da
+   tela e nunca menos que ~20 linhas, com o código longo rolando por dentro.
+   Altura fixa (e não mínima) é o que deixa a coluna de números descer até o
+   fim; clicar no vazio abaixo do código continua caindo no editor. */
+.editor-desafio-cm .cm-editor {
+  block-size: max(calc(var(--tr-s6) * 7), 55dvh);
+}
+
+.editor-desafio-cm .cm-scroller {
+  flex: 1;
+  min-block-size: 0;
+}
+
 /**
  * O editor cru, enquanto o CodeMirror carrega ou quando ele falha.
  *
@@ -339,12 +393,12 @@
  * escrever no primeiro segundo, sem cor de sintaxe se for preciso.
  */
 .editor-desafio-texto {
-  min-block-size: 260px;
+  min-block-size: max(calc(var(--tr-s6) * 7), 55dvh);
   padding: var(--tr-s2);
   border: 0;
   background: transparent;
   color: var(--tr-chalk);
-  font-family: var(--tr-font-mono);
+  font-family: var(--tr-font-codigo);
   font-size: var(--tr-t-sm);
   line-height: 1.55;
   resize: vertical;
@@ -396,4 +450,485 @@
 .botao:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* ── avaliação por IA ────────────────────────────────────────────────────── */
+
+.botao-avaliar {
+  border-style: dashed;
+}
+
+.avaliacao-espera {
+  margin: 0;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+.avaliacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-panel-2);
+  border-radius: var(--tr-radius);
+}
+
+.avaliacao[data-boa='sim'] { box-shadow: inset 2px 0 0 var(--tr-sorted); }
+.avaliacao[data-boa='nao'] { box-shadow: inset 2px 0 0 var(--tr-swap); }
+
+.avaliacao-topo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tr-s3);
+}
+
+.avaliacao-nota {
+  font-family: var(--tr-font-display);
+  font-size: var(--tr-t-xl);
+  color: var(--tr-chalk);
+}
+
+.avaliacao-nota small {
+  font-size: var(--tr-t-sm);
+  color: var(--tr-graphite-light);
+}
+
+.avaliacao-resumo,
+.avaliacao-complexidade,
+.avaliacao-proximo {
+  margin: 0;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.55;
+}
+
+/* ── sua solução × ideal ───────────────────────────────────────────────── */
+
+.avaliacao-big-o {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
+
+.avaliacao-big-o table {
+  /* Do tamanho do conteúdo: três colunas curtas lidas lado a lado, não
+     espalhadas pela largura do editor. */
+  inline-size: auto;
+  min-inline-size: min(100%, calc(var(--tr-s6) * 8));
+  align-self: flex-start; /* o pai é flex em coluna e esticaria a tabela */
+  border-collapse: collapse;
+  font-size: var(--tr-t-sm);
+}
+
+.avaliacao-big-o caption {
+  padding-block-end: var(--tr-s1);
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+  letter-spacing: 0.1em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.avaliacao-big-o th,
+.avaliacao-big-o td {
+  padding: var(--tr-s1) var(--tr-s2);
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+  text-align: start;
+}
+
+.avaliacao-big-o thead th {
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+}
+
+.avaliacao-big-o tbody th {
+  color: var(--tr-graphite-light);
+  font-weight: 400;
+}
+
+.avaliacao-big-o code {
+  font-family: var(--tr-font-codigo);
+  font-size: var(--tr-t-md);
+  color: var(--tr-chalk);
+}
+
+.avaliacao-marca {
+  font-size: var(--tr-t-xs);
+}
+
+.avaliacao-big-o tr[data-otimo='sim'] .avaliacao-marca { color: var(--tr-sorted); }
+.avaliacao-big-o tr[data-otimo='nao'] .avaliacao-marca { color: var(--tr-swap); }
+
+.avaliacao-variaveis {
+  margin: 0;
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+}
+
+.avaliacao-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.5;
+}
+
+.avaliacao-lista li {
+  display: grid;
+  grid-template-columns: 9ch minmax(0, 1fr);
+  gap: var(--tr-s2);
+  align-items: baseline;
+}
+
+.avaliacao-tipo {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+.avaliacao-lista li[data-tipo='elogio'] .avaliacao-tipo { color: var(--tr-sorted); }
+.avaliacao-lista li[data-tipo='problema'] .avaliacao-tipo { color: var(--tr-swap); }
+
+.avaliacao-linha {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+.avaliacao-origem {
+  margin: 0;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite);
+}
+
+@media (max-width: 480px) {
+  .avaliacao-lista li { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── código × avaliação da IA, no lugar do editor ──────────────────────── */
+
+.abas-do-editor {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* A avaliação ocupa exatamente o espaço do editor: trocar de aba não mexe no
+   resto da tela, e o texto longo rola por dentro. */
+.abas-do-editor-avaliacao {
+  block-size: max(calc(var(--tr-s6) * 7), 55dvh);
+  overflow: auto;
+}
+
+.abas-do-editor-avaliacao .avaliacao,
+.abas-do-editor-avaliacao .problema-retorno,
+.abas-do-editor-avaliacao .avaliacao-espera {
+  min-block-size: 100%;
+  box-sizing: border-box;
+}
+
+.abas-do-editor-avaliacao .avaliacao-espera {
+  padding: var(--tr-s3);
+}
+
+/* ── o painel do problema: enunciado · editorial · soluções · submissões ── */
+
+.desafio-problema {
+  display: flex;
+  flex-direction: column;
+  border: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-panel);
+}
+
+/* O conteúdo ocupa toda a altura que a coluna tem e rola por dentro só
+   quando passa dela: editorial e listas longas não empurram as vistas para
+   fora da tela, e o enunciado curto não deixa um buraco embaixo. */
+.desafio-problema-conteudo {
+  flex: 1;
+  min-block-size: 40dvh;
+  overflow: auto;
+  padding: var(--tr-s3);
+}
+
+/* A aba já diz "enunciado": o título repetido logo abaixo sai. */
+.desafio-problema .desafio-enunciado > .desafio-secao:first-child {
+  display: none;
+}
+
+/* O enunciado já tinha caixa própria; dentro do painel, a caixa é o painel. */
+.desafio-problema .desafio-enunciado {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.desafio-problema .frente {
+  flex: 1 1 auto;
+  justify-content: center;
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--tr-s1);
+}
+
+.problema-vazio,
+.problema-nota {
+  margin: 0;
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+}
+
+.problema-vazio {
+  padding: var(--tr-s3) 0;
+}
+
+/* ── editorial ── */
+
+.editorial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s4);
+}
+
+.editorial-abordagem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
+
+.editorial-abordagem[data-ideal='sim'] {
+  padding-inline-start: var(--tr-s2);
+  box-shadow: inset 2px 0 0 var(--tr-sorted);
+}
+
+.editorial-titulo {
+  margin: 0;
+  color: var(--tr-chalk);
+  font-size: var(--tr-t-md);
+  font-weight: 600;
+}
+
+.editorial-numero {
+  display: block;
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.editorial-selo {
+  margin-inline-start: var(--tr-s2);
+  padding: 0 var(--tr-s1);
+  border: var(--tr-border) solid var(--tr-sorted);
+  border-radius: var(--tr-radius);
+  color: var(--tr-sorted);
+  font-size: var(--tr-t-xs);
+  font-weight: 400;
+}
+
+.editorial-ideia,
+.editorial-passos {
+  margin: 0;
+  font-family: var(--tr-font-prose);
+  font-size: var(--tr-t-md);
+  line-height: 1.5;
+}
+
+.editorial-passos {
+  padding-inline-start: var(--tr-s4);
+  color: var(--tr-graphite-light);
+}
+
+.editorial-complexidade {
+  margin: 0;
+  color: var(--tr-graphite-light);
+  font-size: var(--tr-t-xs);
+}
+
+.editorial-complexidade code {
+  color: var(--tr-chalk);
+  font-family: var(--tr-font-codigo);
+  font-size: var(--tr-t-sm);
+}
+
+/* ── soluções e submissões ── */
+
+.solucoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
+
+.solucoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tr-s2);
+}
+
+.solucoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solucao {
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+}
+
+.solucao summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tr-s2);
+  padding: var(--tr-s2);
+  cursor: pointer;
+}
+
+.solucao[open] summary {
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.solucao > .botao,
+.solucao-acoes {
+  margin: var(--tr-s2);
+}
+
+.solucao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2);
+}
+
+.solucao .problema-retorno {
+  margin: var(--tr-s2);
+}
+
+.solucao-autor {
+  color: var(--tr-chalk);
+}
+
+.solucao-meta {
+  color: var(--tr-graphite-mini);
+  font-size: var(--tr-t-xs);
+}
+
+.solucao-codigo {
+  max-block-size: 40dvh;
+  margin: 0;
+  padding: var(--tr-s2);
+  overflow: auto;
+  background: var(--tr-ink);
+  font-family: var(--tr-font-codigo);
+  font-size: var(--tr-t-xs);
+  line-height: 1.5;
+}
+
+.submissao-veredito {
+  color: var(--tr-swap);
+}
+
+.submissao-veredito[data-aceito='sim'] {
+  color: var(--tr-sorted);
+}
+
+/* ── Tela grande: a página é a janela ────────────────────────────────────────
+ *
+ * Como o LeetCode: nada de página rolando com espaço sobrando nas bordas. A
+ * página de desafio tem a altura exata entre a barra de abas e a de status e
+ * a largura inteira; cada painel rola por dentro. À esquerda, o problema fica
+ * com o que sobrar e as vistas com o que precisarem (até 40% da altura); à
+ * direita, o editor estica e os resultados dos testes rolam numa faixa embaixo.
+ *
+ * Só onde cabe: em tela estreita ou baixa, a página volta a rolar inteira e as
+ * colunas se empilham (regras acima). */
+@media (min-width: 1001px) and (min-height: 600px) {
+  .desafio-pagina {
+    box-sizing: border-box;
+    max-inline-size: none;
+    block-size: calc(100dvh - var(--tr-bufferline) - var(--tr-statusline) - 2 * var(--tr-border));
+    padding-block-end: var(--tr-s3);
+    overflow: hidden;
+  }
+
+  .desafio-corpo {
+    flex: 1;
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .desafio-corpo > .desafio-problema {
+    min-block-size: 0;
+  }
+
+  .desafio-problema-conteudo {
+    min-block-size: 0;
+  }
+
+  .desafio-corpo > .desafio-vistas {
+    max-block-size: 40dvh;
+    overflow: auto;
+  }
+
+  .desafio-corpo > .desafio-editor {
+    min-block-size: 0;
+  }
+
+  /* O editor estica: cada nível entre a coluna e o CodeMirror vira flex. */
+  .desafio-editor > .abas-do-editor,
+  .desafio-editor > .editor-desafio {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .abas-do-editor > [role='tabpanel']:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .abas-do-editor > [role='tabpanel'] > .editor-desafio {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .editor-desafio-cm {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .editor-desafio-cm .cm-editor {
+    flex: 1;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  .editor-desafio-texto,
+  .abas-do-editor-avaliacao {
+    flex: 1;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  .desafio-resultados {
+    flex: 0 1 auto;
+    max-block-size: 35%;
+    overflow: auto;
+  }
 }

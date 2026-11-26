@@ -35,8 +35,10 @@ export interface BlocoDeStatus {
 }
 
 export interface CascaProps {
-  /** Tema ativo: storm, night, moon ou day. Trocado pelo comando `:tema`. */
+  /** Tema ativo: storm, night, moon, day ou estudio. Trocado pelo comando `:tema` ou pelo botão de estilo. */
   readonly tema: string;
+  /** Alterna entre a cara de terminal (o tema do tokyonight escolhido) e o `estudio`. */
+  readonly onAlternarEstilo?: () => void;
   readonly abas: readonly Aba[];
   readonly ativa: string;
   readonly onTrocar: (id: string) => void;
@@ -50,6 +52,7 @@ export interface CascaProps {
 
 export function Casca({
   tema,
+  onAlternarEstilo,
   abas,
   ativa,
   onTrocar,
@@ -94,6 +97,18 @@ export function Casca({
         ))}
 
         <span className="bufferline-fim" />
+
+        {onAlternarEstilo !== undefined && (
+          <button
+            type="button"
+            className="alternar-estilo"
+            aria-pressed={tema === 'estudio'}
+            title="alterna entre o estilo de terminal e o estilo estúdio"
+            onClick={onAlternarEstilo}
+          >
+            estilo: {tema === 'estudio' ? 'estúdio' : 'terminal'}
+          </button>
+        )}
       </nav>
 
       <main className="casca-corpo">{children}</main>

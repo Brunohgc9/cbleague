@@ -38,7 +38,7 @@ export const temaDoEditor = EditorView.theme({
   '&.cm-focused': { outline: 'none' },
 
   '.cm-scroller': {
-    fontFamily: 'var(--tr-font-mono)',
+    fontFamily: 'var(--tr-font-codigo)',
     lineHeight: ALTURA_DE_LINHA,
     overflow: 'auto',
   },
@@ -101,7 +101,7 @@ export const temaDoEditor = EditorView.theme({
   },
 
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
-    fontFamily: 'var(--tr-font-mono)',
+    fontFamily: 'var(--tr-font-codigo)',
     fontSize: 'var(--tr-t-xs)',
     maxHeight: '14em',
   },

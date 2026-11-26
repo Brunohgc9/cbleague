@@ -9,13 +9,14 @@
  * diz isso em voz alta em `BarraDeLinguagem`; esconder a diferença faria a
  * pessoa achar que escreveu C# errado quando o desenho não aparecesse.
  *
- * ── Por que o esqueleto é gerado, e não escrito à mão ──────────────────────
- * São 7 desafios × 6 linguagens = 42 assinaturas para manter em sincronia à
- * mão, e cada uma que divergisse do `funcao` do desafio viraria uma reprovação
- * inexplicável. Os tipos saem dos **casos de teste** — que são a única fonte
- * que já existe e que não pode mentir sobre a forma da entrada.
+ * ── O esqueleto é o contrato com o juiz ────────────────────────────────────
+ * O que vem pronto no editor é exatamente o que o juiz chama: o `main` que a
+ * API monta em volta do código (`apps/api/.../Juiz/Harness*.cs`) sai dos mesmos
+ * tipos declarados no desafio (`parametros`, `retorno`). Mudar a forma de um
+ * esqueleto aqui sem mudar o harness lá é reprovar toda solução certa naquela
+ * linguagem — por isso a convenção de cada uma está escrita abaixo, uma vez.
  */
-import type { DesafioDeCodigo } from '@cbleague/compete';
+import type { DesafioDeCodigo, TipoDeValor } from '@cbleague/compete';
 
 export type IdDeLinguagem = 'csharp' | 'c' | 'cpp' | 'java' | 'python' | 'javascript';
 
@@ -44,59 +45,51 @@ export function linguagemDe(id: IdDeLinguagem): Linguagem {
   return LINGUAGENS.find((l) => l.id === id) ?? JAVASCRIPT;
 }
 
-/* ── A forma de um valor de teste ─────────────────────────────────────────── */
+/* ── Tipos por linguagem ──────────────────────────────────────────────────── */
 
-type Base = 'inteiro' | 'decimal' | 'texto' | 'booleano' | 'opaco';
+type Escalar = 'int' | 'double' | 'bool' | 'string';
+type Compilada = Exclude<IdDeLinguagem, 'javascript'>;
 
-interface Forma {
-  readonly base: Base;
-  /** Quantas listas encaixadas: `0` escalar, `1` vetor, `2` matriz. */
-  readonly listas: number;
+const ESCALAR: Readonly<Record<Compilada, Readonly<Record<Escalar, string>>>> = {
+  csharp: { int: 'int', double: 'double', bool: 'bool', string: 'string' },
+  java: { int: 'int', double: 'double', bool: 'boolean', string: 'String' },
+  cpp: { int: 'int', double: 'double', bool: 'bool', string: 'string' },
+  c: { int: 'int', double: 'double', bool: 'bool', string: 'char*' },
+  python: { int: 'int', double: 'float', bool: 'bool', string: 'str' },
+};
+
+function partes(tipo: TipoDeValor): { readonly escalar: Escalar; readonly listas: number } {
+  const listas = (tipo.match(/\[\]/g) ?? []).length;
+  return { escalar: tipo.replace(/\[\]/g, '') as Escalar, listas };
 }
 
-const OPACO: Forma = { base: 'opaco', listas: 0 };
-
-function formaDe(valor: unknown): Forma {
-  if (Array.isArray(valor)) {
-    const dentro = valor.length === 0 ? OPACO : formaDe(valor[0]);
-    return { base: dentro.base, listas: dentro.listas + 1 };
-  }
-  if (typeof valor === 'string') return { base: 'texto', listas: 0 };
-  if (typeof valor === 'boolean') return { base: 'booleano', listas: 0 };
-  if (typeof valor === 'number') {
-    return { base: Number.isInteger(valor) ? 'inteiro' : 'decimal', listas: 0 };
-  }
-  return OPACO;
+function tipoEm(id: Compilada, tipo: TipoDeValor): string {
+  const { escalar, listas } = partes(tipo);
+  const base = ESCALAR[id][escalar];
+  const voltas = Array.from({ length: listas });
+  if (id === 'python') return voltas.reduce<string>((t) => `list[${t}]`, base);
+  if (id === 'cpp') return voltas.reduce<string>((t) => `vector<${t}>`, base);
+  // C usa ponteiro; C# e Java usam colchete. Um por lista.
+  return base + (id === 'c' ? '*' : '[]').repeat(listas);
 }
 
 /**
- * Junta a evidência de vários casos.
- *
- * Um caso com lista vazia (`[[]]`) não diz o tipo de dentro, e um caso com
- * `0` esconde que a função também recebe `2.5`. Vence quem sabe mais: maior
- * encaixe de listas, e `decimal` sobre `inteiro` porque `int` reprovaria um
- * caso legítimo enquanto `double` aceita os dois.
+ * Os parâmetros em C, na convenção do LeetCode (a que quem treina C conhece):
+ * vetor leva o tamanho, matriz leva o tamanho e o vetor de colunas, e retorno
+ * de vetor sai por parâmetros de saída no fim. Espelha `HarnessC.cs`.
  */
-function juntar(a: Forma, b: Forma): Forma {
-  if (a.base === 'opaco') return b;
-  if (b.base === 'opaco') return a;
-  const base: Base = a.base === 'decimal' || b.base === 'decimal' ? decimalSePossivel(a, b) : a.base;
-  return { base, listas: Math.max(a.listas, b.listas) };
-}
-
-function decimalSePossivel(a: Forma, b: Forma): Base {
-  const numericos = ['inteiro', 'decimal'];
-  return numericos.includes(a.base) && numericos.includes(b.base) ? 'decimal' : a.base;
-}
-
-/** Nomes dos parâmetros, lidos da assinatura em JS — a única que tem nome real. */
-function parametrosDe(assinatura: string, quantos: number): readonly string[] {
-  const casou = /\(([^)]*)\)/.exec(assinatura);
-  const nomes = (casou?.[1] ?? '')
-    .split(',')
-    .map((n) => n.trim())
-    .filter((n) => n !== '');
-  return Array.from({ length: quantos }, (_, i) => nomes[i] ?? `arg${i + 1}`);
+function parametrosEmC(desafio: DesafioDeCodigo): string[] {
+  const lista = desafio.parametros.flatMap(({ nome, tipo }) => {
+    const { listas } = partes(tipo);
+    const declarado = `${tipoEm('c', tipo)} ${nome}`;
+    if (listas === 0) return [declarado];
+    if (listas === 1) return [declarado, `int ${nome}Tamanho`];
+    return [declarado, `int ${nome}Tamanho`, `int* ${nome}Colunas`];
+  });
+  const { listas } = partes(desafio.retorno);
+  if (listas >= 1) lista.push('int* tamanhoDoRetorno');
+  if (listas === 2) lista.push('int** colunasDoRetorno');
+  return lista;
 }
 
 /** O comentário-guia que a assinatura em JS carrega, reaproveitado. */
@@ -110,85 +103,36 @@ function guiaDe(assinatura: string, prefixo: string): string {
     .join('\n');
 }
 
-/* ── Tipos por linguagem ──────────────────────────────────────────────────── */
-
-const ESCALAR: Readonly<Record<IdDeLinguagem, Readonly<Record<Base, string>>>> = {
-  csharp: { inteiro: 'int', decimal: 'double', texto: 'string', booleano: 'bool', opaco: 'object' },
-  c: { inteiro: 'int', decimal: 'double', texto: 'char*', booleano: 'int', opaco: 'void*' },
-  cpp: { inteiro: 'int', decimal: 'double', texto: 'string', booleano: 'bool', opaco: 'void*' },
-  java: { inteiro: 'int', decimal: 'double', texto: 'String', booleano: 'boolean', opaco: 'Object' },
-  python: { inteiro: 'int', decimal: 'float', texto: 'str', booleano: 'bool', opaco: 'object' },
-  javascript: { inteiro: '', decimal: '', texto: '', booleano: '', opaco: '' },
-};
-
-function tipoDe(id: IdDeLinguagem, forma: Forma): string {
-  const base = ESCALAR[id][forma.base];
-  if (id === 'python') {
-    return Array.from({ length: forma.listas }).reduce<string>((t) => `list[${t}]`, base);
-  }
-  if (id === 'cpp') {
-    return Array.from({ length: forma.listas }).reduce<string>((t) => `vector<${t}>`, base);
-  }
-  // C usa ponteiro; C# e Java usam colchete. Nos dois casos, um por encaixe.
-  const sufixo = (id === 'c' ? '*' : '[]').repeat(forma.listas);
-  return `${base}${sufixo}`;
-}
-
 /* ── O esqueleto ──────────────────────────────────────────────────────────── */
-
-interface Assinatura {
-  readonly nome: string;
-  readonly retorno: string;
-  readonly parametros: readonly string[];
-  readonly guia: string;
-}
-
-function assinaturaDe(desafio: DesafioDeCodigo, id: IdDeLinguagem, prefixo: string): Assinatura {
-  const aridade = desafio.casos[0]?.entrada.length ?? 0;
-  const nomes = parametrosDe(desafio.assinatura, aridade);
-
-  const formas = nomes.map((_, i) =>
-    desafio.casos.reduce<Forma>((junta, caso) => juntar(junta, formaDe(caso.entrada[i])), OPACO),
-  );
-  const retorno = desafio.casos.reduce<Forma>((junta, caso) => juntar(junta, formaDe(caso.esperado)), OPACO);
-
-  return {
-    nome: desafio.funcao,
-    retorno: tipoDe(id, retorno),
-    parametros: nomes.map((nome, i) => ({ nome, tipo: tipoDe(id, formas[i] ?? OPACO) })).flatMap(
-      // Em C um vetor não carrega o próprio tamanho: sem o parâmetro extra a
-      // função não tem como percorrer nada, e o esqueleto começaria quebrado.
-      ({ nome, tipo }) =>
-        id === 'c' && tipo.endsWith('*')
-          ? [`${tipo} ${nome}`, `int ${nome}Tamanho`]
-          : [id === 'python' ? `${nome}: ${tipo}` : `${tipo} ${nome}`],
-    ),
-    guia: guiaDe(desafio.assinatura, prefixo),
-  };
-}
 
 /** O que já vem escrito no editor quando a pessoa escolhe uma linguagem. */
 export function esqueleto(desafio: DesafioDeCodigo, id: IdDeLinguagem): string {
   if (id === 'javascript') return desafio.assinatura;
 
-  const prefixo = id === 'python' ? '#' : '//';
-  const { nome, retorno, parametros, guia } = assinaturaDe(desafio, id, prefixo);
-  const args = parametros.join(', ');
+  const nome = desafio.funcao;
+  const retorno = tipoEm(id, desafio.retorno);
+  const guia = guiaDe(desafio.assinatura, id === 'python' ? '#' : '//');
 
   if (id === 'python') {
+    const args = desafio.parametros.map((p) => `${p.nome}: ${tipoEm(id, p.tipo)}`).join(', ');
     return `def ${nome}(${args}) -> ${retorno}:\n    ${guia || '# escreva a solução'}\n    pass\n`;
   }
+
+  const args =
+    id === 'c'
+      ? parametrosEmC(desafio).join(', ')
+      : desafio.parametros.map((p) => `${tipoEm(id, p.tipo)} ${p.nome}`).join(', ');
   const corpo = `        ${guia || '// escreva a solução'}\n`;
   const corpoRaso = `    ${guia || '// escreva a solução'}\n`;
 
   if (id === 'csharp') {
-    return `using System;\nusing System.Collections.Generic;\n\npublic class Solucao\n{\n    public ${retorno} ${nome}(${args})\n    {\n${corpo}    }\n}\n`;
+    return `using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\npublic class Solucao\n{\n    public ${retorno} ${nome}(${args})\n    {\n${corpo}    }\n}\n`;
   }
   if (id === 'java') {
     return `import java.util.*;\n\nclass Solucao {\n    public ${retorno} ${nome}(${args}) {\n${corpo}    }\n}\n`;
   }
   if (id === 'cpp') {
-    return `#include <string>\n#include <vector>\nusing namespace std;\n\n${retorno} ${nome}(${args}) {\n${corpoRaso}}\n`;
+    return `#include <algorithm>\n#include <string>\n#include <unordered_map>\n#include <vector>\nusing namespace std;\n\n${retorno} ${nome}(${args}) {\n${corpoRaso}}\n`;
   }
-  return `#include <stdlib.h>\n#include <string.h>\n\n${retorno} ${nome}(${args}) {\n${corpoRaso}}\n`;
+  return `#include <stdbool.h>\n#include <stdlib.h>\n#include <string.h>\n\n${retorno} ${nome}(${args}) {\n${corpoRaso}}\n`;
 }

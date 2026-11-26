@@ -36,6 +36,35 @@ describe('desafios: lado público x lado privado', () => {
     },
   );
 
+  it.each(DESAFIOS.map((d) => [d.id, d] as const))(
+    '%s: a assinatura declarada é a mesma dos dois lados — é o contrato do esqueleto com o juiz',
+    (id, publico) => {
+      const privado = DESAFIOS_PRIVADOS.find((p) => p.id === id)!;
+      expect(privado.parametros).toEqual(publico.parametros);
+      expect(privado.retorno).toBe(publico.retorno);
+    },
+  );
+
+  it.each(DESAFIOS.map((d) => [d.id, d] as const))(
+    '%s: os nomes dos parâmetros são os da assinatura em JavaScript, na ordem',
+    (_id, publico) => {
+      const nomes = /\(([^)]*)\)/.exec(publico.assinatura)?.[1]?.split(',').map((n) => n.trim());
+      expect(nomes).toEqual(publico.parametros.map((p) => p.nome));
+    },
+  );
+
+  it.each(DESAFIOS.map((d) => [d.id, d] as const))(
+    '%s: todo caso, oculto inclusive, cabe nos tipos declarados',
+    (id, publico) => {
+      const privado = DESAFIOS_PRIVADOS.find((p) => p.id === id)!;
+      for (const caso of privado.casos) {
+        expect(caso.entrada).toHaveLength(publico.parametros.length);
+        publico.parametros.forEach((p, i) => expect(cabe(caso.entrada[i], p.tipo)).toBe(true));
+        expect(cabe(caso.esperado, publico.retorno)).toBe(true);
+      }
+    },
+  );
+
   it('nenhum desafio público carrega solução nem caso oculto', () => {
     for (const desafio of DESAFIOS) {
       expect(Object.keys(desafio)).not.toContain('solucao');
@@ -63,3 +92,14 @@ describe('caças: lado público x lado privado', () => {
     },
   );
 });
+
+/** Espelha `TipoDeValor.Aceita` da API: o mesmo dado é conferido nos dois lados. */
+function cabe(valor: unknown, tipo: string): boolean {
+  if (tipo.endsWith('[]')) {
+    return Array.isArray(valor) && valor.every((item) => cabe(item, tipo.slice(0, -2)));
+  }
+  if (tipo === 'int') return Number.isInteger(valor);
+  if (tipo === 'double') return typeof valor === 'number';
+  if (tipo === 'bool') return typeof valor === 'boolean';
+  return typeof valor === 'string';
+}

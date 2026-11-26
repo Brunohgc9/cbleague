@@ -133,7 +133,7 @@ public sealed class JulgamentoDeFuncaoTestes
     {
         var motor = new MotorQueResponde(entrada => entrada == "[1,2]" ? "3" : "10");
 
-        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), "function soma(a,b){return a+b}", default);
+        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), null, "function soma(a,b){return a+b}", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.Aceito, r.Veredito);
         Assert.Equal(2, r.Aprovados);
@@ -146,7 +146,7 @@ public sealed class JulgamentoDeFuncaoTestes
     {
         var motor = new MotorQueResponde(entrada => entrada == "[1,2]" ? "3" : "11");
 
-        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), "function soma(a,b){return a+b+1}", default);
+        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), null, "function soma(a,b){return a+b+1}", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.RespostaErrada, r.Veredito);
         Assert.Equal(1, r.Aprovados);
@@ -166,7 +166,7 @@ public sealed class JulgamentoDeFuncaoTestes
         var desafio = new DesafioDeFuncao("c", "c", Comparador.Conjunto, "",
             new Desafio("c", "c", string.Empty, string.Empty, [new CasoDeTeste("[]", "[1,2,3]")]));
 
-        var r = await Juiz(new MotorQueResponde(_ => "[3,1,2]")).JulgarFuncaoAsync(desafio, "function c(){}", default);
+        var r = await Juiz(new MotorQueResponde(_ => "[3,1,2]")).JulgarFuncaoAsync(desafio, null, "function c(){}", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.Aceito, r.Veredito);
     }
@@ -178,7 +178,7 @@ public sealed class JulgamentoDeFuncaoTestes
     public async Task Codigo_vazio_e_pedido_invalido(string? codigo)
     {
         var erro = await Assert.ThrowsAsync<PedidoInvalidoException>(
-            () => Juiz(new MotorQueResponde(_ => "3")).JulgarFuncaoAsync(Soma(), codigo, default));
+            () => Juiz(new MotorQueResponde(_ => "3")).JulgarFuncaoAsync(Soma(), null, codigo, apenasVisiveis: false, default));
 
         Assert.Equal("codigo", erro.Campo);
     }
@@ -187,7 +187,7 @@ public sealed class JulgamentoDeFuncaoTestes
     public async Task Codigo_grande_demais_e_pedido_invalido()
     {
         var erro = await Assert.ThrowsAsync<PedidoInvalidoException>(
-            () => Juiz(new MotorQueResponde(_ => "3")).JulgarFuncaoAsync(Soma(), new string('x', 501), default));
+            () => Juiz(new MotorQueResponde(_ => "3")).JulgarFuncaoAsync(Soma(), null, new string('x', 501), apenasVisiveis: false, default));
 
         Assert.Equal("codigo", erro.Campo);
     }
@@ -198,7 +198,7 @@ public sealed class JulgamentoDeFuncaoTestes
         // Um console.log solto do aluno não vira resposta.
         var motor = MotorFalso.Sempre(MotorFalso.Saida("3\n"));
 
-        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), "console.log(3)", default);
+        var r = await Juiz(motor).JulgarFuncaoAsync(Soma(), null, "console.log(3)", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.RespostaErrada, r.Veredito);
     }
@@ -320,7 +320,7 @@ public sealed class HarnessComNodeDeVerdadeTestes
 
         foreach (var d in catalogo.Desafios)
         {
-            var r = await Juiz().JulgarFuncaoAsync(d, d.Referencia, default);
+            var r = await Juiz().JulgarFuncaoAsync(d, null, d.Referencia, apenasVisiveis: false, default);
             Assert.True(r.Veredito == Veredito.Aceito, $"{d.Id}: {r.Veredito} ({r.Aprovados}/{r.Total})");
         }
     }
@@ -332,7 +332,7 @@ public sealed class HarnessComNodeDeVerdadeTestes
 
         foreach (var d in catalogo.Cacas)
         {
-            var r = await Juiz().JulgarFuncaoAsync(d, d.Referencia, default);
+            var r = await Juiz().JulgarFuncaoAsync(d, null, d.Referencia, apenasVisiveis: false, default);
             Assert.True(r.Veredito == Veredito.Aceito, $"{d.Id}: {r.Veredito} ({r.Aprovados}/{r.Total})");
         }
     }
@@ -342,7 +342,7 @@ public sealed class HarnessComNodeDeVerdadeTestes
     {
         var d = new CatalogoDeFuncoes().Desafios.First();
 
-        var r = await Juiz().JulgarFuncaoAsync(d, "const x = 1;", default);
+        var r = await Juiz().JulgarFuncaoAsync(d, null, "const x = 1;", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.ErroDeExecucao, r.Veredito);
     }
@@ -352,7 +352,7 @@ public sealed class HarnessComNodeDeVerdadeTestes
     {
         var d = new CatalogoDeFuncoes().Desafios.First();
 
-        var r = await Juiz().JulgarFuncaoAsync(d, $"function {d.Funcao}() {{ return -12345; }}", default);
+        var r = await Juiz().JulgarFuncaoAsync(d, null, $"function {d.Funcao}() {{ return -12345; }}", apenasVisiveis: false, default);
 
         Assert.Equal(Veredito.RespostaErrada, r.Veredito);
     }

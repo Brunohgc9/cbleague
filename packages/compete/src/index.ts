@@ -9,6 +9,7 @@ export * from './aleatorio.js';
 export * from './rank.js';
 export * from './glicko.js';
 export * from './desafios.js';
+export * from './editoriais.js';
 export * from './jogadores.js';
 export * from './conquistas.js';
 export * from './eventos.js';

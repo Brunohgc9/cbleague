@@ -130,10 +130,20 @@ interface ProblemaHttp {
 
 const semBarraFinal = (url: string): string => url.replace(/\/+$/, '');
 
-const enviarCodigo = (codigo: string, sinal?: AbortSignal): RequestInit => ({
+/**
+ * Opções de quem manda código de desafio. Sem `linguagem`, o corpo é só
+ * `{ codigo }` e a API entende JavaScript — o contrato de antes das seis
+ * linguagens, que a partida e a caça continuam usando.
+ */
+export interface OpcoesDoEnvio {
+  readonly linguagem?: IdDeLinguagem;
+  readonly sinal?: AbortSignal;
+}
+
+const enviarCodigo = (codigo: string, { linguagem, sinal }: OpcoesDoEnvio = {}): RequestInit => ({
   method: 'POST',
   headers: { 'content-type': 'application/json' },
-  body: JSON.stringify({ codigo }),
+  body: JSON.stringify(linguagem === undefined ? { codigo } : { codigo, linguagem }),
   ...(sinal ? { signal: sinal } : {}),
 });
 
@@ -182,8 +192,10 @@ export interface Gabarito {
 export interface ClienteDoJuiz {
   linguagens(sinal?: AbortSignal): Promise<readonly LinguagemDoJuiz[]>;
   submeter(pedido: PedidoDeSubmissao, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
-  /** Julga JavaScript contra **todos** os casos do desafio, os ocultos inclusive. */
-  submeterDesafio(id: string, codigo: string, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
+  /** Julga contra **todos** os casos do desafio, os ocultos inclusive — o "submeter". */
+  submeterDesafio(id: string, codigo: string, opcoes?: OpcoesDoEnvio): Promise<ResultadoDaSubmissao>;
+  /** Só os exemplos do enunciado — o "rodar" das linguagens que não rodam no browser. */
+  rodarDesafio(id: string, codigo: string, opcoes?: OpcoesDoEnvio): Promise<ResultadoDaSubmissao>;
   /** Julga a correção de uma caça contra os casos dela. */
   corrigirCaca(id: string, codigo: string, sinal?: AbortSignal): Promise<ResultadoDaSubmissao>;
   solucao(id: string, sinal?: AbortSignal): Promise<Gabarito>;
@@ -226,11 +238,14 @@ export const criarClienteDoJuiz = ({ baseUrl, fetch: buscar }: OpcoesDoCliente):
         ...(sinal ? { signal: sinal } : {}),
       }),
 
-    submeterDesafio: (id, codigo, sinal) =>
-      pedir<ResultadoDaSubmissao>(`/desafios/${encodeURIComponent(id)}/submissoes`, enviarCodigo(codigo, sinal)),
+    submeterDesafio: (id, codigo, opcoes) =>
+      pedir<ResultadoDaSubmissao>(`/desafios/${encodeURIComponent(id)}/submissoes`, enviarCodigo(codigo, opcoes)),
+
+    rodarDesafio: (id, codigo, opcoes) =>
+      pedir<ResultadoDaSubmissao>(`/desafios/${encodeURIComponent(id)}/execucoes`, enviarCodigo(codigo, opcoes)),
 
     corrigirCaca: (id, codigo, sinal) =>
-      pedir<ResultadoDaSubmissao>(`/cacas/${encodeURIComponent(id)}/correcoes`, enviarCodigo(codigo, sinal)),
+      pedir<ResultadoDaSubmissao>(`/cacas/${encodeURIComponent(id)}/correcoes`, enviarCodigo(codigo, sinal ? { sinal } : {})),
 
     solucao: (id, sinal) =>
       pedir<Gabarito>(`/desafios/${encodeURIComponent(id)}/solucao`, ler(sinal)),

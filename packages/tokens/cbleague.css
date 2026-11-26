@@ -183,6 +183,10 @@
   --tr-font-display: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
   --tr-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
   --tr-font-prose: 'Instrument Serif', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  /* O código em si — editor, linhas do player, trechos de diff. Nos temas do
+   * terminal é a mesma mono de tudo; existe separado porque um tema pode trocar
+   * a voz da interface (ver `estudio`) sem tirar o código da mono. */
+  --tr-font-codigo: var(--tr-font-mono);
 
   --tr-t-xs: 11px;
   --tr-t-sm: 13px;
@@ -299,6 +303,78 @@
 
   --tr-chalk: #2d4f9d;
   color-scheme: light;
+}
+
+/**
+ * `estudio` — a cara de um aplicativo de criação da Adobe.
+ *
+ * Inspirado no Spectrum (o design system da Adobe) no tema escuro dos apps de
+ * criação: cinzas neutros sem matiz no lugar do azul do tokyonight, azul de
+ * destaque, cantos de 4px e tipografia sem serifa. As fontes são as duas que a
+ * própria Adobe publicou em código aberto (OFL): Source Sans 3 para a
+ * interface e Source Code Pro para o código. Nada de logotipo nem nome de
+ * produto na tela — é um tema, não uma imitação.
+ *
+ * Os papéis semânticos continuam os mesmos (amarelo = comparando, sempre);
+ * muda só o tom, puxado da paleta do Spectrum escuro e conferido para texto
+ * pequeno sobre `--tr-panel` (#232323). O que é forma, e não cor — abas,
+ * botões em pílula, itálico — mora em `apps/demo/src/casca/estudio.css`.
+ *
+ * O segundo seletor é o player: ele é um componente da biblioteca e também
+ * leva a classe `.cbleague`, então o bloco base acima redeclarava os tokens
+ * do storm dentro dele — a página no estúdio e o player no terminal. Com o
+ * tema na raiz, todo `.cbleague` aninhado herda o estúdio.
+ */
+.cbleague[data-cbleague-theme='estudio'],
+[data-cbleague-theme='estudio'] .cbleague {
+  --tn-bg: #232323;
+  --tn-bg-dark: #1e1e1e;
+  --tn-bg-dark1: #1a1a1a;
+  --tn-bg-highlight: #2f2f2f;
+  --tn-fg: #e8e8e8;
+  --tn-fg-dark: #bdbdbd;
+  --tn-fg-gutter: #3a3a3a;
+  --tn-comment: #8f8f8f;
+  --tn-dark3: #6e6e6e;
+  --tn-dark5: #8c8c8c;
+  --tn-terminal-black: #4a4a4a;
+
+  --tn-blue: #4b9cf5;
+  --tn-blue0: #2680eb;
+  --tn-blue5: #6cb3fa;
+  --tn-blue7: #1f3a5f;
+  --tn-cyan: #3fb3d9;
+  --tn-green: #3dba8c;
+  --tn-green1: #33c2a6;
+  --tn-green2: #22a4a8;
+  --tn-magenta: #e45ba5;
+  --tn-purple: #ab7fec;
+  --tn-orange: #f29423;
+  --tn-yellow: #e5c400;
+  --tn-red: #f26b6b;
+  --tn-red1: #e34850;
+  --tn-teal: #2cb38f;
+
+  --tr-graphite-mini: #a6a6a6;
+
+  --tr-font-display: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+  /* A interface inteira fala sem serifa: os rótulos que usavam a mono passam
+   * a usar esta. O código fica na mono pelo `--tr-font-codigo`. */
+  --tr-font-mono: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+  --tr-font-prose: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+  --tr-font-codigo: 'Source Code Pro', ui-monospace, 'SFMono-Regular', monospace;
+
+  --tr-t-xs: 12px;
+  --tr-t-sm: 13px;
+  --tr-t-md: 15px;
+
+  --tr-radius: 4px;
+  --tr-radius-float: 8px;
+
+  --tr-bufferline: 40px;
+  --tr-statusline: 28px;
+
+  color-scheme: dark;
 }
 
 /* Quem pede menos movimento recebe menos movimento — e a mesma informação. */

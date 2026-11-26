@@ -133,7 +133,7 @@
   gap: var(--tr-s2);
   padding: 2px var(--tr-s2);
   border-inline-start: 3px solid transparent;
-  font-family: var(--tr-font-mono);
+  font-family: var(--tr-font-codigo);
   font-size: var(--tr-t-sm);
   line-height: 1.5;
   white-space: pre;

@@ -1,20 +1,14 @@
 /**
- * A barra das seis linguagens — e o aviso que ela carrega junto.
+ * A fila das seis linguagens, na mesma linha do título "seu código".
  *
- * ── Por que o aviso está aqui, e não escondido ─────────────────────────────
- * Trocar para C# muda o que a tela consegue fazer, e a pessoa não tem como
- * adivinhar isso. Sem o aviso, ela escreveria uma solução correta, veria o
- * painel de estrutura vazio e concluiria que errou o código — a tela teria
- * ensinado a coisa errada por omissão.
- *
- * O texto diz o **motivo** (a instrumentação é de JavaScript, ADR-011) e o que
- * continua valendo, sem culpar ninguém e sem pedir desculpa. Some inteiro
- * quando a linguagem é JavaScript: aviso permanente vira moldura, e moldura
- * ninguém lê.
+ * O aviso de que fora do JavaScript a tela não desenha a execução (ADR-011)
+ * mora no estado ao lado (`PaginaDeDesafio`, com a explicação inteira na dica)
+ * e no painel de estrutura vazio — antes era um parágrafo de três linhas aqui,
+ * tirando altura do editor.
  */
 import type { JSX } from 'react';
 
-import { LINGUAGENS, linguagemDe, type IdDeLinguagem } from './linguagens.js';
+import { LINGUAGENS, type IdDeLinguagem } from './linguagens.js';
 
 export interface BarraDeLinguagemProps {
   readonly atual: IdDeLinguagem;
@@ -22,8 +16,6 @@ export interface BarraDeLinguagemProps {
 }
 
 export function BarraDeLinguagem({ atual, onTrocar }: BarraDeLinguagemProps): JSX.Element {
-  const escolhida = linguagemDe(atual);
-
   return (
     <div className="linguagens">
       <div className="linguagens-fila" role="group" aria-label="linguagem do seu código">
@@ -40,16 +32,6 @@ export function BarraDeLinguagem({ atual, onTrocar }: BarraDeLinguagemProps): JS
           </button>
         ))}
       </div>
-
-      {!escolhida.instrumentavel && (
-        <p className="linguagens-recado" role="note">
-          <span aria-hidden="true">●</span> Estrutura, memória e pilha saem de instrumentar o
-          código enquanto ele roda, e essa instrumentação é de JavaScript (ADR-011). Em{' '}
-          {escolhida.rotulo} o programa roda no juiz do servidor, que devolve veredito e não linha
-          do tempo — e o juiz ainda não está ligado nesta versão, então rodar e submeter ficam
-          desligados aqui. Escrever e ler o código funciona; a tela inteira volta em JavaScript.
-        </p>
-      )}
     </div>
   );
 }

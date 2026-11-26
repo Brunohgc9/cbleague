@@ -32,3 +32,11 @@ docs/vault/.obsidian/appearance.json
 
 # Obsidian reescreve estes arquivos a cada abertura (zoom, painéis); não é conteúdo
 docs/vault/.obsidian/
+
+# Segredos locais (a chave da API da Anthropic do apps/servidor, por exemplo).
+.env
+.env.*
+!.env.exemplo
+
+# O mural de soluções do apps/servidor (publicações locais).
+apps/servidor/dados/

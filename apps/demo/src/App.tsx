@@ -55,7 +55,32 @@ const ABAS: readonly Aba[] = [
   { id: 'competir', rotulo: 'competir', tecla: 'd' },
 ];
 
-const TEMAS = ['storm', 'night', 'moon', 'day'];
+const TEMAS = ['storm', 'night', 'moon', 'day', 'estudio'];
+const TEMAS_DE_TERMINAL = ['storm', 'night', 'moon', 'day'];
+
+/**
+ * O tema escolhido sobrevive ao recarregar — é conveniência de quem usa, então
+ * mora no navegador. Armazenamento bloqueado (aba anônima, cookies desligados)
+ * não pode derrubar a tela: aí o tema só não é lembrado.
+ */
+const CHAVE_DO_TEMA = 'cbleague:tema';
+
+function temaSalvo(): string {
+  try {
+    const salvo = localStorage.getItem(CHAVE_DO_TEMA);
+    return salvo !== null && TEMAS.includes(salvo) ? salvo : 'storm';
+  } catch {
+    return 'storm';
+  }
+}
+
+function salvarTema(tema: string): void {
+  try {
+    localStorage.setItem(CHAVE_DO_TEMA, tema);
+  } catch {
+    // sem armazenamento: o tema vale só nesta visita
+  }
+}
 
 type Sobreposicao = 'nenhuma' | 'comando' | 'ajuda';
 
@@ -65,7 +90,18 @@ export function App(): JSX.Element {
   const [visitante, setVisitante] = useState(false);
   const [acessos, setAcessos] = useState<Acessos | null>(null);
   const [partidas, setPartidas] = useState(0);
-  const [tema, setTema] = useState('storm');
+  const [tema, setTema] = useState(temaSalvo);
+  // Para onde o botão de estilo volta ao sair do `estudio`: o último tema de terminal usado.
+  const [terminal, setTerminal] = useState(() => (TEMAS_DE_TERMINAL.includes(temaSalvo()) ? temaSalvo() : 'storm'));
+
+  useEffect(() => {
+    salvarTema(tema);
+    if (TEMAS_DE_TERMINAL.includes(tema)) setTerminal(tema);
+  }, [tema]);
+
+  const alternarEstilo = useCallback(() => {
+    setTema((atual) => (atual === 'estudio' ? terminal : 'estudio'));
+  }, [terminal]);
   const [sobre, setSobre] = useState<Sobreposicao>('nenhuma');
 
   useEffect(() => {
@@ -125,7 +161,7 @@ export function App(): JSX.Element {
         // Tema desconhecido volta para `storm` em vez de sumir com a tela:
         // comando digitado errado não pode deixar o produto sem cor nenhuma.
         nome: 'tema',
-        descricao: 'storm · night · moon · day',
+        descricao: 'storm · night · moon · day · estudio',
         executar: (arg: string) => setTema(TEMAS.includes(arg) ? arg : 'storm'),
       },
       {
@@ -178,6 +214,7 @@ export function App(): JSX.Element {
     <>
       <Casca
         tema={tema}
+        onAlternarEstilo={alternarEstilo}
         abas={ABAS}
         ativa={rota.nome === 'desafio' ? 'desafios' : rota.nome}
         onTrocar={(id) => irParaDestino(id as Destino)}
@@ -206,7 +243,7 @@ export function App(): JSX.Element {
           />
         )}
 
-        {rota.nome === 'desafio' && <AbrirDesafio id={rota.id} onVoltar={() => irPara({ nome: 'desafios' })} />}
+        {rota.nome === 'desafio' && <AbrirDesafio id={rota.id} onVoltar={() => irPara({ nome: 'desafios' })} autor={conta?.nome} />}
         {rota.nome === 'competir' && (
           <Competicao
             key={conta?.id ?? 'visitante'}
@@ -247,9 +284,11 @@ export function App(): JSX.Element {
 function AbrirDesafio({
   id,
   onVoltar,
+  autor,
 }: {
   readonly id: string;
   readonly onVoltar: () => void;
+  readonly autor: string | undefined;
 }): JSX.Element {
   const desafio = DESAFIOS.find((d) => d.id === id);
   if (desafio === undefined) {
@@ -264,5 +303,5 @@ function AbrirDesafio({
       </div>
     );
   }
-  return <PaginaDeDesafio desafio={desafio} onVoltar={onVoltar} />;
+  return <PaginaDeDesafio desafio={desafio} onVoltar={onVoltar} autor={autor} />;
 }

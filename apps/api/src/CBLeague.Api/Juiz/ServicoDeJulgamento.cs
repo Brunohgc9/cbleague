@@ -54,14 +54,24 @@ public sealed class ServicoDeJulgamento(
     }
 
     /// <summary>
-    /// Julga uma função JavaScript contra os casos do desafio — inclusive os
-    /// ocultos, que só existem aqui. O código do aluno ganha um cabeçalho de
-    /// leitura de argumentos e um rodapé que imprime o retorno atrás de um
-    /// marcador sorteado (ver <see cref="HarnessDeJavaScript"/>).
+    /// Julga a função do aluno contra os casos do desafio — inclusive os
+    /// ocultos, que só existem aqui.
+    ///
+    /// JavaScript vai um caso por pedido ao motor, com os argumentos no stdin
+    /// (<see cref="HarnessDeJavaScript"/>). As outras cinco vão num pedido só,
+    /// com todos os casos dentro do programa (<see cref="HarnessEmLote"/>): o
+    /// motor não guarda compilação, e o C# leva ~10 s para compilar.
     /// </summary>
+    /// <param name="linguagemId"><c>null</c> é JavaScript — o que o cliente antigo mandava sem dizer.</param>
+    /// <param name="apenasVisiveis">
+    /// O "rodar" da tela: só os exemplos do enunciado. Em JavaScript ele roda no
+    /// browser; nas outras linguagens não há como, e é este caminho.
+    /// </param>
     public async Task<ResultadoDaSubmissao> JulgarFuncaoAsync(
         DesafioDeFuncao desafio,
+        string? linguagemId,
         string? codigo,
+        bool apenasVisiveis,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(desafio);
@@ -81,18 +91,62 @@ public sealed class ServicoDeJulgamento(
                 $"o código tem {bytes} bytes e o limite é {_limites.CodigoMaximoBytes}");
         }
 
-        var linguagem = linguagens.Buscar(HarnessDeJavaScript.LinguagemId)
-            ?? throw new InvalidOperationException("o catálogo não tem javascript");
+        var id = string.IsNullOrWhiteSpace(linguagemId) ? HarnessDeJavaScript.LinguagemId : linguagemId;
+        var linguagem = linguagens.Buscar(id)
+            ?? throw new PedidoInvalidoException(
+                "linguagem",
+                $"linguagem desconhecida: '{id}'. Aceitas: {string.Join(", ", linguagens.Todas.Select(l => l.Id))}");
+
+        var julgavel = apenasVisiveis
+            ? desafio.Julgavel with { Casos = desafio.Julgavel.Casos.Where(c => !c.Oculto).ToArray() }
+            : desafio.Julgavel;
 
         var marcador = HarnessDeJavaScript.NovoMarcador();
-        var programa = HarnessDeJavaScript.Montar(fonte, desafio.Funcao, marcador);
 
-        return await JulgarCasosAsync(
-            desafio.Julgavel,
-            linguagem,
-            programa,
-            (caso, saida) => HarnessDeJavaScript.Conferir(saida, marcador, caso.Esperado, desafio.Comparador),
-            ct);
+        if (linguagem.Id == HarnessDeJavaScript.LinguagemId)
+        {
+            var programa = HarnessDeJavaScript.Montar(fonte, desafio.Funcao, marcador);
+
+            return await JulgarCasosAsync(
+                julgavel,
+                linguagem,
+                programa,
+                (caso, saida) => HarnessDeJavaScript.Conferir(saida, marcador, caso.Esperado, desafio.Comparador),
+                ct);
+        }
+
+        if (desafio.Assinatura is not { } assinatura || !HarnessEmLote.Atende(linguagem.Id))
+        {
+            throw new PedidoInvalidoException("linguagem", $"'{desafio.Id}' só é julgado em JavaScript");
+        }
+
+        return await JulgarEmLoteAsync(julgavel, linguagem, fonte, assinatura, desafio.Comparador, marcador, ct);
+    }
+
+    private async Task<ResultadoDaSubmissao> JulgarEmLoteAsync(
+        Desafio desafio,
+        Linguagem linguagem,
+        string fonte,
+        Assinatura assinatura,
+        Comparador comparador,
+        string marcador,
+        CancellationToken ct)
+    {
+        var relogio = Stopwatch.StartNew();
+        var argumentos = desafio.Casos
+            .Select(c => System.Text.Json.JsonDocument.Parse(c.Entrada).RootElement.Clone())
+            .ToArray();
+        var programa = HarnessEmLote.Montar(linguagem.Id, fonte, assinatura, argumentos, marcador);
+
+        var execucao = await motor.ExecutarAsync(linguagem, programa.Codigo, programa.Entrada, ct);
+        var julgamentos = JulgamentoEmLote.Traduzir(
+            execucao.Resposta, desafio.Casos, marcador, comparador, _limites, linguagem.TempoDeExecucaoMs);
+
+        var julgados = julgamentos
+            .Select((j, i) => Montar(i, desafio.Casos[i], j.Julgamento, j.TempoMs))
+            .ToArray();
+
+        return Resultado(desafio, linguagem, julgados, (int)relogio.ElapsedMilliseconds);
     }
 
     private static (bool Confere, string Obtido) ConferirTexto(CasoDeTeste caso, string saida)
@@ -152,6 +206,15 @@ public sealed class ServicoDeJulgamento(
             }
         }
 
+        return Resultado(desafio, linguagem, julgados, (int)orcamento.ElapsedMilliseconds);
+    }
+
+    private static ResultadoDaSubmissao Resultado(
+        Desafio desafio,
+        Linguagem linguagem,
+        IReadOnlyList<CasoJulgado> julgados,
+        int tempoMs)
+    {
         var aprovados = julgados.Count(c => c.Veredito is Veredito.Aceito);
         var geral = julgados.FirstOrDefault(c => c.Veredito is not Veredito.Aceito)?.Veredito ?? Veredito.Aceito;
 
@@ -162,7 +225,7 @@ public sealed class ServicoDeJulgamento(
             geral,
             aprovados,
             julgados.Count,
-            (int)orcamento.ElapsedMilliseconds,
+            tempoMs,
             julgados);
     }
 
@@ -183,7 +246,17 @@ public sealed class ServicoDeJulgamento(
             Entrada: caso.Oculto ? null : caso.Entrada,
             Esperado: caso.Oculto ? null : TradutorDeVeredito.Normalizar(caso.Esperado),
             Obtido: caso.Oculto ? null : julgamento.Obtido,
-            Detalhe: julgamento.Detalhe);
+            Detalhe: caso.Oculto && julgamento.Veredito is Veredito.ErroDeExecucao
+                ? DetalheOculto
+                : julgamento.Detalhe);
+
+    /// <summary>
+    /// O stderr e a mensagem da exceção são escritos pelo código do aluno — e
+    /// o código do aluno tem os argumentos do caso em mãos. Devolver o detalhe
+    /// de um caso oculto é deixar <c>throw new Exception(entrada)</c> ler o
+    /// caso oculto pela rede. O veredito continua; o texto, não.
+    /// </summary>
+    private const string DetalheOculto = "falhou num caso oculto; o detalhe fica escondido para não revelar a entrada";
 
     private static CasoJulgado NaoRodou(int indice, CasoDeTeste caso, string motivo) =>
         Montar(indice, caso, new JulgamentoDoCaso(Veredito.TempoExcedido, string.Empty, motivo), TempoMs: 0);

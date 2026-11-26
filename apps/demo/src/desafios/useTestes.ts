@@ -23,22 +23,27 @@
  *
  * ── Rodar × submeter ───────────────────────────────────────────────────────
  * `rodar` usa os casos visíveis — os exemplos do enunciado, os que a pessoa
- * consegue conferir na mão, e roda aqui no browser. `submeter` vai ao juiz da
- * API, que guarda os casos ocultos (PR03): é a diferença entre testar e ser
- * avaliado. O bundle não tem os ocultos, então não há como "submeter" local.
+ * consegue conferir na mão. `submeter` vai ao juiz da API, que guarda os casos
+ * ocultos (PR03): é a diferença entre testar e ser avaliado. O bundle não tem
+ * os ocultos, então não há como "submeter" local.
+ *
+ * Em JavaScript o `rodar` acontece aqui no browser, no Worker. Nas outras
+ * cinco linguagens não há como: o `rodar` também vai ao juiz, só que na rota
+ * que usa os casos visíveis (`/execucoes`), e a resposta tem a mesma forma do
+ * submeter — por isso as duas chegam à tela como `veredito`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DesafioDeCodigo } from '@cbleague/compete';
 
 import { executar, type ResultadoDaExecucao } from '../competicao/executor.js';
-import type { ResultadoDaSubmissao } from './juiz.js';
+import type { IdDeLinguagem, ResultadoDaSubmissao } from './juiz.js';
 import { juizDaApi } from './juizDaApi.js';
 
 export type Alcance = 'visiveis' | 'todos';
 
 export interface EstadoDosTestes {
   readonly resultado: ResultadoDaExecucao | null;
-  /** A resposta do juiz da API, quando o alcance é `todos`. */
+  /** A resposta do juiz da API: o `submeter`, e o `rodar` fora do JavaScript. */
   readonly veredito: ResultadoDaSubmissao | null;
   /** Por que o juiz não julgou (fora do ar, pedido recusado). `null` se julgou. */
   readonly falha: string | null;
@@ -50,16 +55,24 @@ export interface EstadoDosTestes {
 const PARADO: EstadoDosTestes = { resultado: null, veredito: null, falha: null, alcance: null, rodando: false };
 
 export interface Testes extends EstadoDosTestes {
-  readonly disparar: (codigo: string, alcance: Alcance) => void;
+  readonly disparar: (codigo: string, alcance: Alcance, linguagem?: IdDeLinguagem) => void;
   readonly limpar: () => void;
 }
 
-export type Submeter = (id: string, codigo: string) => Promise<ResultadoDaSubmissao>;
+/** Quem julga no servidor. O `alcance` escolhe a rota: `todos` submete, `visiveis` só roda. */
+export type Submeter = (
+  id: string,
+  codigo: string,
+  linguagem: IdDeLinguagem,
+  alcance: Alcance,
+) => Promise<ResultadoDaSubmissao>;
 
-export function useTestes(
-  desafio: DesafioDeCodigo,
-  submeter: Submeter = juizDaApi.submeterDesafio,
-): Testes {
+const julgarNaApi: Submeter = (id, codigo, linguagem, alcance) =>
+  alcance === 'todos'
+    ? juizDaApi.submeterDesafio(id, codigo, { linguagem })
+    : juizDaApi.rodarDesafio(id, codigo, { linguagem });
+
+export function useTestes(desafio: DesafioDeCodigo, submeter: Submeter = julgarNaApi): Testes {
   const [estado, setEstado] = useState<EstadoDosTestes>(PARADO);
 
   // Número de série: quem clica duas vezes rápido, ou clica em "rodar" e depois
@@ -77,13 +90,13 @@ export function useTestes(
   }, []);
 
   const disparar = useCallback(
-    (codigo: string, alcance: Alcance) => {
+    (codigo: string, alcance: Alcance, linguagem: IdDeLinguagem = 'javascript') => {
       serie.current += 1;
       const minha = serie.current;
       setEstado({ ...PARADO, alcance, rodando: true });
 
-      if (alcance === 'todos') {
-        submeter(desafio.id, codigo).then(
+      if (alcance === 'todos' || linguagem !== 'javascript') {
+        submeter(desafio.id, codigo, linguagem, alcance).then(
           (veredito) => {
             if (serie.current === minha) setEstado({ ...PARADO, veredito, alcance, rodando: false });
           },

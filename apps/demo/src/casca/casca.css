@@ -19,6 +19,7 @@
  */
 
 @import '@cbleague/tokens/cbleague.css';
+@import './estudio.css';
 
 body {
   margin: 0;
@@ -31,6 +32,15 @@ body {
 }
 
 /* ── O quadro ─────────────────────────────────────────────────────────────── */
+
+/* A raiz leva a classe `.cbleague` por causa dos tokens (main.tsx), e com ela
+ * vem o padding do *componente* da biblioteca (`packages/react/src/cbleague.css`)
+ * — pensado para o player embutido numa página, não para um app de tela cheia.
+ * Com a casca dentro, eram 100dvh + 2 × --tr-s3: a página rolava 32px e a barra
+ * de abas ficava cortada no topo. A tela de entrada (sem casca) mantém o respiro. */
+#raiz.cbleague:has(> .casca) {
+  padding: 0;
+}
 
 .casca {
   min-block-size: 100dvh;
@@ -141,6 +151,26 @@ body {
 .bufferline-fim {
   flex: 1;
   border-block-end: 0;
+}
+
+/* O botão que alterna o estilo: no tema de terminal, ele é mais uma aba,
+ * encostada à direita — nenhum elemento novo na gramática da moldura. */
+.alternar-estilo {
+  flex: 0 0 auto;
+  padding: 0 var(--tr-s3);
+  border: 0;
+  border-inline-start: var(--tr-border) solid var(--tr-fio);
+  background: var(--tr-ink);
+  color: var(--tr-graphite-mini);
+  font: inherit;
+  font-size: var(--tr-t-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--tr-quick) linear;
+}
+
+.alternar-estilo:hover {
+  color: var(--tr-chalk);
 }
 
 /* ── Statusline ───────────────────────────────────────────────────────────── */

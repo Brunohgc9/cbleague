@@ -129,7 +129,7 @@
   padding: 10px 6px;
   border-inline-end: 1px solid var(--tr-panel-2);
   background: var(--tr-panel);
-  font-family: var(--tr-font-mono);
+  font-family: var(--tr-font-codigo);
   font-size: var(--tr-t-xs);
   line-height: 1.55;
   color: var(--tr-idle);
@@ -143,7 +143,7 @@
   border: none;
   background: transparent;
   color: var(--tr-chalk);
-  font-family: var(--tr-font-mono);
+  font-family: var(--tr-font-codigo);
   font-size: 12.5px;
   line-height: 1.55;
   resize: vertical;

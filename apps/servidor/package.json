@@ -7,9 +7,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "start": "node dist/index.js"
+    "start": "node --env-file-if-exists=.env dist/index.js"
   },
   "dependencies": {
-    "@cbleague/compete": "*"
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@cbleague/compete": "*",
+    "zod": "^4.6.7"
   }
 }

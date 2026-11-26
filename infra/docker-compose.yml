@@ -28,6 +28,7 @@ services:
       Juiz__CodigoMaximoBytes: "65536"
       Juiz__OrcamentoDaSubmissaoMs: "30000"
       OrigensPermitidas__0: http://localhost:5173
+      OrigensPermitidas__1: http://localhost:5183
     depends_on:
       - piston
     restart: unless-stopped
@@ -59,6 +60,25 @@ services:
     # sistema é este arquivo, sem saída.
     # ------------------------------------------------------------------------
     networks: [juiz]
+    # ------------------------------------------------------------------------
+    # Os tetos do motor — o pedido da API nunca passa deles, e os de fábrica
+    # não servem. Medido contra o motor de verdade (SPEC-001 §7):
+    #
+    #   COMPILE_*   o C# leva ~10,6 s de parede e ~12,7 s de CPU só para criar
+    #               o projeto e compilar; com o teto de fábrica (10 s) ele
+    #               nunca compilava.
+    #   RUN_*       o Java compila *dentro* da execução (`java Main.java`): um
+    #               "olá" gasta ~2,5 s de CPU, e o teto de fábrica é 3 s.
+    #   OUTPUT      o de fábrica é 1 KB; uma mensagem de erro do javac passa
+    #               disso, o motor mata o processo com SIGKILL e o aluno via
+    #               "tempo excedido". Igual a `Juiz:SaidaMaximaBytes`.
+    # ------------------------------------------------------------------------
+    environment:
+      PISTON_COMPILE_TIMEOUT: "40000"
+      PISTON_COMPILE_CPU_TIME: "60000"
+      PISTON_RUN_TIMEOUT: "6000"
+      PISTON_RUN_CPU_TIME: "15000"
+      PISTON_OUTPUT_MAX_SIZE: "65536"
     # O Piston usa `isolate`, que precisa criar cgroups e namespaces. Sem isto
     # ele sobe e falha na primeira execução.
     privileged: true
