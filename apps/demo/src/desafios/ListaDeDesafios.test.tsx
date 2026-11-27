@@ -79,7 +79,7 @@ describe('ListaDeDesafios', () => {
 
   it('clicar numa tag filtra; clicar de novo desfaz', () => {
     render(<ListaDeDesafios desafios={DESAFIOS} onAbrir={vi.fn()} />);
-    const tag = screen.getByRole('button', { name: /^pilha/ });
+    const tag = screen.getByRole('button', { name: /^pilha \d+$/ });
 
     fireEvent.click(tag);
     expect(tag.getAttribute('aria-pressed')).toBe('true');

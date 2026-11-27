@@ -1069,6 +1069,27 @@
  * Só onde cabe: em tela estreita ou baixa, a página volta a rolar inteira e as
  * colunas se empilham (regras acima). */
 @media (min-width: 1001px) and (min-height: 600px) {
+  /* O índice segue a mesma regra: título, tags e busca ficam parados e só a
+     lista rola, em vez de a página inteira crescer com cada desafio novo. */
+  .desafios {
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--tr-bufferline) - var(--tr-statusline) - 2 * var(--tr-border));
+    padding-block-end: var(--tr-s3);
+    overflow: hidden;
+  }
+
+  .desafios > * {
+    flex-shrink: 0;
+  }
+
+  .desafios > .desafios-lista {
+    flex: 1;
+    flex-shrink: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .desafio-pagina {
     box-sizing: border-box;
     max-inline-size: none;

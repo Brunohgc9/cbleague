@@ -1069,6 +1069,204 @@ export const DESAFIOS: readonly DesafioDeCodigo[] = [
     },
     estruturaDaSolucao: { classe: 'mapa', confianca: 0.95 },
   },
+  {
+    id: 'prefixo-comum',
+    numero: 14,
+    titulo: "Maior prefixo comum",
+    dificuldade: 'facil',
+    tags: ["string", "array"],
+    enunciado:
+      "Escreva uma função que encontre o **maior prefixo comum** a todas as strings de `palavras`.\n\nSe não existir prefixo comum, devolva a string vazia `\"\"`.",
+    explicacoes: [
+      "As três começam com `fl`; na terceira letra, `flower` e `flow` têm `o` e `flight` tem `i`.",
+      "Nenhuma letra inicial é igual em todas: `d`, `r` e `c`.",
+      null,
+    ],
+    restricoes: [
+      "`1 <= palavras.length <= 200`",
+      "`0 <= palavras[i].length <= 200`",
+      "`palavras[i]` contém só letras minúsculas.",
+    ],
+    funcao: 'prefixoComum',
+    parametros: [{ nome: 'palavras', tipo: 'string[]' }],
+    retorno: 'string',
+    assinatura: `function prefixoComum(palavras) {
+  // devolva o maior prefixo que todas as palavras compartilham
+}`,
+    casos: [
+      { entrada: [["flower", "flow", "flight"]], esperado: "fl" },
+      { entrada: [["dog", "racecar", "car"]], esperado: "" },
+      { entrada: [["interspecies", "interstellar", "interstate"]], esperado: "inters" },
+    ],
+    totalDeCasos: 7,
+    comparador: 'exato',
+    dica: "O prefixo comum nunca é maior que a primeira palavra. Comece com ela inteira e vá cortando o fim até caber em cada uma das outras.",
+    complexidadeIdeal: {
+      tempo: 'O(S)',
+      espaco: 'O(1)',
+      variaveis: "S = soma dos tamanhos de todas as palavras",
+      abordagem: "comparar coluna por coluna, parando no primeiro caractere que diverge ou na palavra mais curta",
+    },
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
+  },
+  {
+    id: 'sequencia-consecutiva',
+    numero: 128,
+    titulo: "Maior sequência consecutiva",
+    dificuldade: 'medio',
+    tags: ["hash set", "array"],
+    enunciado:
+      "Dado um array de inteiros **não ordenado** `nums`, devolva o tamanho da **maior sequência de inteiros consecutivos** que dá para formar com os seus elementos.\n\nVocê precisa escrever um algoritmo que rode em tempo `O(n)`.",
+    explicacoes: [
+      "A maior sequência é `[1, 2, 3, 4]`, de tamanho 4.",
+      "De `0` a `8`, todos aparecem: nove números.",
+      "Repetidos não contam duas vezes: `[0, 1, 2]`.",
+    ],
+    restricoes: [
+      "`0 <= nums.length <= 10⁵`",
+      "`-10⁹ <= nums[i] <= 10⁹`",
+    ],
+    funcao: 'sequenciaConsecutiva',
+    parametros: [{ nome: 'nums', tipo: 'int[]' }],
+    retorno: 'int',
+    assinatura: `function sequenciaConsecutiva(nums) {
+  // devolva o tamanho da maior sequência de consecutivos
+}`,
+    casos: [
+      { entrada: [[100, 4, 200, 1, 3, 2]], esperado: 4 },
+      { entrada: [[0, 3, 7, 2, 5, 8, 4, 6, 0, 1]], esperado: 9 },
+      { entrada: [[1, 0, 1, 2]], esperado: 3 },
+    ],
+    totalDeCasos: 7,
+    comparador: 'exato',
+    dica: "Ordenar resolve, mas custa O(n log n). Com todos os números num conjunto, só vale começar a contar a partir de um número x quando x − 1 não está lá.",
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(n)',
+      variaveis: "n = tamanho de nums",
+      abordagem: "conjunto com todos os números; só conta a partir de quem não tem antecessor",
+    },
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
+  },
+  {
+    id: 'subarray-soma-k',
+    numero: 560,
+    titulo: "Subarrays com soma K",
+    dificuldade: 'medio',
+    tags: ["prefixo", "hash map", "array"],
+    enunciado:
+      "Dado um array de inteiros `nums` e um inteiro `k`, devolva **quantos subarrays** têm soma igual a `k`.\n\nUm subarray é uma sequência **contígua** e não vazia de elementos do array.",
+    explicacoes: [
+      "`[1, 1]` aparece duas vezes: nas posições 0–1 e 1–2.",
+      "`[1, 2]` e `[3]`.",
+      "`[1, -1]`, `[-1, 0]` e `[0]` — números negativos impedem usar janela deslizante.",
+    ],
+    restricoes: [
+      "`1 <= nums.length <= 2 · 10⁴`",
+      "`-1000 <= nums[i] <= 1000`",
+      "`-10⁷ <= k <= 10⁷`",
+    ],
+    funcao: 'subarraysComSoma',
+    parametros: [{ nome: 'nums', tipo: 'int[]' }, { nome: 'k', tipo: 'int' }],
+    retorno: 'int',
+    assinatura: `function subarraysComSoma(nums, k) {
+  // devolva quantos subarrays contíguos somam k
+}`,
+    casos: [
+      { entrada: [[1, 1, 1], 2], esperado: 2 },
+      { entrada: [[1, 2, 3], 3], esperado: 2 },
+      { entrada: [[1, -1, 0], 0], esperado: 3 },
+    ],
+    totalDeCasos: 7,
+    comparador: 'exato',
+    dica: "A soma de i até j é prefixo(j) − prefixo(i − 1). Então, em cada posição, a pergunta é: quantos prefixos anteriores valem prefixoAtual − k?",
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(n)',
+      variaveis: "n = tamanho de nums",
+      abordagem: "soma de prefixos e um mapa contando quantas vezes cada prefixo já apareceu",
+    },
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
+  },
+  {
+    id: 'temperaturas-diarias',
+    numero: 739,
+    titulo: "Temperaturas diárias",
+    dificuldade: 'medio',
+    tags: ["pilha", "pilha monotônica", "array"],
+    enunciado:
+      "Dado um array de inteiros `temperaturas` com a temperatura de cada dia, devolva um array `resposta` em que `resposta[i]` é **quantos dias** depois do dia `i` você precisa esperar por uma temperatura **mais quente**.\n\nSe nenhum dia seguinte for mais quente, `resposta[i] = 0`.",
+    explicacoes: [
+      "No dia 2 (75°), o próximo mais quente é o dia 6 (76°): quatro dias depois.",
+      null,
+      null,
+    ],
+    restricoes: [
+      "`1 <= temperaturas.length <= 10⁵`",
+      "`30 <= temperaturas[i] <= 100`",
+    ],
+    funcao: 'temperaturasDiarias',
+    parametros: [{ nome: 'temperaturas', tipo: 'int[]' }],
+    retorno: 'int[]',
+    assinatura: `function temperaturasDiarias(temperaturas) {
+  // para cada dia, quantos dias até um mais quente
+}`,
+    casos: [
+      { entrada: [[73, 74, 75, 71, 69, 72, 76, 73]], esperado: [1, 1, 4, 2, 1, 1, 0, 0] },
+      { entrada: [[30, 40, 50, 60]], esperado: [1, 1, 1, 0] },
+      { entrada: [[30, 60, 90]], esperado: [1, 1, 0] },
+    ],
+    totalDeCasos: 7,
+    comparador: 'exato',
+    dica: "Guarde numa pilha os dias que ainda esperam resposta. Um dia quente resolve de uma vez todos os dias mais frios que estão no topo.",
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(n)',
+      variaveis: "n = número de dias",
+      abordagem: "pilha monotônica de índices ainda sem resposta; cada dia entra e sai no máximo uma vez",
+    },
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
+  },
+  {
+    id: 'janela-maxima',
+    numero: 239,
+    titulo: "Máximo da janela deslizante",
+    dificuldade: 'dificil',
+    tags: ["janela deslizante", "fila", "array"],
+    enunciado:
+      "Você recebe um array de inteiros `nums` e uma janela de tamanho `k` que desliza da esquerda para a direita, uma posição por vez. Você só enxerga os `k` números dentro da janela.\n\nDevolva um array com o **máximo de cada janela**.",
+    explicacoes: [
+      "Janelas: `[1 3 -1]`→3, `[3 -1 -3]`→3, `[-1 -3 5]`→5, `[-3 5 3]`→5, `[5 3 6]`→6, `[3 6 7]`→7.",
+      null,
+      null,
+    ],
+    restricoes: [
+      "`1 <= nums.length <= 10⁵`",
+      "`-10⁴ <= nums[i] <= 10⁴`",
+      "`1 <= k <= nums.length`",
+    ],
+    funcao: 'janelaMaxima',
+    parametros: [{ nome: 'nums', tipo: 'int[]' }, { nome: 'k', tipo: 'int' }],
+    retorno: 'int[]',
+    assinatura: `function janelaMaxima(nums, k) {
+  // devolva o máximo de cada janela de tamanho k
+}`,
+    casos: [
+      { entrada: [[1, 3, -1, -3, 5, 3, 6, 7], 3], esperado: [3, 3, 5, 5, 6, 7] },
+      { entrada: [[1], 1], esperado: [1] },
+      { entrada: [[9, 8, 7, 6], 2], esperado: [9, 8, 7] },
+    ],
+    totalDeCasos: 7,
+    comparador: 'exato',
+    dica: "Um número menor que um vizinho mais novo nunca mais vai ser o máximo. Mantenha uma fila de índices com valores decrescentes: o máximo da janela é sempre a frente dela.",
+    complexidadeIdeal: {
+      tempo: 'O(n)',
+      espaco: 'O(k)',
+      variaveis: "n = tamanho de nums, k = tamanho da janela",
+      abordagem: "fila dupla monotônica de índices: tira do fim os menores, tira da frente quem saiu da janela",
+    },
+    estruturaDaSolucao: { classe: 'sequencia', confianca: 0.95 },
+  },
 ];
 
 export function desafiosPorDificuldade(dificuldade: Dificuldade): readonly DesafioDeCodigo[] {

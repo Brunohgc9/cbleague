@@ -2460,5 +2460,588 @@
     "oculto": true
    }
   ]
+ },
+ {
+  "id": "prefixo-comum",
+  "funcao": "prefixoComum",
+  "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "palavras",
+    "tipo": "string[]"
+   }
+  ],
+  "retorno": "string",
+  "solucao": "function prefixoComum(palavras) {\n  let prefixo = palavras[0];\n  for (const palavra of palavras) {\n    while (!palavra.startsWith(prefixo)) prefixo = prefixo.slice(0, -1);\n  }\n  return prefixo;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      "flower",
+      "flow",
+      "flight"
+     ]
+    ],
+    "esperado": "fl",
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      "dog",
+      "racecar",
+      "car"
+     ]
+    ],
+    "esperado": "",
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      "interspecies",
+      "interstellar",
+      "interstate"
+     ]
+    ],
+    "esperado": "inters",
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      "a"
+     ]
+    ],
+    "esperado": "a",
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      "abc",
+      "abc"
+     ]
+    ],
+    "esperado": "abc",
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      "",
+      "b"
+     ]
+    ],
+    "esperado": "",
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      "prefixo",
+      "pre",
+      "prefeito"
+     ]
+    ],
+    "esperado": "pre",
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "sequencia-consecutiva",
+  "funcao": "sequenciaConsecutiva",
+  "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "nums",
+    "tipo": "int[]"
+   }
+  ],
+  "retorno": "int",
+  "solucao": "function sequenciaConsecutiva(nums) {\n  const vistos = new Set(nums);\n  let melhor = 0;\n  for (const n of vistos) {\n    if (vistos.has(n - 1)) continue;\n    let tamanho = 1;\n    while (vistos.has(n + tamanho)) tamanho++;\n    melhor = Math.max(melhor, tamanho);\n  }\n  return melhor;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      100,
+      4,
+      200,
+      1,
+      3,
+      2
+     ]
+    ],
+    "esperado": 4,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      0,
+      3,
+      7,
+      2,
+      5,
+      8,
+      4,
+      6,
+      0,
+      1
+     ]
+    ],
+    "esperado": 9,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1,
+      0,
+      1,
+      2
+     ]
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     []
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      5
+     ]
+    ],
+    "esperado": 1,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      -1,
+      -2,
+      -3,
+      10,
+      11
+     ]
+    ],
+    "esperado": 3,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      9,
+      1,
+      4,
+      7,
+      3,
+      -1,
+      0,
+      5,
+      8,
+      -1,
+      6
+     ]
+    ],
+    "esperado": 7,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "subarray-soma-k",
+  "funcao": "subarraysComSoma",
+  "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "nums",
+    "tipo": "int[]"
+   },
+   {
+    "nome": "k",
+    "tipo": "int"
+   }
+  ],
+  "retorno": "int",
+  "solucao": "function subarraysComSoma(nums, k) {\n  const vezes = new Map([[0, 1]]);\n  let soma = 0;\n  let total = 0;\n  for (const n of nums) {\n    soma += n;\n    total += vezes.get(soma - k) ?? 0;\n    vezes.set(soma, (vezes.get(soma) ?? 0) + 1);\n  }\n  return total;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      1,
+      1,
+      1
+     ],
+     2
+    ],
+    "esperado": 2,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1,
+      2,
+      3
+     ],
+     3
+    ],
+    "esperado": 2,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1,
+      -1,
+      0
+     ],
+     0
+    ],
+    "esperado": 3,
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1
+     ],
+     0
+    ],
+    "esperado": 0,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      3,
+      4,
+      7,
+      2,
+      -3,
+      1,
+      4,
+      2
+     ],
+     7
+    ],
+    "esperado": 4,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      0,
+      0,
+      0
+     ],
+     0
+    ],
+    "esperado": 6,
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      -1,
+      -1,
+      1
+     ],
+     0
+    ],
+    "esperado": 1,
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "temperaturas-diarias",
+  "funcao": "temperaturasDiarias",
+  "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "temperaturas",
+    "tipo": "int[]"
+   }
+  ],
+  "retorno": "int[]",
+  "solucao": "function temperaturasDiarias(temperaturas) {\n  const resposta = new Array(temperaturas.length).fill(0);\n  const pilha = [];\n  for (let i = 0; i < temperaturas.length; i++) {\n    while (pilha.length > 0 && temperaturas[pilha[pilha.length - 1]] < temperaturas[i]) {\n      const j = pilha.pop();\n      resposta[j] = i - j;\n    }\n    pilha.push(i);\n  }\n  return resposta;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      73,
+      74,
+      75,
+      71,
+      69,
+      72,
+      76,
+      73
+     ]
+    ],
+    "esperado": [
+     1,
+     1,
+     4,
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      30,
+      40,
+      50,
+      60
+     ]
+    ],
+    "esperado": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      30,
+      60,
+      90
+     ]
+    ],
+    "esperado": [
+     1,
+     1,
+     0
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      90,
+      80,
+      70
+     ]
+    ],
+    "esperado": [
+     0,
+     0,
+     0
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      50
+     ]
+    ],
+    "esperado": [
+     0
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      70,
+      70,
+      71
+     ]
+    ],
+    "esperado": [
+     2,
+     1,
+     0
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      55,
+      38,
+      53,
+      81,
+      61,
+      93,
+      97,
+      32,
+      43,
+      78
+     ]
+    ],
+    "esperado": [
+     3,
+     1,
+     1,
+     2,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "oculto": true
+   }
+  ]
+ },
+ {
+  "id": "janela-maxima",
+  "funcao": "janelaMaxima",
+  "comparador": "exato",
+  "parametros": [
+   {
+    "nome": "nums",
+    "tipo": "int[]"
+   },
+   {
+    "nome": "k",
+    "tipo": "int"
+   }
+  ],
+  "retorno": "int[]",
+  "solucao": "function janelaMaxima(nums, k) {\n  const fila = [];\n  let inicio = 0;\n  const resposta = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (fila.length > inicio && nums[fila[fila.length - 1]] <= nums[i]) fila.pop();\n    fila.push(i);\n    if (fila[inicio] <= i - k) inicio++;\n    if (i >= k - 1) resposta.push(nums[fila[inicio]]);\n  }\n  return resposta;\n}",
+  "casos": [
+   {
+    "entrada": [
+     [
+      1,
+      3,
+      -1,
+      -3,
+      5,
+      3,
+      6,
+      7
+     ],
+     3
+    ],
+    "esperado": [
+     3,
+     3,
+     5,
+     5,
+     6,
+     7
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1
+     ],
+     1
+    ],
+    "esperado": [
+     1
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      9,
+      8,
+      7,
+      6
+     ],
+     2
+    ],
+    "esperado": [
+     9,
+     8,
+     7
+    ],
+    "oculto": false
+   },
+   {
+    "entrada": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     4
+    ],
+    "esperado": [
+     4
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      4,
+      2,
+      12,
+      3
+     ],
+     1
+    ],
+    "esperado": [
+     4,
+     2,
+     12,
+     3
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      1,
+      3,
+      1,
+      2,
+      0,
+      5
+     ],
+     3
+    ],
+    "esperado": [
+     3,
+     3,
+     2,
+     5
+    ],
+    "oculto": true
+   },
+   {
+    "entrada": [
+     [
+      7,
+      2,
+      4
+     ],
+     2
+    ],
+    "esperado": [
+     7,
+     4
+    ],
+    "oculto": true
+   }
+  ]
  }
 ]

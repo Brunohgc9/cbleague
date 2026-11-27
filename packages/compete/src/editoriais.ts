@@ -645,4 +645,106 @@ export const EDITORIAIS: Readonly<Record<string, Editorial>> = {
       },
     ],
   },
+
+  'prefixo-comum': {
+    abordagens: [
+      {
+        titulo: 'Encolher a partir da primeira palavra',
+        ideia: 'O prefixo comum cabe dentro da primeira palavra. Comece com ela inteira e, para cada outra palavra, corte o último caractere até ela começar com o prefixo.',
+        passos: ['prefixo = palavras[0].', 'Para cada palavra: enquanto ela não começar com prefixo, tire o último caractere de prefixo.', 'Devolva prefixo.'],
+        tempo: 'O(S)',
+        espaco: 'O(1)',
+      },
+      {
+        titulo: 'Coluna por coluna',
+        ideia: 'Compare a letra i de todas as palavras ao mesmo tempo. Na primeira coluna em que alguma diverge, ou em que alguma palavra acabou, o prefixo termina ali.',
+        passos: ['Para i = 0, 1, 2…: pegue c = palavras[0][i].', 'Se alguma palavra tem tamanho i ou palavra[i] ≠ c, devolva palavras[0][0..i).', 'Se a primeira palavra acabar, ela inteira é o prefixo.'],
+        tempo: 'O(S)',
+        espaco: 'O(1)',
+      },
+    ],
+  },
+
+  'sequencia-consecutiva': {
+    abordagens: [
+      {
+        titulo: 'Ordenar',
+        ideia: 'Depois de ordenar, consecutivos ficam lado a lado. Uma passada conta a maior corrida, ignorando repetidos.',
+        passos: ['Ordene nums.', 'Se nums[i] = nums[i − 1] + 1, a corrida cresce; se é igual, ignore; senão, recomeça em 1.', 'Guarde a maior corrida.'],
+        tempo: 'O(n log n)',
+        espaco: 'O(1)',
+      },
+      {
+        titulo: 'Conjunto e início de sequência',
+        ideia: 'Coloque todos num conjunto. Um número x só é começo de sequência se x − 1 não está no conjunto — e só a partir dos começos vale contar. Assim cada número é visitado no máximo duas vezes.',
+        passos: ['vistos = conjunto(nums).', 'Para cada x sem x − 1 em vistos: conte quantos x + 1, x + 2… existem.', 'Devolva a maior contagem.'],
+        tempo: 'O(n)',
+        espaco: 'O(n)',
+      },
+    ],
+  },
+
+  'subarray-soma-k': {
+    abordagens: [
+      {
+        titulo: 'Todos os pares de pontas',
+        ideia: 'Fixe o começo i e vá estendendo o fim j, acumulando a soma. Cada vez que ela vale k, conte.',
+        passos: ['Para cada i: soma = 0.', 'Para cada j ≥ i: soma += nums[j]; se soma = k, conte.'],
+        tempo: 'O(n²)',
+        espaco: 'O(1)',
+      },
+      {
+        titulo: 'Soma de prefixos com mapa',
+        ideia: 'Um subarray que termina em j soma k quando prefixo(j) − prefixo(i) = k, ou seja, quando um prefixo anterior vale prefixo(j) − k. Contar quantas vezes cada prefixo já apareceu responde isso em O(1). Como há negativos, janela deslizante não funciona aqui.',
+        passos: ['vezes = {0: 1}, soma = 0, total = 0.', 'Para cada n: soma += n; total += vezes[soma − k].', 'vezes[soma] += 1.'],
+        tempo: 'O(n)',
+        espaco: 'O(n)',
+      },
+    ],
+  },
+
+  'temperaturas-diarias': {
+    abordagens: [
+      {
+        titulo: 'Procurar para a frente',
+        ideia: 'Para cada dia, ande para a frente até achar um mais quente. Simples, mas uma sequência decrescente faz cada dia andar até o fim.',
+        passos: ['Para cada i: procure o primeiro j > i com temperaturas[j] > temperaturas[i].', 'resposta[i] = j − i, ou 0 se não houver.'],
+        tempo: 'O(n²)',
+        espaco: 'O(1)',
+      },
+      {
+        titulo: 'Pilha monotônica',
+        ideia: 'Os dias que ainda esperam resposta ficam numa pilha, do mais quente (fundo) ao mais frio (topo). Um dia novo mais quente que o topo é a resposta dele — desempilhe e repita. Cada índice entra e sai uma vez só.',
+        passos: ['Para cada i: enquanto o topo for mais frio que temperaturas[i], desempilhe j e faça resposta[j] = i − j.', 'Empilhe i.', 'Quem sobrar na pilha fica com 0.'],
+        tempo: 'O(n)',
+        espaco: 'O(n)',
+      },
+    ],
+  },
+
+  'janela-maxima': {
+    abordagens: [
+      {
+        titulo: 'Recalcular cada janela',
+        ideia: 'Para cada uma das n − k + 1 janelas, percorra os k elementos e pegue o maior.',
+        passos: ['Para cada i de 0 a n − k: resposta.push(max(nums[i..i+k))).'],
+        tempo: 'O(n·k)',
+        espaco: 'O(1)',
+      },
+      {
+        titulo: 'Heap de máximo',
+        ideia: 'Guarde (valor, índice) num heap. O topo é o máximo — mas pode ter saído da janela; nesse caso, descarte-o e olhe o próximo.',
+        passos: ['Insira cada (nums[i], i) no heap.', 'Enquanto o índice do topo ≤ i − k, remova.', 'A partir de i = k − 1, o topo é o máximo da janela.'],
+        tempo: 'O(n log n)',
+        espaco: 'O(n)',
+      },
+      {
+        titulo: 'Fila dupla monotônica',
+        ideia: 'Se um número chega e é maior que outros ainda na janela, esses outros nunca mais serão máximo: saem pelo fim. A fila fica decrescente, e o máximo é sempre a frente — que sai quando escapa da janela.',
+        passos: ['Ao chegar i: tire do fim todo índice com valor ≤ nums[i]; ponha i no fim.', 'Se a frente ≤ i − k, tire da frente.', 'A partir de i = k − 1, nums[frente] é o máximo.'],
+        tempo: 'O(n)',
+        espaco: 'O(k)',
+      },
+    ],
+  },
 };

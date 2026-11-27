@@ -168,6 +168,11 @@ const ALVO_POR_DESAFIO: Record<string, Complexidade> = {
   'busca-rotacionada': 'O(log n)',
   'agua-da-chuva': 'O(n)',
   'distancia-de-edicao': 'O(n²)',
+  'prefixo-comum': 'O(n)',
+  'sequencia-consecutiva': 'O(n)',
+  'subarray-soma-k': 'O(n)',
+  'temperaturas-diarias': 'O(n)',
+  'janela-maxima': 'O(n)',
 };
 
 // ── a implementação que roda hoje ───────────────────────────────────────────
