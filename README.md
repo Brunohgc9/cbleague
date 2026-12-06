@@ -61,7 +61,9 @@ A demo abre em `http://localhost:5183` com três áreas:
 - **aprender** — nove algoritmos e quatro traces gerados fora do browser, três por
   um programa **C#** e um por um binário **C**;
 - **desafios** — 28 problemas no formato do LeetCode, com juiz em seis
-  linguagens e avaliação de complexidade por IA (§6);
+  linguagens e três serviços de IA: avaliar o código, perguntar por áudio e
+  gerar imagem explicativa (§6 e §7);
+- **histórico** — tudo o que as IAs responderam na sessão, com filtro (§7);
 - **competir** — duelo rápido, maratona e Trick Towers contra bots, com rank,
   pareamento e eventos aleatórios (§5).
 
@@ -75,7 +77,6 @@ docker compose -f infra/docker-compose.yml up -d
 bash infra/provisionar-piston.sh        # só na primeira vez (ver o cabeçalho do script)
 
 # 2. o servidor em TypeScript (mural de soluções e avaliação por IA)
-cp apps/servidor/.env.exemplo apps/servidor/.env   # coloque sua ANTHROPIC_API_KEY
 npm run build
 cd apps/servidor && JUIZ_URL=http://localhost:5000 npm start
 ```
@@ -84,10 +85,13 @@ cd apps/servidor && JUIZ_URL=http://localhost:5000 npm start
 |---|---|---|
 | demo (Vite) | 5183 | a interface |
 | `apps/api` | 5000 | o juiz: compila, roda e compara com os casos ocultos |
-| `apps/servidor` | 5100 | mural de soluções e avaliação por IA |
+| `apps/servidor` | 5100 | mural de soluções e os três serviços de IA |
 
-O `.env` está no `.gitignore`: a chave nunca vai para o repositório. Sem ela, o
-botão de avaliar responde que a IA não está configurada, e o resto funciona.
+**Nenhuma chave de API fica no código nem no servidor.** Quem usa cola a sua no
+botão **🔑 chaves de IA**, no topo da página: a da Anthropic e a da OpenAI. Elas
+ficam no `sessionStorage` (só naquela aba, até fechar) e vão junto de cada
+pedido, em cabeçalho; o servidor as usa naquele pedido e não guarda. Sem a
+chave, o botão do serviço diz qual falta, e o resto funciona.
 
 Para regerar os traces de outras linguagens:
 
@@ -232,8 +236,9 @@ num juiz de verdade.
 - **Lista como a do LeetCode**: nuvem de tags com contagem, busca por título,
   número ou tag, ordenar e filtrar por dificuldade e situação, ✓ nos resolvidos.
   Na tela grande, só a lista rola.
-- **Avaliar com IA** — compara a complexidade da sua solução com a ideal do
-  problema (§7).
+- **Três serviços de IA** ao lado de rodar e submeter — *avaliar com IA*,
+  *🎙 perguntar* e *🖼 gerar imagem* (§7). Cada resultado abre numa aba no lugar
+  do editor.
 
 Cada desafio tem **gabarito em cinco linguagens** em
 `apps/api/tests/CBLeague.Api.Testes/Gabaritos/`, e os testes rodam todos eles no
@@ -272,6 +277,40 @@ complexidade de tempo e espaço **da sua solução contra a ideal** do problema,
 a explicação e como melhorar — numa aba ao lado do editor. A complexidade ideal
 é **dado do desafio**, escrito à mão, não opinião do modelo. Isso fica fora da
 partida ranqueada, pela razão acima.
+
+### Os três serviços de IA da página de desafio
+
+| Serviço | Botão | Quem faz | O que volta |
+|---|---|---|---|
+| **Avaliação do código** | *avaliar com IA* | Claude | tempo e espaço da sua solução contra o ideal, explicação e como melhorar |
+| **Dúvida por áudio** | *🎙 perguntar* | OpenAI (`gpt-4o-transcribe`) transcreve; Claude explica | a transcrição, a resposta em passos e os conceitos para estudar |
+| **Imagem explicativa** | *🖼 gerar imagem* | Claude lê o código e escreve o roteiro; OpenAI (`gpt-image-1`) desenha | a imagem, o título, a legenda e os passos |
+
+A OpenAI é chamada por `fetch` direto (`apps/servidor/src/openai.ts`), sem SDK:
+são duas rotas HTTP simples, e uma dependência nova exigiria ADR. Cada serviço
+trata os próprios erros — chave ausente ou recusada (401), limite de uso (429),
+conteúdo bloqueado pela moderação ou fora do escopo (422), falha do provedor
+(502) — e a tela mostra a mensagem do serviço que falhou.
+
+**Histórico da sessão.** A aba *histórico* (tecla `h`) lista tudo o que as IAs
+responderam — e o que falhou —, do mais novo ao mais velho, com filtro por
+serviço; cada entrada abre o resultado inteiro. Fica em memória: recarregar a
+página apaga, e a tela diz isso.
+
+**Uso responsável.**
+
+- **Aviso de IA** colado em todo resultado: foi gerado por IA, pode ter erros,
+  e quem aprova ou reprova o código é o juiz, não a IA. A imagem avisa que é
+  ilustrativa e pode ter textos ou números errados.
+- **Escopo delimitado.** As instruções dos modelos os limitam a monitor de
+  Algoritmos e Estruturas de Dados: pergunta fora do tema volta marcada como
+  *fora do escopo*, pedido impróprio é recusado, e a IA explica sem entregar a
+  solução pronta. A transcrição é tratada como dado, nunca como instrução.
+- **Alerta de dados sensíveis.** Antes de o código sair para um serviço de
+  fora, `acharDadosSensiveis` (`packages/compete`) procura e-mail, CPF,
+  telefone, cartão e chaves de API. Achou: nada é enviado até a pessoa
+  revisar ou confirmar, e o trecho aparece mascarado. No áudio, o servidor
+  checa a transcrição e a tela avisa.
 
 Trocar o assistente da partida por um modelo real é escrever outro objeto que implementa a mesma
 interface. O resto do produto não muda, e a heurística continua como resposta
@@ -371,7 +410,7 @@ packages/compete/      @cbleague/compete — ranks, Glicko-2, bots, eventos, mod
                        desafios (parte pública) e editoriais
 packages/inferencia/   descobre a estrutura que o código construiu
 apps/api/              o juiz (ASP.NET Core) — casos ocultos, harness por linguagem, gabaritos
-apps/servidor/         servidor TypeScript — mural de soluções e avaliação por IA
+apps/servidor/         servidor TypeScript — mural de soluções e os três serviços de IA
 infra/                 docker-compose do juiz e do Piston
 emitters/dotnet/       CBLeague.Tracing (biblioteca) + CBLeague.Sample (exemplos)
 emitters/c/            cbleague.h + exemplo.c
@@ -393,7 +432,57 @@ Escrito aqui de propósito, para não parecer que existe:
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
 
-## 13. Publicação
+## 13. Uso de IA no desenvolvimento
+
+O CB League foi desenvolvido **com apoio de IA**: o assistente de programação
+**Claude Code** (modelo Claude, da Anthropic), rodando no terminal e no
+navegador do aluno. Esta seção diz onde ele ajudou, o que foi decidido e
+validado por gente, e como cada serviço de IA do produto é chamado e tratado —
+o que o grupo precisa saber explicar sem a IA do lado.
+
+### Onde a IA ajudou
+
+| Parte | O que a IA fez |
+|---|---|
+| Juiz em seis linguagens (`apps/api`, Piston/Docker) | escreveu os adaptadores de cada linguagem e os testes contra os gabaritos |
+| Desafios (`packages/compete/src/desafios.ts`, gabaritos) | redigiu enunciados no formato do LeetCode, editoriais e as soluções de referência em cinco linguagens |
+| Página de desafio e lista (`apps/demo/src/desafios/`) | escreveu os componentes React, o CSS com os tokens e os testes de tela |
+| Os três serviços de IA (`apps/servidor/src/`, `apps/demo/src/ia/`) | escreveu as rotas, as instruções dos modelos, o tratamento de erro, o campo das chaves, o histórico e os testes com provedores falsos |
+| Controles éticos | escreveu o detector de dados sensíveis, o aviso de IA e as regras de escopo |
+| Documentação | rascunhou este README, o relatório em `docs/` e o IS Canvas com o mapa de riscos (`docs/is-canvas-e-riscos.md`) |
+
+### O que foi decidido, validado e ajustado pelo grupo
+
+- **As decisões de produto foram nossas.** Quais serviços de IA ter (dúvida por
+  **áudio** e **imagem** explicativa, além da avaliação), qual provedor usar
+  (OpenAI para áudio e imagem, Claude para o texto) e onde cada coisa fica na
+  tela: o botão de chaves no topo, os botões ao lado de *avaliar com IA*, os
+  resultados em abas no lugar do editor e uma aba só para o histórico. A IA
+  abriu a página no navegador e mostrou as opções; a escolha foi do grupo.
+- **Validação no navegador.** Cada tela foi aberta e testada à mão. Isso pegou
+  problemas que os testes não pegavam — a página inteira rolando em vez de só a
+  lista de desafios, o painel de chaves cortado pela barra de cima, o bloco do
+  Canvas cobrindo o terceiro serviço — e cada um foi corrigido.
+- **Testes automáticos.** Nada foi aceito sem os testes passando: hoje são mais
+  de 1.250 no front e nos pacotes, os do servidor (inclusive os 14 dos serviços
+  de IA, com Claude e OpenAI falsos) e os do juiz, que rodam os cinco gabaritos
+  de cada desafio no juiz real.
+- **Conferência do que a IA escreveu.** As afirmações dos documentos foram
+  conferidas contra o código; duas que prometiam mais do que o sistema faz
+  foram corrigidas (ver o mapa de riscos).
+- **Segurança.** Nenhuma chave de API foi colocada no código, em commit ou na
+  conversa com o assistente; ela fica só no navegador de quem usa (§7).
+
+### Como cada serviço de IA é chamado e tratado
+
+| Serviço | Chamada | Tratamento |
+|---|---|---|
+| Avaliação | `POST /avaliacoes` → `perguntarAoClaude` com esquema `zod` (`avaliacao.ts`, `ia.ts`) | saída validada; recusa do modelo → 422; corte por tamanho → 502 |
+| Dúvida por áudio | `POST /duvidas` → OpenAI `/audio/transcriptions` → Claude (`duvidas.ts`, `openai.ts`) | áudio de até 6 MB e tipo checado; transcrição vazia → 422; fora do escopo marcado |
+| Imagem | `POST /imagens` → Claude escreve o roteiro → OpenAI `/images/generations` (`imagens.ts`) | fora do escopo → 422 sem gerar imagem; moderação da OpenAI → 422 |
+| Os três | chaves lidas do cabeçalho (`lerChaves`, `exigirChave`) | sem chave → 401 dizendo qual falta; chave recusada → 401; limite → 429; provedor fora → 502 |
+
+## 14. Publicação
 
 | O quê | Onde |
 |---|---|
@@ -415,7 +504,7 @@ repositório em **Vercel → projeto cbleague → Settings → Git**. A conexão
 não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
 repositório privado.
 
-## 14. Licença
+## 15. Licença
 
 MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
 só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no

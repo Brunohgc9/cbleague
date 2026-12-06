@@ -1,4 +1,7 @@
 import { criarAvaliador } from './avaliacao.js';
+import { criarRespondedorDeDuvida } from './duvidas.js';
+import { criarIlustrador } from './imagens.js';
+import { criarClienteOpenAi } from './openai.js';
 import { fileURLToPath } from 'node:url';
 
 import { criarServidor } from './http.js';
@@ -14,8 +17,10 @@ const origens = (process.env.ORIGENS_PERMITIDAS ?? 'http://localhost:5183')
   .map((o) => o.trim())
   .filter(Boolean);
 
-// A avaliação por IA lê ANTHROPIC_API_KEY do ambiente na primeira chamada;
-// sem chave, o resto do servidor funciona e só a rota /avaliacoes avisa.
+// Os três serviços de IA (avaliação, dúvida por áudio, imagem) recebem as
+// chaves de quem está testando, a cada pedido (ia.ts). Sem chave, o resto do
+// servidor funciona e só o botão daquele serviço avisa o que falta.
+const openai = criarClienteOpenAi();
 // O mural de soluções: as publicadas num JSON local, mais as de referência.
 // Os caminhos-padrão são relativos a este arquivo (dist/index.js), não ao cwd.
 const aqui = (relativo: string): string => fileURLToPath(new URL(relativo, import.meta.url));
@@ -25,6 +30,9 @@ const mural = new MuralDeSolucoes(
   referenciasDoRepositorio(juiz, process.env.GABARITOS_DIR ?? aqui('../../api/tests/CBLeague.Api.Testes/Gabaritos')),
 );
 
-criarServidor(new Sala({ juiz }), origens, criarAvaliador(), mural).listen(porta, () => {
+criarServidor(new Sala({ juiz }), origens, criarAvaliador(), mural, {
+  duvidas: criarRespondedorDeDuvida(openai),
+  imagens: criarIlustrador(openai),
+}).listen(porta, () => {
   console.log(`servidor da partida ouvindo em :${porta}`);
 });

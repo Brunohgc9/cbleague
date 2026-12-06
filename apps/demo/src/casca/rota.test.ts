@@ -16,6 +16,7 @@ import { escreverRota, INICIO, lerRota, type Rota } from './rota.js';
 const ROTAS: readonly Rota[] = [
   { nome: 'inicio' },
   { nome: 'competir' },
+  { nome: 'historico' },
   { nome: 'desafios' },
   { nome: 'desafio', id: 'duas-somas' },
   { nome: 'aprender' },

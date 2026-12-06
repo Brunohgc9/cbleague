@@ -5,15 +5,20 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AbasDoEditor, type AbaDoEditor } from './AbasDoEditor.js';
+import { AbasDoEditor } from './AbasDoEditor.js';
+import { PainelDaAvaliacao } from './PainelDaAvaliacao.js';
 import type { EstadoDaAvaliacao } from './avaliacaoDaIa.js';
 
 afterEach(cleanup);
 
-function Pagina({ estado, inicial = 'avaliacao' }: { estado: EstadoDaAvaliacao; inicial?: AbaDoEditor }) {
-  const [aba, setAba] = useState<AbaDoEditor>(inicial);
+function Pagina({ estado, inicial = 'avaliacao' }: { estado: EstadoDaAvaliacao; inicial?: string }) {
+  const [aba, setAba] = useState(inicial);
+  const resultados =
+    estado.fase === 'ocioso'
+      ? []
+      : [{ id: 'avaliacao', rotulo: 'avaliação da IA', dica: '', conteudo: <PainelDaAvaliacao estado={estado} /> }];
   return (
-    <AbasDoEditor aba={aba} onTrocar={setAba} avaliacao={estado}>
+    <AbasDoEditor aba={aba} onTrocar={setAba} resultados={resultados}>
       <textarea aria-label="editor" defaultValue="meu código" />
     </AbasDoEditor>
   );

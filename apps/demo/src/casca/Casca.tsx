@@ -39,6 +39,8 @@ export interface CascaProps {
   readonly tema: string;
   /** Alterna entre a cara de terminal (o tema do tokyonight escolhido) e o `estudio`. */
   readonly onAlternarEstilo?: () => void;
+  /** Controles da ponta direita da barra, antes do estilo — o botão das chaves de IA. */
+  readonly extras?: ReactNode;
   readonly abas: readonly Aba[];
   readonly ativa: string;
   readonly onTrocar: (id: string) => void;
@@ -53,6 +55,7 @@ export interface CascaProps {
 export function Casca({
   tema,
   onAlternarEstilo,
+  extras,
   abas,
   ativa,
   onTrocar,
@@ -97,6 +100,8 @@ export function Casca({
         ))}
 
         <span className="bufferline-fim" />
+
+        {extras}
 
         {onAlternarEstilo !== undefined && (
           <button

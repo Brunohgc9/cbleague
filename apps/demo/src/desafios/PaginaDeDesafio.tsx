@@ -25,12 +25,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import type { DesafioDeCodigo } from '@cbleague/compete';
 
-import { doJuiz, doNavegador, useAvaliacao } from './avaliacaoDaIa.js';
+import { AcoesDeIa } from './AcoesDeIa.js';
+import { doJuiz, doNavegador } from './avaliacaoDaIa.js';
+import { abasDeResultado } from './PaineisDeIa.js';
+import { useServicosDeIa, type AbaDeIa } from './useServicosDeIa.js';
 import { BarraDeLinguagem } from './BarraDeLinguagem.js';
 import { EditorDeDesafio } from './EditorDeDesafio.js';
 import { PainelDoProblema } from './PainelDoProblema.js';
 import { novaSubmissao, useSubmissoes } from './submissoes.js';
-import { AbasDoEditor, type AbaDoEditor } from './AbasDoEditor.js';
+import { AbasDoEditor } from './AbasDoEditor.js';
 import { PainelDeTestes } from './PainelDeTestes.js';
 import { VistasDaExecucao } from './VistasDaExecucao.js';
 import { LINGUAGEM_PADRAO, esqueleto, linguagemDe, type IdDeLinguagem } from './linguagens.js';
@@ -57,9 +60,6 @@ export interface PaginaDeDesafioProps {
 
 export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioProps): JSX.Element {
   const [linguagem, setLinguagem] = useState<IdDeLinguagem>(LINGUAGEM_PADRAO);
-  // No lugar do editor: o código, ou a avaliação da IA (AbasDoEditor).
-  const [aba, setAba] = useState<AbaDoEditor>('codigo');
-  useEffect(() => setAba('codigo'), [desafio.id]);
 
   // Um rascunho por linguagem: trocar a aba e voltar não pode apagar o que a
   // pessoa escreveu. Ausente significa "ainda é o esqueleto gerado".
@@ -71,7 +71,19 @@ export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioPro
   const aoVivo = escolhida.instrumentavel;
 
   const testes = useTestes(desafio);
-  const avaliacao = useAvaliacao(desafio);
+  // Os três serviços de IA (avaliar, perguntar por áudio, gerar imagem). Cada
+  // resultado abre numa aba no lugar do editor (AbasDoEditor). A avaliação
+  // recebe o último resultado dos testes, se houver: com ele, a IA explica por
+  // que um caso falhou em vez de adivinhar se o código funciona.
+  const ia = useServicosDeIa({
+    desafio,
+    linguagem,
+    codigo,
+    ultimoResultado: () =>
+      testes.veredito !== null ? doJuiz(testes.veredito) : testes.resultado !== null ? doNavegador(testes.resultado) : undefined,
+  });
+  const { limpar: limparIa } = ia;
+  useEffect(limparIa, [desafio.id, limparIa]);
 
   // A análise ao vivo só existe onde a instrumentação existe (ADR-011). Passar
   // vazio nas outras cinco desliga o Worker — melhor que mostrar o erro de um
@@ -103,8 +115,7 @@ export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioPro
     setLinguagem(id);
     tempo.irPara(null);
     testes.limpar();
-    avaliacao.limpar();
-    setAba('codigo');
+    ia.limpar();
   };
 
   // Toda submissão julgada entra no histórico (aba "submissões") com o código
@@ -130,14 +141,6 @@ export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioPro
 
   // Rodar e submeter valem nas seis linguagens: JavaScript roda os exemplos
   // aqui no Worker; as outras cinco vão ao juiz do servidor (useTestes).
-  // A IA recebe o último resultado dos testes, se houver: com ele, ela explica
-  // por que um caso falhou em vez de adivinhar se o código funciona.
-  const avaliarComIa = (): void => {
-    const ultimo = testes.veredito !== null ? doJuiz(testes.veredito) : testes.resultado !== null ? doNavegador(testes.resultado) : undefined;
-    avaliacao.avaliar({ linguagem, codigo, ...(ultimo !== undefined ? { resultado: ultimo } : {}) });
-    setAba('avaliacao');
-  };
-
   const rodarVisiveis = (): void => {
     if (!testes.rodando) testes.disparar(codigo, 'visiveis', linguagem);
   };
@@ -188,7 +191,7 @@ export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioPro
             </span>
           </header>
 
-          <AbasDoEditor aba={aba} onTrocar={setAba} avaliacao={avaliacao.estado}>
+          <AbasDoEditor aba={ia.aba} onTrocar={(id) => ia.setAba(id as AbaDeIa)} resultados={abasDeResultado(ia)}>
             <EditorDeDesafio
               valor={codigo}
               onChange={escrever}
@@ -220,14 +223,7 @@ export function PaginaDeDesafio({ desafio, onVoltar, autor }: PaginaDeDesafioPro
               <kbd className="desafio-atalho">com os ocultos</kbd>
             </button>
 
-            <button
-              type="button"
-              className="botao botao-avaliar"
-              disabled={avaliacao.estado.fase === 'carregando' || codigo.trim() === ''}
-              onClick={avaliarComIa}
-            >
-              {avaliacao.estado.fase === 'carregando' ? 'avaliando…' : 'avaliar com IA'}
-            </button>
+            <AcoesDeIa servicos={ia} semCodigo={codigo.trim() === ''} />
           </div>
 
           {/* Em tela grande, os resultados rolam aqui dentro e o editor fica com o resto. */}

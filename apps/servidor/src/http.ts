@@ -9,16 +9,34 @@
  *   GET  /partidas/:id/gabarito     só depois do fim
  *   POST /avaliacoes                { desafioId, linguagem, codigo, resultado? }:
  *                                   a avaliação do código por IA (avaliacao.ts)
+ *   POST /duvidas                   { desafioId, linguagem, codigo, audio, mime }:
+ *                                   a dúvida em áudio, transcrita e explicada (duvidas.ts)
+ *   POST /imagens                   { desafioId, linguagem, codigo }:
+ *                                   a imagem explicativa do código (imagens.ts)
+ *
+ * As três rotas de IA leem as chaves dos cabeçalhos `x-chave-anthropic` e
+ * `x-chave-openai`, a cada pedido (ia.ts). Nenhuma chave fica no servidor.
  *   GET  /desafios/:id/solucoes     o mural de soluções (solucoes.ts)
  *   POST /desafios/:id/solucoes     { autor, linguagem, codigo }: só se aceita no juiz
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { ErroDaAvaliacao, lerPedido, type Avaliador } from './avaliacao.js';
+import { lerPedido, type Avaliador } from './avaliacao.js';
+import { lerPedidoDeDuvida, type RespondedorDeDuvida } from './duvidas.js';
+import { ErroDaIa, lerChaves } from './ia.js';
+import type { Ilustrador } from './imagens.js';
 import { ErroDaSala, type FalhaDaSala, type Sala } from './sala.js';
 import { ErroDoMural, type MuralDeSolucoes } from './solucoes.js';
 
 const LIMITE_DO_CORPO = 64 * 1024;
+/** O áudio da dúvida viaja em base64 no corpo: ~6 MB de áudio viram ~8 MB de texto. */
+const LIMITE_DO_CORPO_COM_AUDIO = 9 * 1024 * 1024;
+
+/** Os serviços de IA além da avaliação. Ausentes, as rotas respondem 503. */
+export interface ServicosDeIa {
+  readonly duvidas?: RespondedorDeDuvida | undefined;
+  readonly imagens?: Ilustrador | undefined;
+}
 
 const STATUS: Record<FalhaDaSala, number> = {
   'partida-desconhecida': 404,
@@ -33,13 +51,13 @@ const STATUS: Record<FalhaDaSala, number> = {
 
 class CorpoInvalido extends Error {}
 
-function lerCorpo(req: IncomingMessage): Promise<Record<string, unknown>> {
+function lerCorpo(req: IncomingMessage, limite = LIMITE_DO_CORPO): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let total = 0;
     const pedacos: Buffer[] = [];
     req.on('data', (p: Buffer) => {
       total += p.length;
-      if (total > LIMITE_DO_CORPO) {
+      if (total > limite) {
         reject(new CorpoInvalido('corpo grande demais'));
         req.destroy();
         return;
@@ -75,7 +93,7 @@ function cabecalhosDeOrigem(req: IncomingMessage, permitidas: readonly string[])
   if (typeof origem !== 'string' || !permitidas.includes(origem)) return {};
   return {
     'access-control-allow-origin': origem,
-    'access-control-allow-headers': 'content-type, x-token',
+    'access-control-allow-headers': 'content-type, x-token, x-chave-anthropic, x-chave-openai',
     'access-control-allow-methods': 'GET, POST, OPTIONS',
     vary: 'origin',
   };
@@ -87,6 +105,7 @@ async function rotear(
   sala: Sala,
   avaliador: Avaliador | undefined,
   mural: MuralDeSolucoes | undefined,
+  servicos: ServicosDeIa,
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
@@ -99,7 +118,18 @@ async function rotear(
 
   if (req.method === 'POST' && url.pathname === '/avaliacoes') {
     if (avaliador === undefined) return responder(res, 503, { erro: 'a avaliação por IA não está ligada neste servidor' });
-    return responder(res, 200, await avaliador(lerPedido(await lerCorpo(req))));
+    return responder(res, 200, await avaliador(lerPedido(await lerCorpo(req)), lerChaves(req.headers)));
+  }
+
+  if (req.method === 'POST' && url.pathname === '/duvidas') {
+    if (servicos.duvidas === undefined) return responder(res, 503, { erro: 'o serviço de dúvidas por áudio não está ligado neste servidor' });
+    const pedido = lerPedidoDeDuvida(await lerCorpo(req, LIMITE_DO_CORPO_COM_AUDIO));
+    return responder(res, 200, await servicos.duvidas(pedido, lerChaves(req.headers)));
+  }
+
+  if (req.method === 'POST' && url.pathname === '/imagens') {
+    if (servicos.imagens === undefined) return responder(res, 503, { erro: 'o serviço de imagens não está ligado neste servidor' });
+    return responder(res, 200, await servicos.imagens(lerPedido(await lerCorpo(req)), lerChaves(req.headers)));
   }
 
   if (caminho[0] === 'desafios' && caminho[2] === 'solucoes' && caminho.length === 3) {
@@ -154,6 +184,7 @@ export function criarServidor(
   origensPermitidas: readonly string[] = [],
   avaliador?: Avaliador,
   mural?: MuralDeSolucoes,
+  servicos: ServicosDeIa = {},
 ): Server {
   return createServer((req, res) => {
     for (const [nome, valor] of Object.entries(cabecalhosDeOrigem(req, origensPermitidas))) res.setHeader(nome, valor);
@@ -162,9 +193,9 @@ export function criarServidor(
       res.end();
       return;
     }
-    rotear(sala, avaliador, mural, req, res).catch((erro: unknown) => {
+    rotear(sala, avaliador, mural, servicos, req, res).catch((erro: unknown) => {
       if (res.headersSent) return res.destroy();
-      if (erro instanceof ErroDaAvaliacao) return responder(res, erro.status, { erro: erro.message });
+      if (erro instanceof ErroDaIa) return responder(res, erro.status, { erro: erro.message });
       if (erro instanceof ErroDoMural) return responder(res, erro.status, { erro: erro.message });
       if (erro instanceof ErroDaSala) return responder(res, STATUS[erro.falha], { erro: erro.message, falha: erro.falha });
       if (erro instanceof CorpoInvalido) return responder(res, 400, { erro: erro.message });

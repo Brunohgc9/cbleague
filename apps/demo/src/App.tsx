@@ -26,6 +26,9 @@ import { LinhaDeComando, type Comando } from './casca/LinhaDeComando.js';
 import { GRUPOS, destinoDe, useAtalhos, type Destino } from './casca/atalhos.js';
 import { useRota, type Rota } from './casca/rota.js';
 import { ListaDeDesafios } from './desafios/ListaDeDesafios.js';
+import { BotaoDeChaves } from './ia/BotaoDeChaves.js';
+import { PaginaDeHistorico } from './ia/PaginaDeHistorico.js';
+import './ia/ia.css';
 import { PaginaDeDesafio } from './desafios/PaginaDeDesafio.js';
 import { Entrada } from './conta/Entrada.js';
 import {
@@ -53,6 +56,7 @@ const ABAS: readonly Aba[] = [
   { id: 'aprender', rotulo: 'aprender', tecla: 'a' },
   { id: 'desafios', rotulo: 'desafios', tecla: 'c' },
   { id: 'competir', rotulo: 'competir', tecla: 'd' },
+  { id: 'historico', rotulo: 'histórico', tecla: 'h' },
 ];
 
 const TEMAS = ['storm', 'night', 'moon', 'day', 'estudio'];
@@ -157,6 +161,7 @@ export function App(): JSX.Element {
       { nome: 'duelo', descricao: 'competição contra alguém', executar: () => irPara({ nome: 'competir' }) },
       { nome: 'ranking', descricao: 'a tabela e os perfis', executar: () => irPara({ nome: 'competir' }) },
       { nome: 'perfil', descricao: 'o seu perfil e conquistas', executar: () => irPara({ nome: 'competir' }) },
+      { nome: 'historico', descricao: 'o que as IAs responderam na sessão', executar: () => irPara({ nome: 'historico' }) },
       {
         // Tema desconhecido volta para `storm` em vez de sumir com a tela:
         // comando digitado errado não pode deixar o produto sem cor nenhuma.
@@ -215,6 +220,7 @@ export function App(): JSX.Element {
       <Casca
         tema={tema}
         onAlternarEstilo={alternarEstilo}
+        extras={<BotaoDeChaves />}
         abas={ABAS}
         ativa={rota.nome === 'desafio' ? 'desafios' : rota.nome}
         onTrocar={(id) => irParaDestino(id as Destino)}
@@ -244,6 +250,7 @@ export function App(): JSX.Element {
         )}
 
         {rota.nome === 'desafio' && <AbrirDesafio id={rota.id} onVoltar={() => irPara({ nome: 'desafios' })} autor={conta?.nome} />}
+        {rota.nome === 'historico' && <PaginaDeHistorico onAbrirDesafio={(id) => irPara({ nome: 'desafio', id })} />}
         {rota.nome === 'competir' && (
           <Competicao
             key={conta?.id ?? 'visitante'}

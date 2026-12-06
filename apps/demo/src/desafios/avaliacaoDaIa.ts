@@ -2,14 +2,16 @@
  * O botão "avaliar com IA": manda o código e o último resultado dos testes ao
  * servidor (`apps/servidor`, rota `/avaliacoes`), que pergunta ao Claude.
  *
- * O browser não fala com a Anthropic: a chave mora no servidor. E daqui não
- * sai nada de caso oculto além de passou/falhou — o servidor descarta o resto
- * de qualquer jeito, mas o cliente não precisa nem mandar.
+ * A chave da Anthropic é a que a pessoa colou em "chaves de IA"; ela vai no
+ * cabeçalho do pedido e o servidor não a guarda. E daqui não sai nada de caso
+ * oculto além de passou/falhou — o servidor descarta o resto de qualquer
+ * jeito, mas o cliente não precisa nem mandar.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComplexidadeIdeal, DesafioDeCodigo } from '@cbleague/compete';
 
 import type { ResultadoDaExecucao } from '../competicao/executor.js';
+import { criarPostDeIa, type Buscar } from '../ia/servidor.js';
 import type { IdDeLinguagem, ResultadoDaSubmissao } from './juiz.js';
 
 export interface ObservacaoDaIa {
@@ -100,33 +102,12 @@ export interface PedidoDeAvaliacao {
   readonly resultado?: ResultadoParaAvaliar;
 }
 
-const URL_DO_SERVIDOR =
-  (import.meta.env.VITE_SERVIDOR_URL as string | undefined) || 'http://localhost:5100';
-
 export type PedirAvaliacao = (pedido: PedidoDeAvaliacao) => Promise<AvaliacaoDaIa>;
 
-export function criarPedirAvaliacao(
-  baseUrl: string = URL_DO_SERVIDOR,
-  buscar: typeof fetch = globalThis.fetch.bind(globalThis),
-): PedirAvaliacao {
-  return async (pedido) => {
-    let resposta: Response;
-    try {
-      resposta = await buscar(`${baseUrl.replace(/\/+$/, '')}/avaliacoes`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(pedido),
-      });
-    } catch {
-      throw new Error('não foi possível falar com o servidor da avaliação (apps/servidor, porta 5100)');
-    }
-
-    const corpo = (await resposta.json().catch(() => null)) as { erro?: string } | AvaliacaoDaIa | null;
-    if (!resposta.ok) {
-      throw new Error(corpo !== null && 'erro' in corpo && corpo.erro ? corpo.erro : `o servidor respondeu ${resposta.status}`);
-    }
-    return corpo as AvaliacaoDaIa;
-  };
+/** O pedido a `/avaliacoes`, com a chave da Anthropic no cabeçalho (`ia/servidor.ts`). */
+export function criarPedirAvaliacao(baseUrl?: string, buscar?: Buscar): PedirAvaliacao {
+  const postar = criarPostDeIa(baseUrl, buscar);
+  return (pedido) => postar<AvaliacaoDaIa>('/avaliacoes', pedido, 'avaliação');
 }
 
 export type EstadoDaAvaliacao =

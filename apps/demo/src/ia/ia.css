@@ -1,0 +1,300 @@
+/**
+ * Os serviços de IA: o botão das chaves, os botões novos, os painéis de
+ * dúvida e de imagem, o alerta de dados sensíveis e a tela de histórico.
+ *
+ * Cor com significado fixo, como no resto: âmbar (`--tr-compare`) é aviso a
+ * conferir — dado sensível, resposta de IA —; vermelho (`--tr-swap`) é falha.
+ */
+
+/* ── chaves de IA, na barra de cima ──────────────────────────────────────── */
+
+.chaves-de-ia {
+  position: relative;
+  display: flex;
+}
+
+.chaves-de-ia > .alternar-estilo[data-completo='nao'] .chaves-de-ia-conta {
+  color: var(--tr-compare);
+}
+
+.chaves-de-ia > .alternar-estilo[data-completo='sim'] .chaves-de-ia-conta {
+  color: var(--tr-sorted);
+}
+
+/* `fixed`, e não `absolute`: a bufferline rola na horizontal (`overflow: auto`)
+   e cortaria um painel pendurado nela. O botão mora na ponta direita, então o
+   painel se ancora no canto da janela, logo abaixo da barra. */
+.chaves-de-ia-painel {
+  position: fixed;
+  inset-block-start: calc(var(--tr-bufferline) + var(--tr-border));
+  inset-inline-end: var(--tr-s2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s3);
+  inline-size: min(26rem, calc(100vw - 2 * var(--tr-s3)));
+  padding: var(--tr-s3);
+  background: var(--tr-panel);
+  border: var(--tr-border) solid var(--tr-fio-vivo);
+  border-radius: var(--tr-radius-float);
+  box-shadow: var(--tr-shadow);
+  font-size: var(--tr-t-sm);
+}
+
+.chaves-de-ia-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s1);
+}
+
+.chaves-de-ia-rotulo {
+  color: var(--tr-chalk);
+}
+
+.chaves-de-ia-campo input {
+  padding: var(--tr-s1) var(--tr-s2);
+  background: var(--tr-ink);
+  color: var(--tr-chalk);
+  border: var(--tr-border) solid var(--tr-fio);
+  border-radius: var(--tr-radius);
+  font: inherit;
+  font-family: var(--tr-font-mono);
+}
+
+.chaves-de-ia-campo input:focus-visible {
+  outline: var(--tr-border) solid var(--tr-fio-vivo);
+}
+
+.chaves-de-ia-campo .comentario {
+  font-size: var(--tr-t-xs);
+}
+
+.chaves-de-ia-nota {
+  margin: 0;
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+/* ── botões novos e avisos, na barra de ações do editor ──────────────────── */
+
+.botao-ia {
+  border-style: dashed;
+}
+
+.botao-ia[data-gravando='sim'] {
+  border-style: solid;
+  border-color: var(--tr-swap);
+  color: var(--tr-swap);
+}
+
+.ia-aviso-de-acao {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--tr-t-xs);
+  color: var(--tr-compare);
+}
+
+.alerta-sensivel {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--tr-s2) var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-compare);
+  border-radius: var(--tr-radius);
+  font-size: var(--tr-t-sm);
+}
+
+.alerta-sensivel p {
+  margin: 0;
+}
+
+.alerta-sensivel ul {
+  margin: var(--tr-s1) 0;
+  padding-inline-start: var(--tr-s4);
+}
+
+.alerta-sensivel-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s2);
+}
+
+/* ── o aviso de IA, colado em todo resultado ─────────────────────────────── */
+
+.aviso-de-ia {
+  margin: 0;
+  padding-block-start: var(--tr-s2);
+  border-block-start: var(--tr-border) dashed var(--tr-fio);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+.aviso-de-ia strong {
+  color: var(--tr-compare);
+  font-weight: 600;
+}
+
+/* ── painéis de dúvida e de imagem ───────────────────────────────────────── */
+
+.ia-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+  padding: var(--tr-s3);
+  border: var(--tr-border) solid var(--tr-panel-2);
+  border-radius: var(--tr-radius);
+  font-family: var(--tr-font-prose);
+}
+
+.ia-resultado[data-escopo='fora'] {
+  box-shadow: inset 2px 0 0 var(--tr-compare);
+}
+
+.ia-rotulo {
+  margin-inline-end: var(--tr-s1);
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-mini);
+}
+
+.ia-transcricao,
+.ia-texto,
+.ia-conceitos {
+  margin: 0;
+}
+
+.ia-transcricao {
+  color: var(--tr-graphite-light);
+  font-style: italic;
+}
+
+.ia-fora-do-escopo {
+  margin: 0;
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-compare);
+}
+
+.ia-passos {
+  margin: 0;
+  padding-inline-start: var(--tr-s4);
+}
+
+.ia-titulo {
+  margin: 0;
+  font-size: var(--tr-t-md);
+}
+
+.ia-imagem figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s2);
+}
+
+.ia-imagem img {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  block-size: auto;
+  border-radius: var(--tr-radius);
+}
+
+.ia-imagem figcaption {
+  font-size: var(--tr-t-sm);
+}
+
+/* ── histórico da sessão ─────────────────────────────────────────────────── */
+
+.historico {
+  max-inline-size: 1000px;
+  margin-inline: auto;
+  padding: var(--tr-s5) var(--tr-s3) var(--tr-s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tr-s4);
+}
+
+.historico-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tr-s2);
+}
+
+.historico-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tr-s1);
+}
+
+.historico-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historico-lista > li {
+  border-block-end: var(--tr-border) solid var(--tr-fio);
+}
+
+.historico-item {
+  display: grid;
+  grid-template-columns: auto 11rem minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--tr-s3);
+  align-items: baseline;
+  inline-size: 100%;
+  padding: var(--tr-s2);
+  background: none;
+  border: 0;
+  color: var(--tr-chalk);
+  font: inherit;
+  font-size: var(--tr-t-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.historico-item:hover {
+  background: var(--tr-panel);
+}
+
+.historico-item time,
+.historico-servico {
+  font-family: var(--tr-font-mono);
+  font-size: var(--tr-t-xs);
+  color: var(--tr-graphite-light);
+}
+
+.historico-resumo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tr-graphite-light);
+}
+
+.historico-lista > li[data-fase='erro'] .historico-resumo {
+  color: var(--tr-swap);
+}
+
+.historico-detalhe {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tr-s2);
+  padding: var(--tr-s2) var(--tr-s2) var(--tr-s3);
+}
+
+.historico-detalhe > section {
+  align-self: stretch;
+}
+
+@media (max-width: 700px) {
+  .historico-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .historico-resumo {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}

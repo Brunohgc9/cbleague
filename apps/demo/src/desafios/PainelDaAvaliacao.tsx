@@ -8,6 +8,7 @@
  */
 import type { JSX } from 'react';
 
+import { AvisoDeIa } from '../ia/AvisoDeIa.js';
 import type { AvaliacaoDaIa, EstadoDaAvaliacao, ObservacaoDaIa } from './avaliacaoDaIa.js';
 
 const ROTULO: Readonly<Record<ObservacaoDaIa['tipo'], string>> = {
@@ -70,7 +71,7 @@ export function PainelDaAvaliacao({ estado }: PainelDaAvaliacaoProps): JSX.Eleme
         <strong>próximo passo</strong> {avaliacao.proximoPasso}
       </p>
 
-      <p className="avaliacao-origem">opinião de {avaliacao.modelo} — quem aprova ou reprova é o juiz</p>
+      <AvisoDeIa origem={`opinião de ${avaliacao.modelo}`} />
     </section>
   );
 }

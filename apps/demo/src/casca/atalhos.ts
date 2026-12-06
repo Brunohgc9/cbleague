@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 import type { Grupo } from './Inicio.js';
 
 /** Onde o produto pode estar. */
-export type Destino = 'inicio' | 'aprender' | 'competir' | 'desafios';
+export type Destino = 'inicio' | 'aprender' | 'competir' | 'desafios' | 'historico';
 
 export interface Atalho {
   readonly tecla: string;
@@ -48,6 +48,10 @@ export const GRUPOS: readonly Grupo[] = [
       { tecla: 'p', rotulo: 'seu perfil', icone: '◆', papel: 'visited' },
     ],
   },
+  {
+    nome: 'IA',
+    acoes: [{ tecla: 'h', rotulo: 'histórico das IAs', icone: '☰', papel: 'read' }],
+  },
 ];
 
 /** Tecla → destino. Tudo que compete cai na mesma área; ela decide o resto. */
@@ -60,6 +64,7 @@ const DESTINO_DA_TECLA: Readonly<Record<string, Destino>> = {
   t: 'competir',
   r: 'competir',
   p: 'competir',
+  h: 'historico',
 };
 
 export function destinoDe(tecla: string): Destino | undefined {

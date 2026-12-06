@@ -19,3 +19,4 @@ export * from './partida.js';
 export * from './resultado.js';
 export * from './ia.js';
 export * from './conta.js';
+export * from './dadosSensiveis.js';

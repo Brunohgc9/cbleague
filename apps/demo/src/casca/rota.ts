@@ -17,7 +17,8 @@ export type Rota =
   | { readonly nome: 'aprender'; readonly estrutura?: string; readonly algoritmo?: string }
   | { readonly nome: 'competir' }
   | { readonly nome: 'desafios' }
-  | { readonly nome: 'desafio'; readonly id: string };
+  | { readonly nome: 'desafio'; readonly id: string }
+  | { readonly nome: 'historico' };
 
 export const INICIO: Rota = { nome: 'inicio' };
 
@@ -60,6 +61,7 @@ export function lerRota(hash: string): Rota {
     };
   }
   if (area === 'competir') return { nome: 'competir' };
+  if (area === 'historico') return { nome: 'historico' };
   if (area === 'desafios') {
     // O id é tudo depois de `desafios/`, para não depender de ele não ter barra.
     const id = decodificar(limpo.slice('desafios/'.length));

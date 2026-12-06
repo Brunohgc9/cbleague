@@ -113,11 +113,13 @@ describe('montarMensagem', () => {
   });
 });
 
+const CHAVES = { anthropic: 'sk-teste' };
+
 describe('criarAvaliador', () => {
   it('chama o modelo certo com saída estruturada e devolve a avaliação com o modelo que respondeu', async () => {
     const { cliente, parse } = clienteQueResponde({ stop_reason: 'end_turn', parsed_output: saidaDoModelo, model: MODELO });
 
-    const avaliacao = await criarAvaliador(() => cliente)(lerPedido(corpoValido));
+    const avaliacao = await criarAvaliador(() => cliente)(lerPedido(corpoValido), CHAVES);
 
     expect(avaliacao).toEqual({
       ...saidaDoModelo,
@@ -132,7 +134,7 @@ describe('criarAvaliador', () => {
 
   it('nota fora de 0–10 é trazida para a faixa', async () => {
     const { cliente } = clienteQueResponde({ stop_reason: 'end_turn', parsed_output: { ...saidaDoModelo, nota: 14 }, model: MODELO });
-    const avaliacao = await criarAvaliador(() => cliente)(lerPedido(corpoValido));
+    const avaliacao = await criarAvaliador(() => cliente)(lerPedido(corpoValido), CHAVES);
     expect(avaliacao.nota).toBe(10);
   });
 
@@ -142,26 +144,29 @@ describe('criarAvaliador', () => {
     [{ stop_reason: 'end_turn', parsed_output: null }, 502],
   ])('resposta inútil vira erro com status (%j)', async (resposta, status) => {
     const { cliente } = clienteQueResponde({ ...resposta, model: MODELO });
-    await expect(criarAvaliador(() => cliente)(lerPedido(corpoValido))).rejects.toMatchObject({ status });
+    await expect(criarAvaliador(() => cliente)(lerPedido(corpoValido), CHAVES)).rejects.toMatchObject({ status });
   });
 
-  it('credencial ausente descoberta só na chamada (SDK 1.x) também vira 503 de configuração', async () => {
-    const parse = vi.fn().mockRejectedValue(new Error('Could not resolve authentication method.'));
+  it('sem a chave da Anthropic no pedido, nem chama o modelo e diz onde colá-la', async () => {
+    const fabrica = vi.fn();
+    await expect(criarAvaliador(fabrica)(lerPedido(corpoValido), {})).rejects.toMatchObject({
+      status: 401,
+      message: expect.stringContaining('chaves de IA'),
+    });
+    expect(fabrica).not.toHaveBeenCalled();
+  });
+
+  it('usa a chave que veio no pedido, não a do ambiente', async () => {
+    const { cliente } = clienteQueResponde({ stop_reason: 'end_turn', parsed_output: saidaDoModelo, model: MODELO });
+    const fabrica = vi.fn(() => cliente);
+    await criarAvaliador(fabrica)(lerPedido(corpoValido), { anthropic: 'sk-da-pessoa' });
+    expect(fabrica).toHaveBeenCalledWith('sk-da-pessoa');
+  });
+
+  it('erro fora do SDK vira 500 sem vazar detalhe', async () => {
+    const parse = vi.fn().mockRejectedValue(new Error('qualquer coisa'));
     const cliente = { beta: { messages: { parse } } } as unknown as Anthropic;
-    await expect(criarAvaliador(() => cliente)(lerPedido(corpoValido))).rejects.toMatchObject({
-      status: 503,
-      message: expect.stringContaining('ANTHROPIC_API_KEY'),
-    });
-  });
-
-  it('sem chave configurada, responde 503 dizendo o que falta', async () => {
-    const avaliar = criarAvaliador(() => {
-      throw new Error('sem credencial');
-    });
-    await expect(avaliar(lerPedido(corpoValido))).rejects.toMatchObject({
-      status: 503,
-      message: expect.stringContaining('ANTHROPIC_API_KEY'),
-    });
+    await expect(criarAvaliador(() => cliente)(lerPedido(corpoValido), CHAVES)).rejects.toMatchObject({ status: 500 });
   });
 });
 
