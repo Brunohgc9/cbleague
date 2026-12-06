@@ -64,6 +64,24 @@
   background: var(--tr-panel-2);
 }
 
+/* Tela estreita: as tags descem para uma linha própria, embaixo do título.
+   Lado a lado, a coluna das tags espremia o título e os dois se sobrepunham. */
+@media (max-width: 640px) {
+  .desafios-item {
+    grid-template-columns: 2ch 5ch 12px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'feito numero icone nome dificuldade'
+      '.     .      .     tags tags';
+    row-gap: 0;
+    padding-block: var(--tr-s2);
+  }
+  .desafios-resolvido { grid-area: feito; }
+  .desafios-numero { grid-area: numero; }
+  .desafios-nome { grid-area: nome; }
+  .desafios-tags { grid-area: tags; }
+  .desafios-dificuldade { grid-area: dificuldade; }
+}
+
 .desafios-resolvido {
   color: var(--tr-sorted);
 }
