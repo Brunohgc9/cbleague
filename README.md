@@ -14,6 +14,13 @@ import '@cbleague/react/cbleague.css';
 
 **No ar:** https://cbleague-qmg7wgs5n-brunohgc9s-projects.vercel.app
 
+## Integrantes
+
+- Bruno Correia
+- Diogo Pinho
+- Gabriel Leite Siqueira
+- Gustavo Henrique Costa Soares
+
 ---
 
 ## 1. A decisão que sustenta tudo
