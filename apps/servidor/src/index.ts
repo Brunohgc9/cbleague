@@ -10,7 +10,8 @@ import { Sala } from './sala.js';
 import { MuralDeSolucoes, referenciasDoRepositorio } from './solucoes.js';
 
 const juiz = juizPorHttp(process.env.JUIZ_URL ?? 'http://localhost:5000');
-const porta = Number(process.env.PORTA ?? 5100);
+// PORT é a variável que os serviços de hospedagem (Render, Railway) definem.
+const porta = Number(process.env.PORTA ?? process.env.PORT ?? 5100);
 // Origens do browser autorizadas a ler as respostas, separadas por vírgula.
 const origens = (process.env.ORIGENS_PERMITIDAS ?? 'http://localhost:5183')
   .split(',')

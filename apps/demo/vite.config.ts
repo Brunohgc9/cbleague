@@ -5,6 +5,9 @@ import { defineConfig } from 'vite';
 const fonte = (caminho: string): string => fileURLToPath(new URL(caminho, import.meta.url));
 
 export default defineConfig({
+  // No GitHub Pages o site mora em /<repositório>/, não na raiz: o workflow
+  // de deploy passa BASE_PATH. Em `npm run dev` continua '/'.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   resolve: {
     alias: {
