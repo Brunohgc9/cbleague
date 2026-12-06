@@ -12,12 +12,15 @@ import { ErroDaIa } from './ia.js';
 const BASE = 'https://api.openai.com/v1';
 
 /** Os modelos. Trocáveis por ambiente, caso a conta não tenha acesso a um deles. */
-export const MODELO_DE_TRANSCRICAO = process.env.OPENAI_MODELO_TRANSCRICAO ?? 'gpt-4o-transcribe';
-export const MODELO_DE_IMAGEM = process.env.OPENAI_MODELO_IMAGEM ?? 'gpt-image-1';
+// Este módulo roda no servidor e também no navegador (apps/demo, IA no front),
+// onde não existe `process`.
+const ambiente = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+export const MODELO_DE_TRANSCRICAO = ambiente.OPENAI_MODELO_TRANSCRICAO ?? 'gpt-4o-transcribe';
+export const MODELO_DE_IMAGEM = ambiente.OPENAI_MODELO_IMAGEM ?? 'gpt-image-1';
 
 export interface ClienteOpenAi {
   /** O texto falado no áudio. */
-  readonly transcrever: (audio: Buffer, mime: string, chave: string) => Promise<string>;
+  readonly transcrever: (audio: Uint8Array, mime: string, chave: string) => Promise<string>;
   /** A imagem, como PNG em base64. */
   readonly gerarImagem: (prompt: string, chave: string) => Promise<string>;
 }

@@ -13,8 +13,6 @@
  * o enunciado canônico moram aqui, e o que vai ao modelo é montado aqui. O
  * browser manda o id do desafio, não o prompt.
  */
-import type { IncomingHttpHeaders } from 'node:http';
-
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type { z } from 'zod';
@@ -42,7 +40,7 @@ const cabecalho = (valor: string | string[] | undefined): string | undefined => 
   return texto === undefined || texto === '' ? undefined : texto;
 };
 
-export function lerChaves(cabecalhos: IncomingHttpHeaders): Chaves {
+export function lerChaves(cabecalhos: Readonly<Record<string, string | string[] | undefined>>): Chaves {
   return { anthropic: cabecalho(cabecalhos['x-chave-anthropic']), openai: cabecalho(cabecalhos['x-chave-openai']) };
 }
 
@@ -62,6 +60,13 @@ export function exigirChave(chaves: Chaves, provedor: keyof Chaves): string {
 /** Um cliente por pedido, com a chave daquele pedido. Os testes trocam a fábrica por um duplo. */
 export type FabricaDoClaude = (chave: string) => Anthropic;
 export const fabricaDoClaude: FabricaDoClaude = (apiKey) => new Anthropic({ apiKey });
+
+/**
+ * No navegador (IA no front, para o site estático): a chave é de quem está
+ * usando, colada por ela, então ir direto à API não expõe segredo de ninguém.
+ * O SDK só aceita rodar no navegador com esta opção explícita.
+ */
+export const fabricaDoClaudeNoNavegador: FabricaDoClaude = (apiKey) => new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 
 export interface PerguntaAoClaude<S extends z.ZodType> {
   readonly instrucoes: string;

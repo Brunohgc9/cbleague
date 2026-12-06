@@ -50,7 +50,7 @@ describe('dúvida por áudio', () => {
 
     const r = await criarRespondedorDeDuvida(openai, fabrica)(lerPedidoDeDuvida(corpoComAudio), CHAVES);
 
-    expect(openai.transcrever).toHaveBeenCalledWith(expect.any(Buffer), 'audio/webm;codecs=opus', 'sk-openai-teste');
+    expect(openai.transcrever).toHaveBeenCalledWith(expect.any(Uint8Array), 'audio/webm;codecs=opus', 'sk-openai-teste');
     expect(fabrica).toHaveBeenCalledWith('sk-ant-teste');
     expect(JSON.stringify(parse.mock.calls[0]?.[0])).toContain('por que usar um hash map aqui?');
     expect(r).toMatchObject({ transcricao: 'por que usar um hash map aqui?', resposta: explicacao.resposta, dadosSensiveis: [] });

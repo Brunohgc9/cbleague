@@ -45,7 +45,7 @@ export const EsquemaDaExplicacao = z.object({
 });
 
 export interface PedidoDeDuvida extends PedidoDeAvaliacao {
-  readonly audio: Buffer;
+  readonly audio: Uint8Array;
   readonly mime: string;
 }
 
@@ -62,7 +62,8 @@ export function lerPedidoDeDuvida(corpo: Record<string, unknown>): PedidoDeDuvid
   const mime = typeof corpo.mime === 'string' ? corpo.mime : '';
   if (!TIPOS_DE_AUDIO.includes(mime.split(';')[0] ?? '')) throw new ErroDaIa(400, 'formato de áudio não suportado');
   if (typeof corpo.audio !== 'string' || corpo.audio === '') throw new ErroDaIa(400, 'envie o áudio');
-  const audio = Buffer.from(corpo.audio, 'base64');
+  // atob existe no Node e no navegador: este módulo roda nos dois.
+  const audio = Uint8Array.from(atob(corpo.audio), (c) => c.charCodeAt(0));
   if (audio.length === 0) throw new ErroDaIa(400, 'o áudio veio vazio');
   if (audio.length > LIMITE_DO_AUDIO) throw new ErroDaIa(400, 'áudio longo demais: grave até uns 3 minutos');
   return { ...base, audio, mime };

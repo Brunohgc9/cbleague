@@ -102,3 +102,22 @@ describe('histórico da sessão', () => {
     expect(screen.getByText(/nada ainda/)).toBeTruthy();
   });
 });
+
+describe('IA no navegador (site estático)', () => {
+  it('sem chave, diz qual falta sem chamar ninguém', async () => {
+    const buscar = vi.fn();
+    const postar = criarPostDeIa('http://x', buscar, true);
+    await expect(postar('/avaliacoes', { desafioId: 'duas-somas', linguagem: 'javascript', codigo: 'x' }, 'avaliação')).rejects.toThrow(
+      /falta a chave da Anthropic/,
+    );
+    expect(buscar).not.toHaveBeenCalled();
+  });
+
+  it('a imagem precisa das duas chaves', async () => {
+    gravarChave('anthropic', 'sk-ant-teste');
+    const postar = criarPostDeIa('http://x', vi.fn(), true);
+    await expect(postar('/imagens', { desafioId: 'duas-somas', linguagem: 'javascript', codigo: 'x' }, 'imagem')).rejects.toThrow(
+      /falta a chave da OpenAI/,
+    );
+  });
+});

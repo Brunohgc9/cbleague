@@ -12,11 +12,23 @@ export const URL_DO_SERVIDOR =
 
 export type Buscar = typeof fetch;
 
+/**
+ * IA no front: no site estático (GitHub Pages) não há servidor, então os três
+ * serviços rodam aqui mesmo, com o código do servidor (`direto.ts`). O build
+ * do Pages liga isto com `VITE_IA_NO_NAVEGADOR=1`.
+ */
+export const IA_NO_NAVEGADOR = import.meta.env.VITE_IA_NO_NAVEGADOR === '1';
+
 export function criarPostDeIa(
   baseUrl: string = URL_DO_SERVIDOR,
   buscar: Buscar = globalThis.fetch.bind(globalThis),
+  noNavegador: boolean = IA_NO_NAVEGADOR,
 ): <T>(rota: string, corpo: unknown, servico: string) => Promise<T> {
   return async <T>(rota: string, corpo: unknown, servico: string): Promise<T> => {
+    if (noNavegador) {
+      const { executarNoNavegador } = await import('./direto.js');
+      return executarNoNavegador<T>(rota, corpo);
+    }
     let resposta: Response;
     try {
       resposta = await buscar(`${baseUrl.replace(/\/+$/, '')}${rota}`, {

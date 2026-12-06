@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
 import { apagarChaves, gravarChave, resumirChave, useChaves, type Provedor } from './chaves.js';
+import { IA_NO_NAVEGADOR } from './servidor.js';
 
 const CAMPOS: readonly { readonly provedor: Provedor; readonly rotulo: string; readonly usa: string; readonly onde: string }[] = [
   {
@@ -87,8 +88,11 @@ export function BotaoDeChaves(): JSX.Element {
           ))}
 
           <p className="chaves-de-ia-nota">
-            As chaves ficam <strong>só nesta aba do navegador</strong> e somem quando ela fecha. Elas vão junto de cada
-            pedido ao servidor do CBLeague, que as usa naquele pedido e não guarda. Nenhuma chave fica no código.
+            As chaves ficam <strong>só nesta aba do navegador</strong> e somem quando ela fecha.{' '}
+            {IA_NO_NAVEGADOR
+              ? 'Daqui elas vão direto para a Anthropic e a OpenAI, a cada pedido, sem passar por nenhum servidor do CBLeague.'
+              : 'Elas vão junto de cada pedido ao servidor do CBLeague, que as usa naquele pedido e não guarda.'}{' '}
+            Nenhuma chave fica no código.
           </p>
           <button type="button" className="botao botao-discreto" onClick={apagarChaves} disabled={quantas === 0}>
             apagar as chaves
