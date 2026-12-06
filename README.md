@@ -425,9 +425,6 @@ Escrito aqui de propósito, para não parecer que existe:
 - **ponte DAP** — ler um debugger (netcoredbg, lldb-dap) e gerar o trace sem
   instrumentar o fonte. É o caminho projetado para visualizar código que ninguém
   quer editar; o protocolo já foi desenhado pensando nisso, mas não está feito.
-- **execução no browser** para Python (Pyodide) e JS (Worker isolado).
-- **editor no modo aprender** — nos desafios e na partida já se escreve código;
-  nas lições do modo aprender, o código ainda é só exibido.
 - **diff de dois traces** lado a lado. O formato já permite; a UI não existe.
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
