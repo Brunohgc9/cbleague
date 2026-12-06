@@ -293,7 +293,7 @@ partida ranqueada, pela razão acima.
 |---|---|
 | Texto (avaliar, explicar, roteirizar) | Claude → Groq (Llama) → Gemini — o primeiro com chave |
 | Transcrição do áudio | OpenAI → Whisper do Groq |
-| Desenho da imagem | OpenAI → Pollinations (grátis, sem chave) |
+| Desenho da imagem | OpenAI → Gemini (modelo de imagem) → Pollinations (grátis, sem chave; reserva se o Gemini recusar) |
 
 Só com a chave do Groq os três serviços funcionam. Os planos grátis têm limite
 por minuto e por dia, e no do Gemini o Google pode usar o que for enviado para

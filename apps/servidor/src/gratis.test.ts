@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { criarAvaliador, lerPedido } from './avaliacao.js';
 import { GEMINI, GROQ, perguntarCompativel } from './compativel.js';
 import { criarRespondedorDeDuvida, lerPedidoDeDuvida } from './duvidas.js';
+import { ErroDaIa } from './ia.js';
+import { criarDesenhistaGemini } from './imagemDoGemini.js';
 import { criarIlustrador } from './imagens.js';
 import type { ClienteOpenAi } from './openai.js';
 import { escolherTexto } from './texto.js';
@@ -112,3 +114,46 @@ describe('áudio e imagem sem pagar nada', () => {
     expect(r.modeloDeImagem).toContain('Pollinations');
   });
 });
+
+describe('imagem pelo Gemini', () => {
+  const roteiro = { dentroDoEscopo: true, titulo: 'T', legenda: 'L', passos: [], descricaoVisual: 'array 2 7 11 15, i and j at box 0' };
+  const texto = () => vi.fn(async () => chat(roteiro));
+
+  it('com chave do Gemini e sem OpenAI, o Gemini desenha', async () => {
+    const gemini = vi.fn(async () => ({ imagem: 'data:image/png;base64,QUJD', modelo: 'gemini-2.5-flash-image (Gemini)' }));
+    const r = await criarIlustrador(ouvinteVazio(), vi.fn(), texto(), gemini)(lerPedido(corpo), { gemini: 'AIza' });
+    expect(gemini).toHaveBeenCalledWith(roteiro.descricaoVisual, 'AIza');
+    expect(r.imagem).toBe('data:image/png;base64,QUJD');
+  });
+
+  it('se o plano grátis recusar (429), cai no Pollinations dizendo o porquê', async () => {
+    const gemini = vi.fn(async () => {
+      throw new ErroDaIa(429, 'o plano grátis do Gemini não liberou a geração de imagem agora (cota ou limite)');
+    });
+    const r = await criarIlustrador(ouvinteVazio(), vi.fn(), texto(), gemini)(lerPedido(corpo), { gemini: 'AIza' });
+    expect(r.imagem).toContain('pollinations.ai');
+    expect(r.modeloDeImagem).toMatch(/Pollinations.*plano grátis do Gemini/);
+  });
+
+  it('o cliente lê a imagem da resposta nativa do Gemini', async () => {
+    const buscar = vi.fn(async () =>
+      json(200, { candidates: [{ content: { parts: [{ text: 'aqui' }, { inlineData: { mimeType: 'image/png', data: 'QUJD' } }] } }] }),
+    );
+    const r = await criarDesenhistaGemini(buscar)('desenhe', 'AIza');
+    expect(r.imagem).toBe('data:image/png;base64,QUJD');
+    const [url, init] = buscar.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain(':generateContent');
+    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('AIza');
+  });
+
+  it('chave errada vira 401; cota vira 429', async () => {
+    const recusada = vi.fn(async () => json(400, { error: { message: 'API key not valid' } }));
+    await expect(criarDesenhistaGemini(recusada)('x', 'k')).rejects.toMatchObject({ status: 401 });
+    const semCota = vi.fn(async () => json(429, { error: { message: 'quota', status: 'RESOURCE_EXHAUSTED' } }));
+    await expect(criarDesenhistaGemini(semCota)('x', 'k')).rejects.toMatchObject({ status: 429 });
+  });
+});
+
+function ouvinteVazio(): ClienteOpenAi {
+  return { transcrever: vi.fn(), gerarImagem: vi.fn() };
+}

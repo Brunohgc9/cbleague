@@ -26,7 +26,7 @@ const CAMPOS: readonly { readonly provedor: Provedor; readonly rotulo: string; r
   {
     provedor: 'gemini',
     rotulo: 'chave do Gemini — grátis',
-    usa: 'avaliação, resposta da dúvida e roteiro da imagem (não ouve áudio). No plano grátis o Google pode usar o que for enviado para treinar modelos',
+    usa: 'avaliação, resposta da dúvida e o desenho da imagem (não ouve áudio). No plano grátis o Google pode usar o que for enviado para treinar modelos',
     onde: 'aistudio.google.com → Get API key',
   },
   {
@@ -38,7 +38,7 @@ const CAMPOS: readonly { readonly provedor: Provedor; readonly rotulo: string; r
   {
     provedor: 'openai',
     rotulo: 'chave da OpenAI — paga',
-    usa: 'transcrição do áudio e desenho da imagem; sem ela, a imagem sai do Pollinations, grátis e sem chave',
+    usa: 'transcrição do áudio e desenho da imagem; sem ela, o desenho sai do Gemini (ou do Pollinations, se não houver chave do Gemini)',
     onde: 'platform.openai.com → API keys',
   },
 ];
