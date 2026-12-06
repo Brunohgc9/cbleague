@@ -57,19 +57,23 @@ export interface ServicosDeIa {
   readonly limpar: () => void;
 }
 
-const PRECISA: Readonly<Record<ServicoDeIa, readonly Provedor[]>> = {
-  avaliacao: ['anthropic'],
-  duvida: ['openai', 'anthropic'],
-  imagem: ['anthropic', 'openai'],
-};
-
-const NOME: Readonly<Record<Provedor, string>> = { anthropic: 'Anthropic', openai: 'OpenAI' };
+/**
+ * Texto: qualquer uma de Groq, Gemini ou Anthropic. Áudio: Groq ou OpenAI.
+ * A imagem não pede chave de desenho: sem OpenAI, sai do Pollinations.
+ */
+const TEXTO: readonly Provedor[] = ['groq', 'gemini', 'anthropic'];
+const AUDIO: readonly Provedor[] = ['groq', 'openai'];
 
 function faltaChave(servico: ServicoDeIa): string | null {
   const chaves = lerChaves();
-  const faltando = PRECISA[servico].filter((p) => chaves[p] === '');
-  if (faltando.length === 0) return null;
-  return `falta a chave da ${faltando.map((p) => NOME[p]).join(' e da ')}: cole no botão "chaves de IA", no topo da página`;
+  const tem = (lista: readonly Provedor[]): boolean => lista.some((p) => chaves[p] !== '');
+  if (servico === 'duvida' && !tem(AUDIO)) {
+    return 'falta uma chave para ouvir o áudio: cole a do Groq (grátis) ou a da OpenAI no botão "chaves de IA", no topo da página';
+  }
+  if (!tem(TEXTO)) {
+    return 'falta uma chave de IA: cole a do Groq ou do Gemini (grátis) ou a da Anthropic no botão "chaves de IA", no topo da página';
+  }
+  return null;
 }
 
 /** Envolve o pedido para registrar no histórico o que voltou — resultado ou erro. */

@@ -18,16 +18,9 @@
 import { z } from 'zod';
 
 import { NOMES, type PedidoDeAvaliacao } from './avaliacao.js';
-import {
-  ErroDaIa,
-  exigirChave,
-  fabricaDoClaude,
-  numerarLinhas,
-  perguntarAoClaude,
-  type Chaves,
-  type FabricaDoClaude,
-} from './ia.js';
+import { ErroDaIa, fabricaDoClaude, numerarLinhas, type Chaves, type FabricaDoClaude } from './ia.js';
 import { MODELO_DE_IMAGEM, type ClienteOpenAi } from './openai.js';
+import { escolherTexto } from './texto.js';
 
 export const EsquemaDoRoteiro = z.object({
   dentroDoEscopo: z
@@ -77,12 +70,21 @@ export function montarMensagemDaImagem({ desafio, linguagem, codigo }: PedidoDeA
 
 export type Ilustrador = (pedido: PedidoDeAvaliacao, chaves: Chaves) => Promise<ImagemExplicativa>;
 
-export function criarIlustrador(openai: ClienteOpenAi, fabrica: FabricaDoClaude = fabricaDoClaude): Ilustrador {
-  return async (pedido, chaves) => {
-    const chaveAnthropic = exigirChave(chaves, 'anthropic');
-    const chaveOpenAi = exigirChave(chaves, 'openai');
+/**
+ * Sem chave da OpenAI, o desenho sai do Pollinations: grátis e sem chave. A
+ * imagem é um endereço (não base64), gerado na hora em que a tela a carrega.
+ */
+export function imagemDoPollinations(descricao: string): string {
+  const prompt = encodeURIComponent(descricao.slice(0, 1500));
+  return `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=1024&nologo=true`;
+}
 
-    const { saida, modelo } = await perguntarAoClaude(fabrica(chaveAnthropic), {
+/** Roteiro com o primeiro provedor de texto (texto.ts); desenho com a OpenAI ou o Pollinations. */
+export function criarIlustrador(openai: ClienteOpenAi, fabrica: FabricaDoClaude = fabricaDoClaude, buscar?: typeof fetch): Ilustrador {
+  return async (pedido, chaves) => {
+    const perguntar = escolherTexto(chaves, fabrica, buscar);
+
+    const { saida, modelo } = await perguntar({
       instrucoes: INSTRUCOES_DA_IMAGEM,
       mensagem: montarMensagemDaImagem(pedido),
       esquema: EsquemaDoRoteiro,
@@ -90,14 +92,17 @@ export function criarIlustrador(openai: ClienteOpenAi, fabrica: FabricaDoClaude 
     });
     if (!saida.dentroDoEscopo) throw new ErroDaIa(422, `fora do escopo: ${saida.legenda}`);
 
-    const imagem = await openai.gerarImagem(saida.descricaoVisual, chaveOpenAi);
+    const desenho =
+      chaves.openai !== undefined
+        ? { imagem: `data:image/png;base64,${await openai.gerarImagem(saida.descricaoVisual, chaves.openai)}`, modelo: MODELO_DE_IMAGEM }
+        : { imagem: imagemDoPollinations(saida.descricaoVisual), modelo: 'Pollinations (grátis)' };
     return {
       titulo: saida.titulo,
       legenda: saida.legenda,
       passos: saida.passos,
-      imagem: `data:image/png;base64,${imagem}`,
+      imagem: desenho.imagem,
       modelo,
-      modeloDeImagem: MODELO_DE_IMAGEM,
+      modeloDeImagem: desenho.modelo,
     };
   };
 }

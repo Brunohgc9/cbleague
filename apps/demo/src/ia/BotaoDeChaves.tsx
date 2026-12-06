@@ -13,20 +13,32 @@
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 
-import { apagarChaves, gravarChave, resumirChave, useChaves, type Provedor } from './chaves.js';
+import { PROVEDORES, apagarChaves, gravarChave, resumirChave, useChaves, type Provedor } from './chaves.js';
 import { IA_NO_NAVEGADOR } from './servidor.js';
 
 const CAMPOS: readonly { readonly provedor: Provedor; readonly rotulo: string; readonly usa: string; readonly onde: string }[] = [
   {
+    provedor: 'groq',
+    rotulo: 'chave do Groq — grátis',
+    usa: 'avaliação, resposta da dúvida, roteiro da imagem e transcrição do áudio; sozinha, já liga os três serviços',
+    onde: 'console.groq.com → API Keys',
+  },
+  {
+    provedor: 'gemini',
+    rotulo: 'chave do Gemini — grátis',
+    usa: 'avaliação, resposta da dúvida e roteiro da imagem (não ouve áudio). No plano grátis o Google pode usar o que for enviado para treinar modelos',
+    onde: 'aistudio.google.com → Get API key',
+  },
+  {
     provedor: 'anthropic',
-    rotulo: 'chave da Anthropic (Claude)',
-    usa: 'avaliação do código, resposta da dúvida, roteiro da imagem',
+    rotulo: 'chave da Anthropic (Claude) — paga',
+    usa: 'avaliação do código, resposta da dúvida, roteiro da imagem; se colada, tem preferência no texto',
     onde: 'console.anthropic.com → API keys',
   },
   {
     provedor: 'openai',
-    rotulo: 'chave da OpenAI',
-    usa: 'transcrição do áudio e desenho da imagem',
+    rotulo: 'chave da OpenAI — paga',
+    usa: 'transcrição do áudio e desenho da imagem; sem ela, a imagem sai do Pollinations, grátis e sem chave',
     onde: 'platform.openai.com → API keys',
   },
 ];
@@ -35,7 +47,9 @@ export function BotaoDeChaves(): JSX.Element {
   const chaves = useChaves();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
-  const quantas = (chaves.anthropic !== '' ? 1 : 0) + (chaves.openai !== '' ? 1 : 0);
+  const quantas = PROVEDORES.filter((p) => chaves[p] !== '').length;
+  // Com uma chave de texto, os serviços já funcionam.
+  const temTexto = chaves.groq !== '' || chaves.gemini !== '' || chaves.anthropic !== '';
 
   useEffect(() => {
     if (!aberto) return;
@@ -62,10 +76,10 @@ export function BotaoDeChaves(): JSX.Element {
         className="alternar-estilo"
         aria-expanded={aberto}
         aria-haspopup="dialog"
-        data-completo={quantas === 2 ? 'sim' : 'nao'}
+        data-completo={temTexto ? 'sim' : 'nao'}
         onClick={() => setAberto((a) => !a)}
       >
-        🔑 chaves de IA <span className="chaves-de-ia-conta">{quantas}/2</span>
+        🔑 chaves de IA <span className="chaves-de-ia-conta">{quantas === 0 ? 'nenhuma' : quantas}</span>
       </button>
 
       {aberto && (
@@ -90,7 +104,7 @@ export function BotaoDeChaves(): JSX.Element {
           <p className="chaves-de-ia-nota">
             As chaves ficam <strong>só nesta aba do navegador</strong> e somem quando ela fecha.{' '}
             {IA_NO_NAVEGADOR
-              ? 'Daqui elas vão direto para a Anthropic e a OpenAI, a cada pedido, sem passar por nenhum servidor do CBLeague.'
+              ? 'Daqui elas vão direto para o provedor (Groq, Google, Anthropic ou OpenAI), a cada pedido, sem passar por nenhum servidor do CBLeague.'
               : 'Elas vão junto de cada pedido ao servidor do CBLeague, que as usa naquele pedido e não guarda.'}{' '}
             Nenhuma chave fica no código.
           </p>

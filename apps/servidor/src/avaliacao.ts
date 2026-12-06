@@ -23,16 +23,8 @@ import { z } from 'zod';
 
 import { DESAFIOS, type ComplexidadeIdeal, type DesafioDeCodigo } from '@cbleague/compete';
 
-import {
-  ErroDaIa,
-  exigirChave,
-  fabricaDoClaude,
-  numerarLinhas,
-  perguntarAoClaude,
-  traduzirErroDoClaude,
-  type Chaves,
-  type FabricaDoClaude,
-} from './ia.js';
+import { ErroDaIa, fabricaDoClaude, numerarLinhas, type Chaves, type FabricaDoClaude } from './ia.js';
+import { escolherTexto } from './texto.js';
 
 export { MODELO } from './ia.js';
 /** O erro da avaliação é o erro comum dos serviços de IA; o nome antigo continua valendo. */
@@ -229,17 +221,11 @@ export type Avaliador = (pedido: PedidoDeAvaliacao, chaves?: Chaves) => Promise<
  * O avaliador de verdade. Um cliente por pedido, com a chave que veio nele:
  * sem chave, só este botão responde que falta colá-la, e o resto funciona.
  */
-export function criarAvaliador(fabrica: FabricaDoClaude = fabricaDoClaude): Avaliador {
+export function criarAvaliador(fabrica: FabricaDoClaude = fabricaDoClaude, buscar?: typeof fetch): Avaliador {
   return async (pedido, chaves = {}) => {
-    const chave = exigirChave(chaves, 'anthropic');
-    let cliente;
-    try {
-      cliente = fabrica(chave);
-    } catch (erro) {
-      throw traduzirErroDoClaude(erro);
-    }
-
-    const { saida, modelo } = await perguntarAoClaude(cliente, {
+    // Claude, Groq ou Gemini: o primeiro com chave (texto.ts).
+    const perguntar = escolherTexto(chaves, fabrica, buscar);
+    const { saida, modelo } = await perguntar({
       instrucoes: INSTRUCOES,
       mensagem: montarMensagem(pedido),
       esquema: EsquemaDaAvaliacao,

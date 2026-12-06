@@ -33,6 +33,10 @@ export class ErroDaIa extends Error {
 export interface Chaves {
   readonly anthropic?: string | undefined;
   readonly openai?: string | undefined;
+  /** Grátis: texto (Llama) e transcrição (Whisper). */
+  readonly groq?: string | undefined;
+  /** Grátis: texto. */
+  readonly gemini?: string | undefined;
 }
 
 const cabecalho = (valor: string | string[] | undefined): string | undefined => {
@@ -41,10 +45,15 @@ const cabecalho = (valor: string | string[] | undefined): string | undefined => 
 };
 
 export function lerChaves(cabecalhos: Readonly<Record<string, string | string[] | undefined>>): Chaves {
-  return { anthropic: cabecalho(cabecalhos['x-chave-anthropic']), openai: cabecalho(cabecalhos['x-chave-openai']) };
+  return {
+    anthropic: cabecalho(cabecalhos['x-chave-anthropic']),
+    openai: cabecalho(cabecalhos['x-chave-openai']),
+    groq: cabecalho(cabecalhos['x-chave-groq']),
+    gemini: cabecalho(cabecalhos['x-chave-gemini']),
+  };
 }
 
-const NOME_DO_PROVEDOR = { anthropic: 'Anthropic', openai: 'OpenAI' } as const;
+const NOME_DO_PROVEDOR = { anthropic: 'Anthropic', openai: 'OpenAI', groq: 'Groq', gemini: 'Gemini' } as const;
 
 /** A chave daquele provedor, ou o erro que diz onde colá-la. */
 export function exigirChave(chaves: Chaves, provedor: keyof Chaves): string {

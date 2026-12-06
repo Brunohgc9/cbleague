@@ -12,14 +12,14 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type Provedor = 'anthropic' | 'openai';
+export type Provedor = 'groq' | 'gemini' | 'anthropic' | 'openai';
 
 export type Chaves = Readonly<Record<Provedor, string>>;
 
 const PREFIXO = 'cbleague:chave:';
-const PROVEDORES: readonly Provedor[] = ['anthropic', 'openai'];
+export const PROVEDORES: readonly Provedor[] = ['groq', 'gemini', 'anthropic', 'openai'];
 
-const naMemoria: Record<Provedor, string> = { anthropic: '', openai: '' };
+const naMemoria: Record<Provedor, string> = { groq: '', gemini: '', anthropic: '', openai: '' };
 const ouvintes = new Set<() => void>();
 let atual: Chaves = carregar();
 
@@ -74,8 +74,7 @@ export function useChaves(): Chaves {
 /** Os cabeçalhos que levam as chaves ao servidor. Chave vazia não vai. */
 export function cabecalhosDasChaves(chaves: Chaves = lerChaves()): Record<string, string> {
   const cabecalhos: Record<string, string> = {};
-  if (chaves.anthropic !== '') cabecalhos['x-chave-anthropic'] = chaves.anthropic;
-  if (chaves.openai !== '') cabecalhos['x-chave-openai'] = chaves.openai;
+  for (const p of PROVEDORES) if (chaves[p] !== '') cabecalhos[`x-chave-${p}`] = chaves[p];
   return cabecalhos;
 }
 

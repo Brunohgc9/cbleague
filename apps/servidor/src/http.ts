@@ -93,7 +93,7 @@ function cabecalhosDeOrigem(req: IncomingMessage, permitidas: readonly string[])
   if (typeof origem !== 'string' || !permitidas.includes(origem)) return {};
   return {
     'access-control-allow-origin': origem,
-    'access-control-allow-headers': 'content-type, x-token, x-chave-anthropic, x-chave-openai',
+    'access-control-allow-headers': 'content-type, x-token, x-chave-anthropic, x-chave-openai, x-chave-groq, x-chave-gemini',
     'access-control-allow-methods': 'GET, POST, OPTIONS',
     vary: 'origin',
   };

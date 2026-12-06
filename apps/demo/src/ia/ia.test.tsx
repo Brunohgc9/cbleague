@@ -29,7 +29,7 @@ describe('chaves de IA', () => {
     gravarChave('anthropic', 'a');
     gravarChave('openai', 'b');
     apagarChaves();
-    expect(lerChaves()).toEqual({ anthropic: '', openai: '' });
+    expect(lerChaves()).toEqual({ groq: '', gemini: '', anthropic: '', openai: '' });
     expect(sessionStorage.getItem('cbleague:chave:openai')).toBeNull();
   });
 
@@ -41,13 +41,14 @@ describe('chaves de IA', () => {
   it('o botão conta as chaves e o painel diz onde elas ficam', () => {
     render(<BotaoDeChaves />);
     const botao = screen.getByRole('button', { name: /chaves de IA/ });
-    expect(botao.textContent).toContain('0/2');
+    expect(botao.textContent).toContain('nenhuma');
     fireEvent.click(botao);
     const campos = screen.getByRole('dialog').querySelectorAll('input[type="password"]');
-    expect(campos).toHaveLength(2);
-    fireEvent.change(campos[1]!, { target: { value: 'sk-openai-teste-0000' } });
-    expect(lerChaves().openai).toBe('sk-openai-teste-0000');
-    expect(botao.textContent).toContain('1/2');
+    expect(campos).toHaveLength(4);
+    fireEvent.change(campos[0]!, { target: { value: 'gsk_teste-0000' } });
+    expect(lerChaves().groq).toBe('gsk_teste-0000');
+    expect(botao.textContent).toContain('1');
+    expect(botao.getAttribute('data-completo')).toBe('sim');
     expect(screen.getByText(/só nesta aba do navegador/)).toBeTruthy();
   });
 });
@@ -108,16 +109,16 @@ describe('IA no navegador (site estático)', () => {
     const buscar = vi.fn();
     const postar = criarPostDeIa('http://x', buscar, true);
     await expect(postar('/avaliacoes', { desafioId: 'duas-somas', linguagem: 'javascript', codigo: 'x' }, 'avaliação')).rejects.toThrow(
-      /falta a chave da Anthropic/,
+      /falta uma chave de IA para o texto/,
     );
     expect(buscar).not.toHaveBeenCalled();
   });
 
-  it('a imagem precisa das duas chaves', async () => {
-    gravarChave('anthropic', 'sk-ant-teste');
+  it('sem chave de texto, a imagem diz que serve Groq, Gemini ou Anthropic', async () => {
+    gravarChave('openai', 'sk-o');
     const postar = criarPostDeIa('http://x', vi.fn(), true);
     await expect(postar('/imagens', { desafioId: 'duas-somas', linguagem: 'javascript', codigo: 'x' }, 'imagem')).rejects.toThrow(
-      /falta a chave da OpenAI/,
+      /Groq ou do Gemini/,
     );
   });
 });

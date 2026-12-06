@@ -27,8 +27,8 @@ const responderDuvida = criarRespondedorDeDuvida(openai, fabricaDoClaudeNoNavega
 const ilustrar = criarIlustrador(openai, fabricaDoClaudeNoNavegador);
 
 function chavesDaAba(): Chaves {
-  const { anthropic, openai: daOpenAi } = lerChaves();
-  return { anthropic: anthropic || undefined, openai: daOpenAi || undefined };
+  const { anthropic, openai: daOpenAi, groq, gemini } = lerChaves();
+  return { anthropic: anthropic || undefined, openai: daOpenAi || undefined, groq: groq || undefined, gemini: gemini || undefined };
 }
 
 /** O que o servidor faria na rota, feito aqui. Falha vira `Error` com a mensagem de sempre. */

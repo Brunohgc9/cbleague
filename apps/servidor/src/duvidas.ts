@@ -21,16 +21,9 @@ import { z } from 'zod';
 import { acharDadosSensiveis, type DadoSensivel } from '@cbleague/compete';
 
 import { NOMES, lerPedido, type PedidoDeAvaliacao } from './avaliacao.js';
-import {
-  ErroDaIa,
-  exigirChave,
-  fabricaDoClaude,
-  numerarLinhas,
-  perguntarAoClaude,
-  type Chaves,
-  type FabricaDoClaude,
-} from './ia.js';
-import { MODELO_DE_TRANSCRICAO, TIPOS_DE_AUDIO, type ClienteOpenAi } from './openai.js';
+import { ErroDaIa, fabricaDoClaude, numerarLinhas, type Chaves, type FabricaDoClaude } from './ia.js';
+import { MODELO_DE_TRANSCRICAO, TIPOS_DE_AUDIO, WHISPER_DO_GROQ, criarClienteOpenAi, type ClienteOpenAi } from './openai.js';
+import { escolherTexto } from './texto.js';
 
 /** ~3 minutos de voz em webm/opus cabem folgados aqui. */
 const LIMITE_DO_AUDIO = 6 * 1024 * 1024;
@@ -91,16 +84,34 @@ export function montarMensagemDaDuvida(pedido: PedidoDeAvaliacao, transcricao: s
 
 export type RespondedorDeDuvida = (pedido: PedidoDeDuvida, chaves: Chaves) => Promise<Explicacao>;
 
-export function criarRespondedorDeDuvida(openai: ClienteOpenAi, fabrica: FabricaDoClaude = fabricaDoClaude): RespondedorDeDuvida {
-  return async (pedido, chaves) => {
-    // As duas chaves antes de gastar qualquer chamada: falhar no meio cobraria a transcrição à toa.
-    const chaveOpenAi = exigirChave(chaves, 'openai');
-    const chaveAnthropic = exigirChave(chaves, 'anthropic');
+export const FALTA_CHAVE_DE_AUDIO =
+  'falta uma chave para ouvir o áudio: cole a do Groq (grátis) ou a da OpenAI no botão "chaves de IA", no topo da página';
 
-    const transcricao = await openai.transcrever(pedido.audio, pedido.mime, chaveOpenAi);
+/**
+ * Transcreve com a OpenAI ou, sem ela, com o Whisper do Groq (grátis); explica
+ * com o primeiro provedor de texto que tiver chave (texto.ts).
+ */
+export function criarRespondedorDeDuvida(
+  openai: ClienteOpenAi,
+  fabrica: FabricaDoClaude = fabricaDoClaude,
+  groq: ClienteOpenAi = criarClienteOpenAi(undefined, WHISPER_DO_GROQ),
+  buscar?: typeof fetch,
+): RespondedorDeDuvida {
+  return async (pedido, chaves) => {
+    // As chaves antes de gastar qualquer chamada: falhar no meio cobraria a transcrição à toa.
+    const ouvinte =
+      chaves.openai !== undefined
+        ? { cliente: openai, chave: chaves.openai, modelo: MODELO_DE_TRANSCRICAO }
+        : chaves.groq !== undefined
+          ? { cliente: groq, chave: chaves.groq, modelo: `${WHISPER_DO_GROQ.modeloDeTranscricao} (Groq)` }
+          : null;
+    if (ouvinte === null) throw new ErroDaIa(401, FALTA_CHAVE_DE_AUDIO);
+    const perguntar = escolherTexto(chaves, fabrica, buscar);
+
+    const transcricao = await ouvinte.cliente.transcrever(pedido.audio, pedido.mime, ouvinte.chave);
     if (transcricao === '') throw new ErroDaIa(422, 'não deu para entender nada no áudio; grave de novo, mais perto do microfone');
 
-    const { saida, modelo } = await perguntarAoClaude(fabrica(chaveAnthropic), {
+    const { saida, modelo } = await perguntar({
       instrucoes: INSTRUCOES_DA_DUVIDA,
       mensagem: montarMensagemDaDuvida(pedido, transcricao),
       esquema: EsquemaDaExplicacao,
@@ -112,7 +123,7 @@ export function criarRespondedorDeDuvida(openai: ClienteOpenAi, fabrica: Fabrica
       transcricao,
       dadosSensiveis: acharDadosSensiveis(transcricao),
       modelo,
-      modeloDeTranscricao: MODELO_DE_TRANSCRICAO,
+      modeloDeTranscricao: ouvinte.modelo,
     };
   };
 }

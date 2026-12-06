@@ -286,6 +286,19 @@ partida ranqueada, pela razão acima.
 | **Dúvida por áudio** | *🎙 perguntar* | OpenAI (`gpt-4o-transcribe`) transcreve; Claude explica | a transcrição, a resposta em passos e os conceitos para estudar |
 | **Imagem explicativa** | *🖼 gerar imagem* | Claude lê o código e escreve o roteiro; OpenAI (`gpt-image-1`) desenha | a imagem, o título, a legenda e os passos |
 
+**Dá para usar de graça.** Além do Claude e da OpenAI, o 🔑 aceita chaves
+**grátis** do **Groq** e do **Gemini** (`compativel.ts`, `texto.ts`):
+
+| Parte | Quem faz, na ordem de preferência |
+|---|---|
+| Texto (avaliar, explicar, roteirizar) | Claude → Groq (Llama) → Gemini — o primeiro com chave |
+| Transcrição do áudio | OpenAI → Whisper do Groq |
+| Desenho da imagem | OpenAI → Pollinations (grátis, sem chave) |
+
+Só com a chave do Groq os três serviços funcionam. Os planos grátis têm limite
+por minuto e por dia, e no do Gemini o Google pode usar o que for enviado para
+treinar modelos — o painel de chaves avisa isso.
+
 A OpenAI é chamada por `fetch` direto (`apps/servidor/src/openai.ts`), sem SDK:
 são duas rotas HTTP simples, e uma dependência nova exigiria ADR. Cada serviço
 trata os próprios erros — chave ausente ou recusada (401), limite de uso (429),
