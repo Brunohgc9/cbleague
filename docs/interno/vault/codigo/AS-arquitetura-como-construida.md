@@ -5,7 +5,7 @@ area: codigo
 status: vigente
 prioridade: alta
 depende_de: []
-arquivos: [docs/arquitetura/ARQUITETURA.md, docs/origem/architecture.md, packages/core/src/protocol.ts, infra/docker-compose.yml]
+arquivos: [docs/arquitetura/ARQUITETURA.md, docs/interno/origem/architecture.md, packages/core/src/protocol.ts, infra/docker-compose.yml]
 verificado: 2026-11-05
 ---
 # AS — Arquitetura como construída (vs. contrato e vs. proposta)
@@ -21,7 +21,7 @@ navegador (apps/demo, React 19)
 apps/api (.NET 9): /submissoes → Piston (sem rede)         ← não ligado a nenhuma tela
 ```
 
-## Contra o contrato original (`docs/origem/`)
+## Contra o contrato original (`docs/interno/origem/`)
 | Contrato | Código | Estado |
 |---|---|---|
 | D1 duas camadas | JS no Worker ✔; C/C++/C#/Java/Go/Rust só no juiz | juiz pronto, desligado |
@@ -34,7 +34,7 @@ apps/api (.NET 9): /submissoes → Piston (sem rede)         ← não ligado a n
 | Contas próprias, Progress/FSRS, Scoring | só `localStorage`; sem FSRS | falta |
 
 ## Contra a proposta (`docs/arquitetura/`)
-A proposta (AR) foi escrita **sem ler** `docs/origem/`. Convergências: servidor autoritativo, juiz que puxa da fila sem entrada nem credencial do núcleo, Postgres + Redis, WebSocket. Divergências e omissões: ver [[OR-origem-e-divergencias|OR]].
+A proposta (AR) foi escrita **sem ler** `docs/interno/origem/`. Convergências: servidor autoritativo, juiz que puxa da fila sem entrada nem credencial do núcleo, Postgres + Redis, WebSocket. Divergências e omissões: ver [[OR-origem-e-divergencias|OR]].
 
 ## Vocabulário de trace
 O trilho define 21 verbos (`group node drop set link unlink read cmp swap point mark unmark branch push pop line say predict inv cost fault`); o `cb-league` legado definia 18 em inglês. São incompatíveis: [[PR13-vocabulario-de-trace-duplicado|PR13]]. Contrato: [[T1-trace-como-contrato|T1]].

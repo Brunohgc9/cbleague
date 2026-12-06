@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Tira os prints da apresentação: abre o Chrome sem janela, percorre o site
- * como uma pessoa faria e salva cada tela em docs/prints/*.png.
+ * como uma pessoa faria e salva cada tela em docs/entrega/prints/*.png.
  *
  * Usa o protocolo de depuração do Chrome direto (WebSocket do Node), sem
  * Puppeteer nem Playwright: nenhuma dependência nova.
  *
- *   node docs/prints/capturar.mjs                 # telas do site, sem IA de verdade
- *   GROQ_KEY=... GEMINI_KEY=... node docs/prints/capturar.mjs --ia
+ *   node docs/entrega/prints/capturar.mjs                 # telas do site, sem IA de verdade
+ *   GROQ_KEY=... GEMINI_KEY=... node docs/entrega/prints/capturar.mjs --ia
  *                                                 # + avaliação e imagem com IA real
  *
  * As chaves do modo --ia vêm do ambiente do seu terminal e não são gravadas

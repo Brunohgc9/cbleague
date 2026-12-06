@@ -13,14 +13,14 @@ um projeto acadêmico de grupo de faculdade.
 
 **Não é o estado do produto.** O código foi construído depois, neste repositório,
 e divergiu em vários pontos. O mapa das divergências está no vault:
-`docs/vault/decisoes/OR-origem-e-divergencias.md`.
+`docs/interno/vault/decisoes/OR-origem-e-divergencias.md`.
 
 ## Colisão de numeração de ADRs
 
 As duas linhas de documentação numeraram ADRs de forma independente, e o número
 **010 existe duas vezes**:
 
-| Número | Em `docs/origem/adr/` (agosto) | Em `docs/adr/` (código) |
+| Número | Em `docs/interno/origem/adr/` (agosto) | Em `docs/adr/` (código) |
 |---|---|---|
 | 010 | Ferramentas de desenvolvimento | **Inferência de estrutura** |
 | 011–013 | — | acorn · juiz Piston · teste de componente |

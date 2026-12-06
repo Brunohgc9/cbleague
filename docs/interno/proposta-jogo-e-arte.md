@@ -39,7 +39,7 @@ Os eventos aleatórios (PR06) e o modo torres já apontam nessa direção; o que
 
 ## 5. Conflitos com o contrato que exigem decisão
 
-- A seção de estética do `CLAUDE.md` ("Arcade de Precisão": superfícies chapadas, cantos 4px) e o tema tokyonight (`docs/estetica-lazyvim.md`) descrevem o contrário de "cena escura com luz e sprites detalhados". Mudar isso pede **ADR** e atualização do `CLAUDE.md`.
+- A seção de estética do `CLAUDE.md` ("Arcade de Precisão": superfícies chapadas, cantos 4px) e o tema tokyonight (`docs/interno/estetica-lazyvim.md`) descrevem o contrário de "cena escura com luz e sprites detalhados". Mudar isso pede **ADR** e atualização do `CLAUDE.md`.
 - Vendorizar o pixelfx é dependência nova: pede **ADR** e a sua confirmação.
 - Rodadas curtas e pós-partida mexem em D1/P1 só por acréscimo, mas o "loadout" e o "ban" criam sistemas novos. Sugiro uma fatia por vez.
 

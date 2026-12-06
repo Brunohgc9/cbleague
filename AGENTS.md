@@ -5,7 +5,7 @@
 > conversa para saber o que este projeto é, o que já existe e o que falta.
 >
 > Fonte da verdade, nesta ordem: `../CLAUDE.md` (o contrato, obrigatório) →
-> este arquivo → `docs/sprints.md` → `docs/adr/` → `docs/estetica-lazyvim.md`.
+> este arquivo → `docs/interno/sprints.md` → `docs/adr/` → `docs/interno/estetica-lazyvim.md`.
 
 ---
 
@@ -36,7 +36,7 @@ montando ao lado da sua**, sem nunca ver o código dele.
 **579 testes verdes, typecheck limpo** (medido em 2026-11-05; os números abaixo desta
 linha são anteriores). Pasta local `cbleague`; o remoto no GitHub ainda se chama
 `Brunohgc9/trilho` (renome pendente, ver PR15 no vault). **Estado real e atual:
-`docs/vault/00-INDEX.md`.**
+`docs/interno/vault/00-INDEX.md`.**
 
 | Área | O que funciona | Verificado como |
 |---|---|---|
@@ -167,7 +167,7 @@ Quem for "automatizar tudo de novo": foi assim, e mudou por isso.
 ## 6. Estética — as regras que reprovam trabalho
 
 A referência é o **LazyVim** com a paleta **tokyonight storm**, mais pixel art
-de jogo 2D no **conteúdo**. Estudo completo com capturas: `docs/estetica-lazyvim.md`.
+de jogo 2D no **conteúdo**. Estudo completo com capturas: `docs/interno/estetica-lazyvim.md`.
 
 **A lei que amarra as duas metades:** a moldura é monocromática, a cor mora no
 conteúdo. Numa floresta inteira em verde, a bicicleta vermelha é o assunto. Num
@@ -199,7 +199,7 @@ Proibido: gradiente, blur, glassmorphism, sombra difusa, emoji como ícone,
 
 ## 7. O que falta — as sprints
 
-Plano completo com diagnóstico e fontes: `docs/sprints.md`. Comando para
+Plano completo com diagnóstico e fontes: `docs/interno/sprints.md`. Comando para
 executar uma sprint inteira com a barra de qualidade: `/sprint` (em
 `.claude/commands/sprint.md`; funciona em qualquer ferramenta que leia o
 arquivo como prompt).

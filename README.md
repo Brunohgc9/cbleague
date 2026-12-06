@@ -12,14 +12,90 @@ import '@cbleague/react/cbleague.css';
 <CBLeaguePlayer trace={ndjsonQueVeioDoSeuBackend} />
 ```
 
-**No ar:** https://cbleague-qmg7wgs5n-brunohgc9s-projects.vercel.app
-
 ## Integrantes
 
 - Bruno Correia
 - Diogo Pinho
 - Gabriel Leite Siqueira
 - Gustavo Henrique Costa Soares
+
+## Guia rápido para avaliação
+
+| O quê | Onde |
+|---|---|
+| **Aplicação publicada** | https://brunohgc9.github.io/cbleague/ (GitHub Pages) |
+| **Repositório** | https://github.com/Brunohgc9/cbleague |
+| **Serviços de IA utilizados** | [§7 Funções de IA](#7-funções-de-ia) — avaliação do código, dúvida por áudio, imagem explicativa |
+| **Como configurar e executar** | [§2 Como rodar agora](#2-como-rodar-agora) |
+| **Uso de IA no desenvolvimento** | [§13](#13-uso-de-ia-no-desenvolvimento) |
+| **IS Canvas e mapa de riscos** | [`docs/entrega/is-canvas-e-riscos.md`](docs/entrega/is-canvas-e-riscos.md) |
+| **Material da apresentação e telas** | [`docs/entrega/apresentacao.md`](docs/entrega/apresentacao.md) e [`docs/entrega/prints/`](docs/entrega/prints/) |
+
+**Testar a IA em 1 minuto, no site publicado:**
+
+1. Abra https://brunohgc9.github.io/cbleague/ e clique em **só olhar, sem conta**.
+2. Clique em **🔑 chaves de IA** (no topo) e cole a chave do **Groq** que está no
+   arquivo `chaves-teste.txt` do `.zip` da entrega (a do Gemini é opcional).
+3. Abra a aba **desafios** → **Duas somas**, escreva uma solução e clique em
+   **avaliar com IA**, **🎙 perguntar** ou **🖼 gerar imagem**.
+
+**Rodar tudo na sua máquina — site, servidor de IA e juiz das 6 linguagens:**
+
+O site publicado roda JavaScript e a IA. Para **rodar e submeter em Python, C,
+C++, Java e C#** é preciso o juiz, que roda em Docker. Requisitos: **Node 22+**
+e **Docker com Compose** (o Docker Desktop já traz; no Windows, use o terminal
+do WSL ou o Git Bash).
+
+```bash
+# 0. baixar e preparar (uma vez)
+git clone https://github.com/Brunohgc9/cbleague.git
+cd cbleague
+npm install
+npm run build
+
+# 1. o juiz — PRIMEIRA VEZ: instala as linguagens no Piston (precisa de internet;
+#    baixa alguns GB e leva alguns minutos)
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.provisionamento.yml up -d piston
+bash infra/provisionar-piston.sh
+docker compose -f infra/docker-compose.yml up -d --build --force-recreate
+#    das próximas vezes, basta:  docker compose -f infra/docker-compose.yml up -d
+
+# conferir: deve listar as 6 linguagens
+curl http://localhost:5000/linguagens
+
+# 2. o servidor de IA e do mural de soluções — em OUTRO terminal
+cd apps/servidor
+npm start                     # porta 5100; já procura o juiz em localhost:5000
+
+# 3. o site — em OUTRO terminal, na raiz do projeto
+npm run dev                   # abra http://localhost:5183
+```
+
+Com os três no ar, na página de um desafio: escolha a linguagem (C++, por
+exemplo), escreva a solução e clique em **submeter** — o juiz roda os casos
+visíveis e os ocultos e mostra o veredito por caso. Para a IA, cole a chave no
+**🔑 chaves de IA** como no site publicado.
+
+| O que sobe | Porta | Para quê |
+|---|---|---|
+| site (`npm run dev`) | 5183 | a interface |
+| juiz (`apps/api` + Piston, Docker) | 5000 | compila, roda isolado e sem rede, compara com os casos ocultos |
+| servidor (`apps/servidor`) | 5100 | os três serviços de IA e o mural de soluções |
+
+Para desligar o juiz: `docker compose -f infra/docker-compose.yml down`.
+
+**Onde fica cada coisa:**
+
+```
+apps/demo/        o site (React + Vite)              ← a interface avaliada
+apps/servidor/    serviços de IA (TypeScript)        ← src/avaliacao.ts, duvidas.ts, imagens.ts
+apps/api/         juiz das 6 linguagens (.NET)
+packages/         motor do visualizador, competição, inferência de estrutura
+infra/            Docker do juiz (Piston, sem rede)
+docs/entrega/     material da entrega: apresentação, IS Canvas e riscos, prints
+docs/adr/         decisões de arquitetura
+docs/interno/     anotações de trabalho do grupo (histórico, não precisa ler)
+```
 
 ---
 
@@ -95,7 +171,8 @@ cd apps/servidor && JUIZ_URL=http://localhost:5000 npm start
 | `apps/servidor` | 5100 | mural de soluções e os três serviços de IA |
 
 **Nenhuma chave de API fica no código nem no servidor.** Quem usa cola a sua no
-botão **🔑 chaves de IA**, no topo da página: a da Anthropic e a da OpenAI. Elas
+botão **🔑 chaves de IA**, no topo da página: Groq ou Gemini (grátis), Anthropic
+ou OpenAI (pagas) — só a do Groq já liga os três serviços. Elas
 ficam no `sessionStorage` (só naquela aba, até fechar) e vão junto de cada
 pedido, em cabeçalho; o servidor as usa naquele pedido e não guarda. Sem a
 chave, o botão do serviço diz qual falta, e o resto funciona.
@@ -466,7 +543,7 @@ o que o grupo precisa saber explicar sem a IA do lado.
 | Página de desafio e lista (`apps/demo/src/desafios/`) | escreveu os componentes React, o CSS com os tokens e os testes de tela |
 | Os três serviços de IA (`apps/servidor/src/`, `apps/demo/src/ia/`) | escreveu as rotas, as instruções dos modelos, o tratamento de erro, o campo das chaves, o histórico e os testes com provedores falsos |
 | Controles éticos | escreveu o detector de dados sensíveis, o aviso de IA e as regras de escopo |
-| Documentação | rascunhou este README, o relatório em `docs/` e o IS Canvas com o mapa de riscos (`docs/is-canvas-e-riscos.md`) |
+| Documentação | rascunhou este README, o relatório em `docs/` e o IS Canvas com o mapa de riscos (`docs/entrega/is-canvas-e-riscos.md`) |
 
 ### O que foi decidido, validado e ajustado pelo grupo
 
@@ -497,29 +574,29 @@ o que o grupo precisa saber explicar sem a IA do lado.
 | Avaliação | `POST /avaliacoes` → `perguntarAoClaude` com esquema `zod` (`avaliacao.ts`, `ia.ts`) | saída validada; recusa do modelo → 422; corte por tamanho → 502 |
 | Dúvida por áudio | `POST /duvidas` → OpenAI `/audio/transcriptions` → Claude (`duvidas.ts`, `openai.ts`) | áudio de até 6 MB e tipo checado; transcrição vazia → 422; fora do escopo marcado |
 | Imagem | `POST /imagens` → Claude escreve o roteiro → OpenAI `/images/generations` (`imagens.ts`) | fora do escopo → 422 sem gerar imagem; moderação da OpenAI → 422 |
+| Provedores grátis | Groq e Gemini pela API compatível com a da OpenAI (`compativel.ts`), escolhidos em `texto.ts`; imagem pelo Gemini (`imagemDoGemini.ts`) | resposta em JSON validada com o mesmo esquema `zod`; modelo descontinuado → tenta o próximo |
+| No site publicado | o GitHub Pages não tem servidor: o mesmo código de `apps/servidor/src` roda no navegador (`apps/demo/src/ia/direto.ts`) | mesmos tratamentos de erro; a chave vai direto ao provedor |
 | Os três | chaves lidas do cabeçalho (`lerChaves`, `exigirChave`) | sem chave → 401 dizendo qual falta; chave recusada → 401; limite → 429; provedor fora → 502 |
 
 ## 14. Publicação
 
 | O quê | Onde |
 |---|---|
-| Aplicação | https://cbleague-qmg7wgs5n-brunohgc9s-projects.vercel.app |
-| Código | https://github.com/Brunohgc9/cbleague (privado) |
-| Projeto Vercel | `cbleague`, em `brunohgc9s-projects` |
+| Aplicação | https://brunohgc9.github.io/cbleague/ |
+| Código | https://github.com/Brunohgc9/cbleague |
 
-O build de produção sai em **105 KB gzip** na rota principal, com o renderer SVG
-em pedaço separado, carregado sob demanda.
+Todo `git push` na `main` publica sozinho: o workflow
+`.github/workflows/pages.yml` faz o build do `apps/demo` e envia para o GitHub
+Pages. Como o Pages só serve arquivos estáticos, o build liga
+`VITE_IA_NO_NAVEGADOR=1` e as chamadas de IA saem do próprio navegador, com a
+chave de quem usa.
 
-Para publicar de novo depois de mexer no código:
+No site publicado funcionam: aprender, competir, desafios em **JavaScript** e os
+**três serviços de IA**. Rodar em Python, C, C++, Java e C# precisa do juiz
+(Docker, §2), que o Pages não hospeda.
 
-```bash
-npx vercel deploy --prod
-```
-
-Para que todo `git push` publique sozinho, falta um passo manual: conectar o
-repositório em **Vercel → projeto cbleague → Settings → Git**. A conexão automática
-não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
-repositório privado.
+O build de produção sai em **~105 KB gzip** na rota principal, com o renderer
+SVG e o SDK de IA em pedaços separados, carregados sob demanda.
 
 ## 15. Licença
 

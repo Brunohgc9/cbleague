@@ -5,7 +5,7 @@ area: decisoes
 status: vigente (revista pela ADR-019)
 prioridade: alta
 depende_de: []
-arquivos: [docs/estetica-lazyvim.md, packages/tokens/cbleague.css, docs/adr/ADR-019-estetica-pixel-art-detalhada-e-pixelfx.md, packages/pixel/src/fx/NOTICE.md]
+arquivos: [docs/interno/estetica-lazyvim.md, packages/tokens/cbleague.css, docs/adr/ADR-019-estetica-pixel-art-detalhada-e-pixelfx.md, packages/pixel/src/fx/NOTICE.md]
 verificado: 2026-11-09
 ---
 # E1 — Estética: LazyVim + tokyonight + pixel art

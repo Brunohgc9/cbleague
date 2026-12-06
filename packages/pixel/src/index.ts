@@ -3,7 +3,7 @@
  *
  * A moldura do CBLeague é o LazyVim: calada, monocromática, sem sombra. Este
  * pacote é a outra metade — o conteúdo, onde mora a cor. Ver
- * `docs/estetica-lazyvim.md`.
+ * `docs/interno/estetica-lazyvim.md`.
  */
 export { Sprite, SpriteAnimado, faixas, largura } from './Sprite.js';
 export type { Animado, Desenho, Grade, Paleta, SpriteProps, SpriteAnimadoProps } from './Sprite.js';

@@ -14,8 +14,10 @@ services:
     # `borda` para o browser chegar; `juiz` para alcançar o Piston. Ela é a
     # única ponte entre as duas, e é por isso que ela não executa nada.
     networks: [borda, juiz]
+    # 5000 no host é onde o site (VITE_JUIZ_URL) e o apps/servidor (JUIZ_URL)
+    # procuram o juiz por padrão. Só em 127.0.0.1: nada de fora da máquina chega.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:5000:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Sublinhado duplo é como o ASP.NET Core lê seção aninhada de variável de

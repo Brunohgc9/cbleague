@@ -7,7 +7,7 @@
  * pronto continuaria escuro na sala com projetor, no meio de uma tela clara.
  * Escrito com token, o editor vira do avesso junto com o resto.
  *
- * Vale a lei da moldura do `docs/estetica-lazyvim.md`: superfície chapada,
+ * Vale a lei da moldura do `docs/interno/estetica-lazyvim.md`: superfície chapada,
  * fio de 1px, **nenhuma** borda de 2px e nenhuma sombra — e o flutuante do
  * autocompletar é mais **escuro** que o editor, nunca mais claro.
  *
@@ -126,7 +126,7 @@ export const temaDoEditor = EditorView.theme({
  * O realce de sintaxe.
  *
  * Cada papel aponta para um `--tr-sintaxe-*`, e nenhum escreve cor. Comentário
- * em itálico é assinatura do tokyonight (`docs/estetica-lazyvim.md` §2.4) e o
+ * em itálico é assinatura do tokyonight (`docs/interno/estetica-lazyvim.md` §2.4) e o
  * que mais muda a personalidade da tela por menos esforço.
  */
 export const realceDeSintaxe = HighlightStyle.define([

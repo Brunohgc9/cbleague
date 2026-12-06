@@ -1,6 +1,6 @@
 # ADR-016 — Linguagem do núcleo do servidor
 
-> **Reconciliação (2026-11-05).** Esta proposta foi escrita **sem ler** `docs/origem/`. Duas correções: (1) a preferência por .NET na origem (`origem/ADR-002`) se justifica por **competência do time**, não por motivo pessoal; (2) faltam aqui os módulos Identity (contas próprias), Progress (FSRS por padrão), Scoring e o transporte SignalR atrás de `IMatchTransport`. Mapa completo: `docs/vault/decisoes/OR-origem-e-divergencias.md`.
+> **Reconciliação (2026-11-05).** Esta proposta foi escrita **sem ler** `docs/interno/origem/`. Duas correções: (1) a preferência por .NET na origem (`origem/ADR-002`) se justifica por **competência do time**, não por motivo pessoal; (2) faltam aqui os módulos Identity (contas próprias), Progress (FSRS por padrão), Scoring e o transporte SignalR atrás de `IMatchTransport`. Mapa completo: `docs/interno/vault/decisoes/OR-origem-e-divergencias.md`.
 
 **Data:** 2026-11-03 · **Estado:** **aceita** em 2026-11-09 (Bruno) · **substitui a D2**; fica o `apps/api` em C# como juiz. Pendente na Fase 1: desenhar Identity, Progress e Scoring e o transporte atrás de `IMatchTransport` (ver Reconciliação).
 

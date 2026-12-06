@@ -1,6 +1,6 @@
 /**
  * A arena do duelo: dois campeões, uma barra de vida cada, e um golpe visível
- * para cada caso de teste que passa (ADR-019, `docs/proposta-jogo-e-arte.md` §6).
+ * para cada caso de teste que passa (ADR-019, `docs/interno/proposta-jogo-e-arte.md` §6).
  *
  * Ela não tem regra própria. A vida de um lado é o que o outro ainda **não**
  * passou: `1 − casos do rival / total`. Tudo que aparece aqui é função do placar

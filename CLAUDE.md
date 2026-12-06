@@ -3,16 +3,16 @@
 Este arquivo é lido em toda sessão. Ele existe para impedir deriva arquitetural.
 Se algo aqui conflitar com uma instrução pontual, **pergunte antes de seguir a instrução pontual**.
 
-> **Estado real do código, antes de qualquer coisa:** leia `docs/vault/00-INDEX.md`
+> **Estado real do código, antes de qualquer coisa:** leia `docs/interno/vault/00-INDEX.md`
 > (34 linhas) e siga os links do que a tarefa exige. Este contrato diz **como
 > trabalhar**; o vault diz **o que existe, o que falta e o que está quebrado**.
 > *(Nota de 2026-11-05: este arquivo veio do repositório original `cb-league`; só
 > os caminhos abaixo foram atualizados, o conteúdo das regras é o original.)*
 
-Documento completo de requisitos: `docs/origem/prd.md` (240 requisitos com ID).
-Decisões arquiteturais: `docs/origem/adr/` (ADR-000 a 010, as 5 decisões abaixo) e
+Documento completo de requisitos: `docs/interno/origem/prd.md` (240 requisitos com ID).
+Decisões arquiteturais: `docs/interno/origem/adr/` (ADR-000 a 010, as 5 decisões abaixo) e
 `docs/adr/` (010 a 017, as do código). **O número 010 existe nas duas** — ver
-`docs/origem/LEIA-ME.md`.
+`docs/interno/origem/LEIA-ME.md`.
 
 ---
 
@@ -103,7 +103,7 @@ Uma entrega está pronta quando:
 
 ## Estética — pixel art detalhada (ADR-019, 2026-11-09)
 
-> Substitui o "Arcade de Precisão" de agosto por decisão do Bruno (ADR-019). A moldura de edição segue o LazyVim/tokyonight (`docs/estetica-lazyvim.md`); a **arena** e os sprites seguem esta seção.
+> Substitui o "Arcade de Precisão" de agosto por decisão do Bruno (ADR-019). A moldura de edição segue o LazyVim/tokyonight (`docs/interno/estetica-lazyvim.md`); a **arena** e os sprites seguem esta seção.
 
 Pixel art 2D **detalhada**: sprites maiores com sombreamento à mão, cenas escuras com uma camada de luz e vinheta, golpes com partículas (efeitos vendorizados do pixelfx em `packages/pixel/src/fx`, licença e avisos em `NOTICE.md`). Referência de clima: Ordem Paranormal: Enigma do Medo, sem copiar.
 
@@ -136,13 +136,13 @@ docs/               esta documentação + adr/ + tasks/
 
 ## Como trabalhar
 
-1. Pegue **uma** tarefa (as de agosto estão em `docs/origem/tasks/`; o estado atual em `docs/vault/`). Uma, não três.
+1. Pegue **uma** tarefa (as de agosto estão em `docs/interno/origem/tasks/`; o estado atual em `docs/interno/vault/`). Uma, não três.
 2. Leia os critérios de aceitação dela **antes** de escrever código.
 3. Se a tarefa parecer grande demais, divida e proponha a divisão antes de começar.
 4. Implemente a fatia mínima que funciona ponta a ponta.
 5. Teste. Valide contra os critérios. Só então avance.
 
-A ordem das fases está em `docs/origem/roadmap.md` e **não** é sugestão: cada fase depende da anterior estar certa.
+A ordem das fases está em `docs/interno/origem/roadmap.md` e **não** é sugestão: cada fase depende da anterior estar certa.
 
 ## O marco que decide o projeto
 

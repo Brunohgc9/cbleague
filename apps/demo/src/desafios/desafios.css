@@ -579,7 +579,7 @@
  * renderizar **um caractere por linha**. Não deu erro nenhum: só ficou errado.
  *
  * É a quarta colisão de nome de classe deste projeto. A lição está anotada em
- * `docs/plano-frontend-cbleague.md`: CSS global de aplicação precisa de
+ * `docs/interno/plano-frontend-cbleague.md`: CSS global de aplicação precisa de
  * prefixo, e enquanto não houver um, cada tela escopa o próprio.
  */
 .editor-desafio {

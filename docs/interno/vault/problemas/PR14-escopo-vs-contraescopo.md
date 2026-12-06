@@ -5,7 +5,7 @@ area: problemas
 status: aberto
 prioridade: media
 depende_de: []
-arquivos: [docs/origem/scope.md]
+arquivos: [docs/interno/origem/scope.md]
 verificado: 2026-11-05
 ---
 # PR14 — Pedidos do Bruno contradizem o contraescopo do PRD

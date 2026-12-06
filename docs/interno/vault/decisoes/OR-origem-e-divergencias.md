@@ -5,12 +5,12 @@ area: decisoes
 status: vigente
 prioridade: alta
 depende_de: []
-arquivos: [docs/origem/LEIA-ME.md, docs/arquitetura/ARQUITETURA.md, docs/adr/ADR-016-linguagem-do-nucleo-do-servidor.md, docs/origem/adr/ADR-002-dotnet-backend-ts-core.md]
+arquivos: [docs/interno/origem/LEIA-ME.md, docs/arquitetura/ARQUITETURA.md, docs/adr/ADR-016-linguagem-do-nucleo-do-servidor.md, docs/interno/origem/adr/ADR-002-dotnet-backend-ts-core.md]
 verificado: 2026-11-05
 ---
 # OR — Documentos de origem e onde divergem do código e da proposta
 
-**Resumo:** `docs/origem/` (33 arquivos, agosto de 2026) é o planejamento do repositório antigo; o código o seguiu em parte. A proposta de arquitetura foi escrita sem lê-lo e precisa ser reconciliada.
+**Resumo:** `docs/interno/origem/` (33 arquivos, agosto de 2026) é o planejamento do repositório antigo; o código o seguiu em parte. A proposta de arquitetura foi escrita sem lê-lo e precisa ser reconciliada.
 
 ## O que é a origem
 PRD, ADR-000..010, arquitetura, tempo real (snapshots a 10 Hz, reconexão em 60 s, teste anti-vazamento), segurança (20 payloads maliciosos), escopo, roadmap de 32 semanas. Veio de `cb-league` (hoje `cb-league-legado`), cópia sem alteração. A numeração de ADR **010 colide**: `origem/ADR-010` (ferramentas) vs. `ADR-010` (inferência de estrutura); ver [[ADR-indice-das-adrs|ADR]].

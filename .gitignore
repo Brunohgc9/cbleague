@@ -26,12 +26,12 @@ apps/demo/public/folha.html
 .claude/settings.local.json
 
 # Obsidian: estado de janela é por pessoa; a cor do grafo (graph.json) é compartilhada
-docs/vault/.obsidian/workspace*.json
-docs/vault/.obsidian/cache
-docs/vault/.obsidian/appearance.json
+docs/interno/vault/.obsidian/workspace*.json
+docs/interno/vault/.obsidian/cache
+docs/interno/vault/.obsidian/appearance.json
 
 # Obsidian reescreve estes arquivos a cada abertura (zoom, painéis); não é conteúdo
-docs/vault/.obsidian/
+docs/interno/vault/.obsidian/
 
 # Segredos locais (a chave da API da Anthropic do apps/servidor, por exemplo).
 .env
@@ -40,3 +40,8 @@ docs/vault/.obsidian/
 
 # O mural de soluções do apps/servidor (publicações locais).
 apps/servidor/dados/
+
+# Entrega do TI (Atividade II): as chaves de API para o professor testar o MVP
+# vão SÓ no .zip, na raiz, e nunca no GitHub — exigência do enunciado.
+chaves-teste.txt
+**/chaves-teste.txt

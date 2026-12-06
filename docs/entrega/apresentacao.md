@@ -1,7 +1,7 @@
 # CB League — material para a apresentação
 
 > Documento-base para montar os slides. Cada seção `##` vira um ou mais slides;
-> as imagens estão em [`docs/prints/`](prints/) e foram tiradas do site rodando
+> as imagens estão em [`docs/entrega/prints/`](prints/) e foram tiradas do site rodando
 > de verdade (script [`prints/capturar.mjs`](prints/capturar.mjs)).
 
 **Integrantes:** Bruno Correia · Diogo Pinho · Gabriel Leite Siqueira · Gustavo Henrique Costa Soares
@@ -193,7 +193,7 @@ com filtro por serviço. Fica só em memória: recarregar apaga, e a tela avisa.
 ![Histórico](prints/16-historico-da-sessao.png)
 
 > **Para o slide com a IA respondendo de verdade:** rode
-> `GROQ_KEY=... GEMINI_KEY=... node docs/prints/capturar.mjs --ia` no seu
+> `GROQ_KEY=... GEMINI_KEY=... node docs/entrega/prints/capturar.mjs --ia` no seu
 > terminal. Ele gera também `14-ia-avaliacao.png` e
 > `15-ia-imagem-explicativa.png` com as suas chaves, sem gravá-las em lugar nenhum.
 
@@ -214,7 +214,7 @@ com filtro por serviço. Fica só em memória: recarregar apaga, e a tela avisa.
 ![Alerta de dados sensíveis](prints/13-alerta-de-dados-sensiveis.png)
 
 O mapa completo de riscos e o IS Canvas estão em
-[`docs/is-canvas-e-riscos.md`](is-canvas-e-riscos.md).
+[`docs/entrega/is-canvas-e-riscos.md`](is-canvas-e-riscos.md).
 
 ---
 
@@ -394,6 +394,6 @@ Escrito de propósito, para não parecer que existe:
 Com o site (`npm run dev`), o servidor (`apps/servidor`) e o juiz (Docker) no ar:
 
 ```bash
-node docs/prints/capturar.mjs                                   # telas, sem IA real
-GROQ_KEY=... GEMINI_KEY=... node docs/prints/capturar.mjs --ia  # + respostas reais
+node docs/entrega/prints/capturar.mjs                                   # telas, sem IA real
+GROQ_KEY=... GEMINI_KEY=... node docs/entrega/prints/capturar.mjs --ia  # + respostas reais
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mantém o vault do Obsidian (docs/vault/) honesto.
+ * Mantém o vault do Obsidian (docs/interno/vault/) honesto.
  *
  * Faz duas coisas, e a segunda é a que importa:
  *
@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const RAIZ_DO_REPO = process.cwd();
-const VAULT = path.join(RAIZ_DO_REPO, 'docs', 'vault');
+const VAULT = path.join(RAIZ_DO_REPO, 'docs', 'interno', 'vault');
 const LIMITE_NOTA = 150;
 const LIMITE_INDICE = 60;
 const AREAS_GERADAS = 'areas';

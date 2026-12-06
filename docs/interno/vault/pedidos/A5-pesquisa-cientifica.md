@@ -5,7 +5,7 @@ area: aprender
 status: feito
 prioridade: media
 depende_de: []
-arquivos: [AGENTS.md, docs/sprints.md]
+arquivos: [AGENTS.md, docs/interno/sprints.md]
 verificado: 2026-11-03
 ---
 # A5 — Pesquisa científica e empírica por trás

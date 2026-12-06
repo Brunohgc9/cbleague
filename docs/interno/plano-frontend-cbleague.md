@@ -50,7 +50,7 @@ Diagnóstico: `error #db4b4b` · `warn #e0af68` · `info #0db9d7` · git `+#449d
 Fontes: [tokyonight.nvim](https://github.com/folke/tokyonight.nvim) · [LazyVim UI](http://www.lazyvim.org/plugins/ui) · [Dashboard](http://www.lazyvim.org/extras/ui/dashboard-nvim) · [which-key](http://www.lazyvim.org/plugins/editor) · [variantes do tema](https://deepwiki.com/folke/tokyonight.nvim/1.2-theme-variants)
 
 > **O estudo completo, com as capturas analisadas e as sete regras extraídas
-> delas, está em [`docs/estetica-lazyvim.md`](./estetica-lazyvim.md). Toda fase
+> delas, está em [`docs/interno/estetica-lazyvim.md`](./estetica-lazyvim.md). Toda fase
 > abaixo cita esse documento — nenhuma decisão visual sai de memória.**
 >
 > As três regras que mais mudam o resultado:
@@ -207,7 +207,7 @@ Cada tela entrega: layout na grade de 8px, estados vazio/carregando/erro/parcial
 
 | Fase | Estado |
 |---|---|
-| 0 — Descoberta | **feita.** Resultado em [`docs/estetica-lazyvim.md`](./estetica-lazyvim.md) |
+| 0 — Descoberta | **feita.** Resultado em [`docs/interno/estetica-lazyvim.md`](./estetica-lazyvim.md) |
 | 1 — Rename para CBLeague | **feita.** `@trilho/*` → `@cbleague/*` em todo o repositório |
 | 2 — Design system | **feita.** Tokens tokyonight storm + `@cbleague/pixel` + arquivo no Figma |
 | 3 — A moldura | **feita.** Bufferline, statusline, flutuante, linha de comando, which-key |

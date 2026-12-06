@@ -4,7 +4,7 @@ description: Executa a próxima sprint do CBLeague inteira, com a barra de quali
 
 # Sprint
 
-Executa **uma** sprint de `docs/sprints.md`, do começo ao fim, sem parar para
+Executa **uma** sprint de `docs/interno/sprints.md`, do começo ao fim, sem parar para
 perguntar. Se `$ARGUMENTS` nomear uma sprint, é essa; senão, a próxima que a
 tabela de estado marcar como pendente.
 
@@ -13,8 +13,8 @@ tabela de estado marcar como pendente.
 Leia, nesta ordem:
 
 1. `CLAUDE.md` — o contrato. Ele **reprova** trabalho que não o siga.
-2. `docs/sprints.md` — o escopo da sprint e o porquê dela.
-3. `docs/estetica-lazyvim.md` — a estética, se a sprint toca tela.
+2. `docs/interno/sprints.md` — o escopo da sprint e o porquê dela.
+3. `docs/interno/estetica-lazyvim.md` — a estética, se a sprint toca tela.
 4. `docs/adr/` — as decisões que não se reabrem sem ADR nova.
 
 ## A barra de qualidade — não é negociável
@@ -65,8 +65,8 @@ a renderizar um caractere por linha por causa disso.
 - `npm run typecheck` limpo e `npm test` verde.
 - `npm run build` passa; reporte o tamanho do chunk da rota principal
   (orçamento: 250 KB gzip).
-- Atualize a tabela de estado em `docs/sprints.md`.
-- Registre em `docs/sprints.md`, na seção da sprint: **o que a sprint previa e
+- Atualize a tabela de estado em `docs/interno/sprints.md`.
+- Registre em `docs/interno/sprints.md`, na seção da sprint: **o que a sprint previa e
   o que só apareceu rodando.** Essa seção é a mais útil do documento.
 - Faça o push.
 

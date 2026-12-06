@@ -7,7 +7,7 @@
 O Bruno achou a interface boa, mas "tudo muito quadrado": a moldura é retangular e
 chapada e os sprites são pequenos, gerados por silhueta. Ele quer pixel art mais
 detalhada (referência: Ordem Paranormal: Enigma do Medo, sem copiar) e a "Arena",
-onde o campeão luta em tempo real (`docs/proposta-jogo-e-arte.md`).
+onde o campeão luta em tempo real (`docs/interno/proposta-jogo-e-arte.md`).
 
 O `CLAUDE.md` fixava "Arcade de Precisão" (superfícies chapadas, cantos de 4px,
 tokyonight). Isso contradiz cenas escuras com luz. O contrato manda perguntar antes;
@@ -48,5 +48,5 @@ a aprovação veio explícita.
   A arena carrega os efeitos sob demanda (`import()`); medir antes de aceitar.
 - Os efeitos usam `Uint32Array` e semente determinística, o que combina com a luta
   ser função de eventos do servidor (ADR-015).
-- `CLAUDE.md` (seção Estética) e `docs/estetica-lazyvim.md` são atualizados na mesma PR.
+- `CLAUDE.md` (seção Estética) e `docs/interno/estetica-lazyvim.md` são atualizados na mesma PR.
 - Risco: dependência de um autor só. Mitigação: o código é nosso a partir da cópia.

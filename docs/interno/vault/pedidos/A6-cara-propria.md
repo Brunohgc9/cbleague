@@ -5,7 +5,7 @@ area: aprender
 status: feito
 prioridade: alta
 depende_de: []
-arquivos: [docs/estetica-lazyvim.md, packages/tokens/cbleague.css]
+arquivos: [docs/interno/estetica-lazyvim.md, packages/tokens/cbleague.css]
 verificado: 2026-11-03
 ---
 # A6 — Cara própria, sem parecer feito por IA
