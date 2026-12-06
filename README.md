@@ -56,12 +56,38 @@ npm test
 npm run dev
 ```
 
-A demo abre em `http://localhost:5183` com duas áreas:
+A demo abre em `http://localhost:5183` com três áreas:
 
 - **aprender** — nove algoritmos e quatro traces gerados fora do browser, três por
   um programa **C#** e um por um binário **C**;
+- **desafios** — 28 problemas no formato do LeetCode, com juiz em seis
+  linguagens e avaliação de complexidade por IA (§6);
 - **competir** — duelo rápido, maratona e Trick Towers contra bots, com rank,
   pareamento e eventos aleatórios (§5).
+
+Só com `npm run dev`, os desafios funcionam em **JavaScript** (o código roda num
+Web Worker). Para as outras cinco linguagens, o mural de soluções e a avaliação
+por IA, suba também o juiz e o servidor:
+
+```bash
+# 1. o juiz: a API (.NET 9) e o Piston, que executa o código isolado
+docker compose -f infra/docker-compose.yml up -d
+bash infra/provisionar-piston.sh        # só na primeira vez (ver o cabeçalho do script)
+
+# 2. o servidor em TypeScript (mural de soluções e avaliação por IA)
+cp apps/servidor/.env.exemplo apps/servidor/.env   # coloque sua ANTHROPIC_API_KEY
+npm run build
+cd apps/servidor && JUIZ_URL=http://localhost:5000 npm start
+```
+
+| Serviço | Porta | Para quê |
+|---|---|---|
+| demo (Vite) | 5183 | a interface |
+| `apps/api` | 5000 | o juiz: compila, roda e compara com os casos ocultos |
+| `apps/servidor` | 5100 | mural de soluções e avaliação por IA |
+
+O `.env` está no `.gitignore`: a chave nunca vai para o repositório. Sem ela, o
+botão de avaliar responde que a IA não está configurada, e o resto funciona.
 
 Para regerar os traces de outras linguagens:
 
@@ -162,8 +188,8 @@ O que está construído e testado:
   distribuída à mão é decoração; derivada é informação.
 - **Duas frentes de pontuação na mesma partida.** *Decisão rápida* cobra ler o
   problema e escolher a estrutura em segundos (18 problemas de LeetCode mockados);
-  *código* cobra escrever o algoritmo e passar nos casos de teste (7 desafios com
-  casos visíveis e ocultos). Medem coisas diferentes: quem só decide rápido trava
+  *código* cobra escrever o algoritmo e passar nos casos de teste (28 desafios com
+  casos visíveis e ocultos — ver §6). Medem coisas diferentes: quem só decide rápido trava
   na implementação, quem só implementa perde tempo no problema errado. Código
   resolvido vale 60% mais.
 - **Execução em Web Worker.** O código do jogador nunca roda na thread principal.
@@ -182,7 +208,44 @@ O que está construído e testado:
 O motor (`packages/compete`) é TypeScript puro: a mesma partida roda no browser
 hoje e num servidor autoritativo amanhã, sem reescrever regra nenhuma.
 
-## 6. Funções de IA
+## 6. Desafios no formato do LeetCode
+
+A aba **desafios** é a parte de prática: escrever o algoritmo inteiro e passar
+num juiz de verdade.
+
+- **28 problemas** (11 fáceis, 12 médios, 5 difíceis — de *Duas somas* a
+  *Distância de edição*), com enunciado, exemplos com explicação, restrições e
+  "acompanhamento", como no LeetCode.
+- **Juiz em seis linguagens** — JavaScript, Python, C, C++, Java e C#. O código
+  vai para `apps/api`, que o embrulha num `main` e o executa no **Piston**, um
+  motor isolado e sem rede. Todos os casos rodam num programa só; os casos
+  ocultos e as respostas esperadas **nunca vão para o navegador**, e a
+  comparação acontece no servidor.
+- **Assinatura igual em todas as linguagens**, gerada do mesmo tipo declarado
+  (`int[]`, `string`, `int[][]`…). Em C segue a convenção do LeetCode:
+  `int* nums, int numsTamanho`.
+- **Veredito por caso**: aceito, resposta errada, erro de compilação, erro de
+  execução ou tempo esgotado — com a mensagem do compilador limpa.
+- **Página com abas**: *enunciado*, *editorial* (as abordagens, da ingênua à
+  ótima, com tempo e espaço), *soluções* (mural compartilhado no servidor, que
+  já nasce com as soluções de referência) e *submissões* (o seu histórico).
+- **Lista como a do LeetCode**: nuvem de tags com contagem, busca por título,
+  número ou tag, ordenar e filtrar por dificuldade e situação, ✓ nos resolvidos.
+  Na tela grande, só a lista rola.
+- **Avaliar com IA** — compara a complexidade da sua solução com a ideal do
+  problema (§7).
+
+Cada desafio tem **gabarito em cinco linguagens** em
+`apps/api/tests/CBLeague.Api.Testes/Gabaritos/`, e os testes rodam todos eles no
+juiz real. Para adicionar um desafio, mexa juntos em: `packages/compete/src/desafios.ts`
+(parte pública), `apps/api/src/CBLeague.Api/Dados/desafios-de-funcao.json` (casos
+ocultos e solução), `editoriais.ts`, o alvo em `ia.ts` e os cinco gabaritos.
+Os testes acusam qualquer divergência entre as partes.
+
+Há também um tema alternativo, **estúdio**, alternável por um botão na barra; o
+tema padrão continua igual.
+
+## 7. Funções de IA
 
 > A IA **não entra no caminho crítico da partida ranqueada**. Latência, custo e
 > não-determinismo são inaceitáveis onde o rating muda de valor: uma partida
@@ -202,7 +265,15 @@ chamada de rede. **A tela sempre diz de onde veio a resposta** (`IA · heurísti
 local`) — texto de máquina que se mistura ao resto da interface faz a pessoa
 parar de distinguir medição de palpite.
 
-Trocar por um modelo real é escrever outro objeto que implementa a mesma
+**Nos desafios há um modelo de verdade.** O botão *avaliar com IA* manda o
+código para `apps/servidor`, que chama o **Claude** (SDK `@anthropic-ai/sdk`,
+saída estruturada validada com `zod`). A resposta volta como uma tabela:
+complexidade de tempo e espaço **da sua solução contra a ideal** do problema,
+a explicação e como melhorar — numa aba ao lado do editor. A complexidade ideal
+é **dado do desafio**, escrito à mão, não opinião do modelo. Isso fica fora da
+partida ranqueada, pela razão acima.
+
+Trocar o assistente da partida por um modelo real é escrever outro objeto que implementa a mesma
 interface. O resto do produto não muda, e a heurística continua como resposta
 imediata enquanto o modelo pensa — que é o comportamento certo de qualquer forma.
 
@@ -211,7 +282,7 @@ const revisao = assistente.revisarCodigo(codigo, desafio);
 // { complexidadeEstimada: "O(n²)", complexidadeAlvo: "O(n)", dentroDoAlvo: false,
 //   veredito: "Passou, mas em O(n²); dá para chegar a O(n).", origem: "heurística local" }
 ```
-## 7. Conta e contador de acessos
+## 8. Conta e contador de acessos
 
 A entrada pede **uma coisa só**: como você quer ser chamado. Sem e-mail, sem
 senha, sem confirmação — e a tela diz, com todas as letras, que a conta fica
@@ -232,7 +303,7 @@ trocar a constante `CONTADOR_REMOTO` por um endpoint nosso.
 
 Nada disso é segurança, e o código não finge que é: quando houver servidor
 autoritativo, a conta local vira credencial de verdade e o aviso sai da tela.
-## 8. Emitir um trace da sua linguagem
+## 9. Emitir um trace da sua linguagem
 
 ### C# — `CBLeague.Tracing` (netstandard2.0, zero dependências)
 
@@ -275,7 +346,7 @@ O protocolo inteiro cabe em [`PROTOCOL.md`](./PROTOCOL.md) — 21 verbos, e a
 restrição é a feature: um renderer que entende 21 verbos desenha qualquer
 algoritmo; um que entende "bubble sort" desenha um.
 
-## 9. Integração com .NET
+## 10. Integração com .NET
 
 Três caminhos, do mais simples ao mais integrado:
 
@@ -289,21 +360,26 @@ O trace é NDJSON: o emissor escreve **em fluxo**, sem guardar nada em memória,
 um processo morto no meio deixa um trace parcial que continua desenhável. Trace
 parcial é caso de uso, não erro.
 
-## 10. Estrutura do repositório
+## 11. Estrutura do repositório
 
 ```
 packages/core/         @cbleague/core — protocolo, timeline, layouts, springs (TS puro)
 packages/react/        @cbleague/react — player, palco SVG, painéis, acessibilidade
 packages/tokens/       @cbleague/tokens — a única fonte de cor, forma, grade e movimento
 packages/algorithms/   catálogo instrumentado: 9 algoritmos, 0 linhas de render
-packages/compete/      @cbleague/compete — ranks, Glicko-2, bots, eventos, modalidades
+packages/compete/      @cbleague/compete — ranks, Glicko-2, bots, eventos, modalidades,
+                       desafios (parte pública) e editoriais
+packages/inferencia/   descobre a estrutura que o código construiu
+apps/api/              o juiz (ASP.NET Core) — casos ocultos, harness por linguagem, gabaritos
+apps/servidor/         servidor TypeScript — mural de soluções e avaliação por IA
+infra/                 docker-compose do juiz e do Piston
 emitters/dotnet/       CBLeague.Tracing (biblioteca) + CBLeague.Sample (exemplos)
 emitters/c/            cbleague.h + exemplo.c
 apps/demo/             a vitrine
 PROTOCOL.md            o contrato de eventos
 ```
 
-## 11. O que ainda não existe
+## 12. O que ainda não existe
 
 Escrito aqui de propósito, para não parecer que existe:
 
@@ -311,12 +387,13 @@ Escrito aqui de propósito, para não parecer que existe:
   instrumentar o fonte. É o caminho projetado para visualizar código que ninguém
   quer editar; o protocolo já foi desenhado pensando nisso, mas não está feito.
 - **execução no browser** para Python (Pyodide) e JS (Worker isolado).
-- **editor de código embutido** — hoje o código é exibido, não editado.
+- **editor no modo aprender** — nos desafios e na partida já se escreve código;
+  nas lições do modo aprender, o código ainda é só exibido.
 - **diff de dois traces** lado a lado. O formato já permite; a UI não existe.
 - emissores de Java, Go, Rust e Python. São ~200 linhas cada, seguindo o mesmo
   contrato dos dois que existem.
 
-## 12. Publicação
+## 13. Publicação
 
 | O quê | Onde |
 |---|---|
@@ -338,8 +415,9 @@ repositório em **Vercel → projeto cbleague → Settings → Git**. A conexão
 não foi possível daqui porque o app da Vercel no GitHub ainda não tem acesso ao
 repositório privado.
 
-## 13. Licença
+## 14. Licença
 
 MIT. As dependências carregadas são `d3-hierarchy` e `d3-force` (BSD-3, usados
 só para **cálculo** de layout — nunca para tocar o DOM) e, no emissor .NET e no
-de C, nenhuma.
+de C, nenhuma. O `apps/servidor` usa `@anthropic-ai/sdk` e `zod` (MIT) só para a
+avaliação por IA.
